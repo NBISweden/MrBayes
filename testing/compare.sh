@@ -49,7 +49,7 @@
 #			case, in case it never ends (default 60)
 #
 # The exit status is 0 if there are no differences, 1 if there are, and
-# 2 if the comparison could not be made.
+# 2 if any comparison could not be made.
 
 error () {
 	printf '%s\n' "$1" >&2
@@ -101,6 +101,7 @@ run () {
 		echo "$?" >../files/exit-status
 	) <"$3"
 	sed	-e 's/^\( *MrBayes \)[0-9].*/\1(version)/' \
+		-e 's/commref_mb[0-9][[:alnum:]._-]*\.txt/commref_mb(version).txt/g' \
 		-e 's/ -- [0-9]*:[0-9][0-9]:[0-9][0-9]$/ -- (time)/' \
 		-e 's/\(Analysis completed in\) .*/\1 (time)/' \
 		-e 's/\(Analysis used\) .* \(seconds of CPU time\)/\1 (time) \2/' \
@@ -148,13 +149,16 @@ report () {
 
 t=0		# current test number
 failed=0	# number of failed tests
+unusable=0	# number of cases not working in the old program
 
 echo "1..$(( 2 * $# ))"
 
 for file do
 	name=$(basename "$file" .txt)
-	old=$tmpdir/$name/old
-	new=$tmpdir/$name/new
+	# Start with the number of the test, since names may not be unique
+	dir=$tmpdir/$(( t + 1 ))-$name
+	old=$dir/old
+	new=$dir/new
 
 	run "$old_mb" "$old" "$file" &
 	run "$new_mb" "$new" "$file"
@@ -175,22 +179,24 @@ for file do
 	fi
 	if [ -s "$tmpdir/details" ]; then
 		report "$name: works in the old program" 1
+		unusable=$(( unusable + 1 ))
 		t=$(( t + 1 ))
 		printf 'ok %d - %s # SKIP nothing to compare with\n' "$t" "$name"
-		[ -n "$KEEP" ] || rm -rf "${tmpdir:?}/$name"
+		[ -n "$KEEP" ] || rm -rf "${dir:?}"
 		continue
 	fi
 
-	(cd "$tmpdir/$name" && diff -r old/files new/files) >"$tmpdir/details" 2>&1
+	(cd "$dir" && diff -r old/files new/files) >"$tmpdir/details" 2>&1
 	report "$name: results" "$?"
 	diff "$old/messages" "$new/messages" >"$tmpdir/details" 2>&1
 	report "$name: messages" "$?"
 
-	[ -n "$KEEP" ] || rm -rf "${tmpdir:?}/$name"
+	[ -n "$KEEP" ] || rm -rf "${dir:?}"
 done
 
 if [ -n "$KEEP" ]; then
 	printf '# The output is in %s\n' "$tmpdir"
 fi
 
+[ "$unusable" -eq 0 ] || exit 2
 [ "$failed" -eq 0 ]
