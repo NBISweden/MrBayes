@@ -254,6 +254,18 @@ AS_IF([test "x$with_beagle" != xno], [
   AS_IF([test "x$beagle_found" = xyes], [
     AC_DEFINE([BEAGLE_ENABLED], [1], [Define if Beagle support is enabled])
 
+    # Beagle loads its plugins at run time.  With glibc, the path given with
+    # -rpath is used for this only if it's stored as RPATH, not as RUNPATH.
+    old_LDFLAGS=$LDFLAGS
+    LDFLAGS="$LDFLAGS -Wl,--disable-new-dtags"
+    AC_MSG_CHECKING([whether the linker accepts -Wl,--disable-new-dtags])
+    AC_LINK_IFELSE(
+      [AC_LANG_PROGRAM([], [])],
+      [AC_MSG_RESULT([yes])
+       BEAGLE_LIBS="-Wl,--disable-new-dtags $BEAGLE_LIBS"],
+      [AC_MSG_RESULT([no])])
+    LDFLAGS=$old_LDFLAGS
+
     # Feature test for Beagle v3.1+.
     old_CPPFLAGS=$CPPFLAGS
     old_LIBS=$LIBS
