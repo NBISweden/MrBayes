@@ -1500,9 +1500,9 @@ typedef struct sumt
 
 typedef struct comptree
     {
-    char        comptFileName1[120];   /* name of first input file                      */
-    char        comptFileName2[120];   /* name of second input file                     */
-    char        comptOutfile[120];     /* name of output file                           */
+    char        *comptFileName1;       /* name of first input file                      */
+    char        *comptFileName2;       /* name of second input file                     */
+    char        *comptOutfile;         /* name of output file                           */
     int         burnin;                /* actual burnin used when parsing tree files    */
     MrBFlt      minPartFreq;           /* use partitions with frequency >= minPartFreq  */
     } Comptree;
@@ -1533,7 +1533,7 @@ typedef struct sumss
 
 typedef struct plot
     {
-    char        plotFileName[120];     /* name of input file                            */
+    char        *plotFileName;         /* name of input file                            */
     char        parameter[100];        /* parameter(s) to be plotted                    */
     char        match[100];            /* whether the match needs to be perfect         */
     } Plot;
@@ -1669,9 +1669,9 @@ extern int              *linkTable[NUM_LINKED];                 /* how parameter
 extern int              localOutGroup;                          /* outgroup for non-excluded taxa                */
 extern char             **localTaxonNames;                      /* points to names of non-excluded taxa          */
 extern FILE             *logFileFp;                             /* file pointer to log file                      */
-extern char             logFileName[100];                       /* name of the log file                          */
+extern char             *logFileName;                           /* name of the log file                          */
 extern int              logToFile;                              /* should screen output be logged to a file      */
-extern char             manFileName[100];                       /* name of man file                              */
+extern char             *manFileName;                           /* name of man file                              */
 extern char             matchId;                                /* mach character Id                             */
 extern int              *matrix;                                /* matrix containing original data               */
 extern int              matrixHasPoly;                          /* flag for whether matrix has polymorphisms     */

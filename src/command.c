@@ -185,11 +185,11 @@ int             isInAmbig, isInPoly;   /* flags whether we are within () or {}  
 int             isTaxsetDef;           /* is a taxon set defined                        */
 int             isTranslateDef;        /* is a translation block defined                */
 int             isTranslateDiff;       /* is translate different from current taxaset?  */
-char            logFileName[100];      /* name of the log file                          */
+char            *logFileName;          /* name of the log file                          */
 int             logToFile;             /* should screen output be logged to a file      */
 FILE            *logFileFp;            /* file pointer to log file                      */
 int             longIntegerSize;       /* size of an unsigned integer                   */
-char            manFileName[100];      /* name of the file for the command help info    */
+char            *manFileName;          /* name of the file for the command help info    */
 int             *matrix;               /* matrix containing original data               */
 int             matrixHasPoly;         /* flag for whether matrix has polymorphisms     */
 int             memAllocs[NUM_ALLOCS]; /* allocated memory flags                        */
@@ -4988,7 +4988,7 @@ int DoLogParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                strcpy (logFileName, tkn);
+                SafeStrcpy (&logFileName, tkn);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
             else
@@ -5140,7 +5140,7 @@ int DoManualParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                strcpy (manFileName, tkn);
+                SafeStrcpy (&manFileName, tkn);
                 expecting = Expecting(SEMICOLON);
                 }
             else
@@ -5249,23 +5249,23 @@ int DoMatrix (void)
     SafeStrcpy (&sumtParams.sumtOutfile, inputFileName);
     SafeStrcpy (&sumpParams.sumpFileName, inputFileName);
     SafeStrcpy (&sumpParams.sumpOutfile, inputFileName);
-    strcpy (comptreeParams.comptOutfile, inputFileName);
+    SafeStrcpy (&comptreeParams.comptOutfile, inputFileName);
 
     if (chainParams.numRuns == 1)
         {
-        sprintf (comptreeParams.comptFileName1, "%s.t", inputFileName);
-        sprintf (comptreeParams.comptFileName2, "%s.t", inputFileName);
+        FormatString (&comptreeParams.comptFileName1, "%s.t", inputFileName);
+        FormatString (&comptreeParams.comptFileName2, "%s.t", inputFileName);
         }
     else /* if (chainParams.numRuns > 1) */
         {
-        sprintf (comptreeParams.comptFileName1, "%s.run1.t", inputFileName);
-        sprintf (comptreeParams.comptFileName2, "%s.run2.t", inputFileName);
+        FormatString (&comptreeParams.comptFileName1, "%s.run1.t", inputFileName);
+        FormatString (&comptreeParams.comptFileName2, "%s.run2.t", inputFileName);
         }
 
     if (chainParams.numRuns == 1)
-        sprintf (plotParams.plotFileName, "%s.p", inputFileName);
+        FormatString (&plotParams.plotFileName, "%s.p", inputFileName);
     else /* if (chainParams.numRuns > 1) */
-        sprintf (plotParams.plotFileName, "%s.run1.p", inputFileName);
+        FormatString (&plotParams.plotFileName, "%s.run1.p", inputFileName);
 
     strcpy (chainParams.chainFileName, inputFileName);
 

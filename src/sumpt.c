@@ -4483,7 +4483,7 @@ int DoCompareTreeParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                strcpy (comptreeParams.comptFileName1, tkn);
+                SafeStrcpy (&comptreeParams.comptFileName1, tkn);
                 MrBayesPrint ("%s   Setting comparetree filename 1 to %s\n", spacer, comptreeParams.comptFileName1);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -4500,7 +4500,7 @@ int DoCompareTreeParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                strcpy (comptreeParams.comptFileName2, tkn);
+                SafeStrcpy (&comptreeParams.comptFileName2, tkn);
                 MrBayesPrint ("%s   Setting comparetree filename 2 to %s\n", spacer, comptreeParams.comptFileName2);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -4517,7 +4517,7 @@ int DoCompareTreeParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                strcpy (comptreeParams.comptOutfile, tkn);
+                SafeStrcpy (&comptreeParams.comptOutfile, tkn);
                 MrBayesPrint ("%s   Setting comparetree output file to %s\n", spacer, comptreeParams.comptOutfile);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -4625,7 +4625,8 @@ int DoCompRefTree (void)
     /* Compare a tree file with the reference tree files to generate the SDSFs.
        Use parameters in CompareTree and MCMCP (lazy option) */
     
-    char         outName[130], inName[130], inRefName[140], *treeName=NULL, *lineBuf=NULL, *s;
+    char         *outName=NULL, *inRefName=NULL;
+    char         *treeName=NULL, *lineBuf=NULL, *s;
     FILE         *fpTre=NULL, *fpOut=NULL;
     int          i, n, longestL=0, burnin, gen, nRefRun, nTre[2]={0}, skip;
     SumtFileInfo tFileInfo;
@@ -4674,9 +4675,9 @@ int DoCompRefTree (void)
     for (n=0; n<nRefRun; n++)
         {
         if (nRefRun == 1)
-            sprintf (inRefName, "%s.t", comptreeParams.comptFileName2);
+            FormatString (&inRefName, "%s.t", comptreeParams.comptFileName2);
         else
-            sprintf (inRefName, "%s.run%d.t", comptreeParams.comptFileName2, n+1);
+            FormatString (&inRefName, "%s.run%d.t", comptreeParams.comptFileName2, n+1);
         MrBayesPrint ("%s   Processing run %d in the reference trees\n", spacer, n+1);
             
         /* Examine each ref tree file, save info to tFileInfo */
@@ -4748,8 +4749,7 @@ int DoCompRefTree (void)
 
     MrBayesPrint ("%s   Processing the test run ...\n", spacer, n+1);
     /* open output file */
-    strcpy (outName, comptreeParams.comptOutfile);
-    strcat (outName, ".sdsf");
+    FormatString (&outName, "%s.sdsf", comptreeParams.comptOutfile);
     if ((fpOut = OpenNewMBPrintFile (outName)) == NULL)
         goto errorExit;
     /* print stamp and header */
@@ -4761,8 +4761,7 @@ int DoCompRefTree (void)
         MrBayesPrintf (fpOut, "Gen\tMSDSF\n");
 
     /* Examine the tree file to be compared, save info to tFileInfo */
-    strcpy(inName, comptreeParams.comptFileName1);
-    if (ExamineSumtFile(inName, &tFileInfo, &treeName, &sumtParams.brlensDef) == ERROR)
+    if (ExamineSumtFile(comptreeParams.comptFileName1, &tFileInfo, &treeName, &sumtParams.brlensDef) == ERROR)
         goto errorExit;
     if (longestL < tFileInfo.longestLineLength)
         {
@@ -4776,7 +4775,7 @@ int DoCompRefTree (void)
         }
 
     /* open the tree file to be compared */
-    if ((fpTre = OpenTextFileR (inName)) == NULL)
+    if ((fpTre = OpenTextFileR (comptreeParams.comptFileName1)) == NULL)
         goto errorExit;
     /* ...and fast forward to beginning in last tree block */
     for (i=0; i <= tFileInfo.lastTreeBlockBegin; i++)
@@ -4839,6 +4838,8 @@ int DoCompRefTree (void)
     /* free memory */
     free(lineBuf);
     free(treeName);
+    free (outName);
+    free (inRefName);
     FreeTree (t);
     FreeChainMemory();
     
@@ -4856,6 +4857,8 @@ errorExit:
     FreeChainMemory();
     free(lineBuf);
     free(treeName);
+    free (outName);
+    free (inRefName);
     
     return (ERROR);
 }
@@ -7149,17 +7152,15 @@ int Label (PolyNode *p, int addIndex, char *label, int maxLength)
 int OpenComptFiles (void)
 {
     int         len, previousFiles, oldNoWarn, oldAutoOverwrite;
-    char        pFilename[120], dFilename[120];
+    char        *pFilename=NULL, *dFilename=NULL;
     FILE        *fpTemp;
 
     oldNoWarn = noWarn;
     oldAutoOverwrite = autoOverwrite;
 
     /* set file names */
-    strcpy (pFilename, comptreeParams.comptOutfile);
-    strcpy (dFilename, comptreeParams.comptOutfile);
-    strcat (pFilename, ".pairs");
-    strcat (dFilename, ".dists");
+    FormatString (&pFilename, "%s.pairs", comptreeParams.comptOutfile);
+    FormatString (&dFilename, "%s.dists", comptreeParams.comptOutfile);
 
     /* one overwrite check for both files */
     previousFiles = NO;
@@ -7190,7 +7191,7 @@ int OpenComptFiles (void)
                 MrBayesPrint("%s   Please specify a different output file name before running the comparetree command.\n", spacer);
                 MrBayesPrint("%s      You can do that using 'comparetree outputfile=<name>'. You can also move or\n", spacer);
                 MrBayesPrint("%s      rename the old result files.\n", spacer);
-                return ERROR;
+                goto errorExit;
                 }
             }
         }
@@ -7199,13 +7200,13 @@ int OpenComptFiles (void)
         {
         noWarn = oldNoWarn;
         autoOverwrite = oldAutoOverwrite;
-        return ERROR;
+        goto errorExit;
         }
     if ((fpDists = OpenNewMBPrintFile (dFilename)) == NULL)
         {
         noWarn = oldNoWarn;
         autoOverwrite = oldAutoOverwrite;
-        return ERROR;
+        goto errorExit;
         }
         
     /* Reset file flags */
@@ -7220,7 +7221,16 @@ int OpenComptFiles (void)
         MrBayesPrintf (fpDists, "[ID: %s]\n", stamp);
         }
 
+    free (pFilename);
+    free (dFilename);
+
     return (NO_ERROR);
+
+errorExit:
+    free (pFilename);
+    free (dFilename);
+
+    return (ERROR);
 }
 
 

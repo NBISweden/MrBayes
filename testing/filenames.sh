@@ -26,16 +26,6 @@ t=0	# current test number
 # when fixing what it tests.  Some of these fail because of buffer overflows and
 # may succeed by chance, depending on the compiler and system.
 cat >known_failures <<'END_KNOWN_FAILURES'
-Plot of file with long name
-Comparison of trees with long names
-Log file with long name
-Command reference with long name
-Name refused by file system: plot filename
-Name refused by file system: comparetree filename1
-Name refused by file system: comparetree outputname
-Name refused by file system: log start filename
-Name refused by file system: manual filename
-Name refused by file system: comparetree filename2
 Analysis with 403 character output name
 Summaries of analysis with 403 character output name
 Analysis with space in output name

@@ -577,15 +577,15 @@ int InitializeMrBayes (void)
     echoMB               = YES;                      /* flag used by Manual to control printing       */
 
 #   if defined (MPI_ENABLED)
-    sprintf (manFileName, "commref_mb%sp.txt", VERSION_NUMBER);  /* name of command reference file    */
+    FormatString (&manFileName, "commref_mb%sp.txt", VERSION_NUMBER); /* name of command reference file    */
 #   else
-    sprintf (manFileName, "commref_mb%s.txt", VERSION_NUMBER);   /* name of command reference file    */
+    FormatString (&manFileName, "commref_mb%s.txt", VERSION_NUMBER); /* name of command reference file    */
 #   endif
 
     for (i=0; i<NUM_ALLOCS; i++)                     /* set allocated memory to NO                    */
         memAllocs[i] = NO;              
     logToFile = NO;                                  /* should screen output be logged to a file      */
-    strcpy(logFileName, "log.out");                  /* name of the log file                          */
+    SafeStrcpy (&logFileName, "log.out");            /* name of the log file                          */
     logFileFp = NULL;                                /* file pointer to log file                      */
     replaceLogFile = YES;                            /* should logfile be replace/appended to         */
     autoClose = NO;                                  /* set default autoclose                         */
@@ -1093,13 +1093,13 @@ int ReinitializeMrBayes (void)
     sumssParams.smoothing = 0;                       /* An integer indicating number of neighbors to average over
                                                         when doing smoothing of curves on plots */
     /* comparetree parameters */
-    strcpy(comptreeParams.comptFileName1, "temp.t"); /* input name for comparetree command            */
-    strcpy(comptreeParams.comptFileName2, "temp.t"); /* input name for comparetree command            */
-    strcpy(comptreeParams.comptOutfile, "temp.comp");/* output name for comparetree command           */
+    SafeStrcpy (&comptreeParams.comptFileName1, "temp.t"); /* input name for comparetree command            */
+    SafeStrcpy (&comptreeParams.comptFileName2, "temp.t"); /* input name for comparetree command            */
+    SafeStrcpy (&comptreeParams.comptOutfile, "temp.comp"); /* output name for comparetree command           */
     comptreeParams.minPartFreq = 0.0;                /* minimum frequency of partitions to include    */
 
     /* plot parameters */
-    strcpy(plotParams.plotFileName, "temp.p");       /* input name for plot command                   */
+    SafeStrcpy (&plotParams.plotFileName, "temp.p"); /* input name for plot command                   */
     strcpy(plotParams.parameter, "lnL");             /* plotted parameter plot command                */
     strcpy(plotParams.match, "Perfect");             /* matching for plot command                     */
     

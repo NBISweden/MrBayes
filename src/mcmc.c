@@ -18367,16 +18367,16 @@ void SetFileNames (void)
     SafeStrcpy (&sumpParams.sumpOutfile, chainParams.chainFileName);
     if (chainParams.numRuns == 1)
         {
-        sprintf (comptreeParams.comptFileName1, "%s.t", chainParams.chainFileName);
-        sprintf (comptreeParams.comptFileName2, "%s.t", chainParams.chainFileName);
-        sprintf (plotParams.plotFileName, "%s.p", chainParams.chainFileName);
+        FormatString (&comptreeParams.comptFileName1, "%s.t", chainParams.chainFileName);
+        FormatString (&comptreeParams.comptFileName2, "%s.t", chainParams.chainFileName);
+        FormatString (&plotParams.plotFileName, "%s.p", chainParams.chainFileName);
         MrBayesPrint ("%s   Setting chain output file names to \"%s.<p/t>\"\n", spacer, chainParams.chainFileName);
         }
     else /* if (chainParams.numRuns > 1) */
         {
-        sprintf (comptreeParams.comptFileName1, "%s.run1.t", chainParams.chainFileName);
-        sprintf (comptreeParams.comptFileName2, "%s.run2.t", chainParams.chainFileName);
-        sprintf (plotParams.plotFileName, "%s.run1.p", chainParams.chainFileName);
+        FormatString (&comptreeParams.comptFileName1, "%s.run1.t", chainParams.chainFileName);
+        FormatString (&comptreeParams.comptFileName2, "%s.run2.t", chainParams.chainFileName);
+        FormatString (&plotParams.plotFileName, "%s.run1.p", chainParams.chainFileName);
         MrBayesPrint ("%s   Setting chain output file names to \"%s.run<i>.<p/t>\"\n", spacer, chainParams.chainFileName);
         }
 }
