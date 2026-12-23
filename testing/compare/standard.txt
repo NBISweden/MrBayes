@@ -1,0 +1,14 @@
+[Standard data with ordered characters and unequal frequencies, and DNA]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute cynmix.nex
+set partition=favored
+ctype ordered: 1-20
+lset applyto=(1) coding=variable rates=gamma
+prset applyto=(1) symdirihyperpr=fixed(1.0)
+lset applyto=(2,3,4,5) nst=6 rates=invgamma
+unlink revmat=(all) pinvar=(all) shape=(all) statefreq=(all)
+prset applyto=(all) ratepr=variable
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=300 samplefreq=15 printfreq=30 diagnfreq=150
+sump
+sumt

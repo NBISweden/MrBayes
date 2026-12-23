@@ -1,0 +1,9 @@
+[Codon model, omegavar=equal]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute replicase.nex
+lset nucmodel=codon omegavar=equal
+report possel=yes siteomega=yes
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=300 samplefreq=15 printfreq=30 diagnfreq=150
+sump
+sumt

@@ -1,0 +1,9 @@
+[Covarion model for amino acids]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute avian_ovomucoids.nex
+prset aamodelpr=fixed(wag)
+lset covarion=yes rates=gamma
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=100 samplefreq=5 printfreq=10 diagnfreq=50
+sump
+sumt

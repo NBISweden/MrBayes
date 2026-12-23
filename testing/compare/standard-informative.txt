@@ -1,0 +1,11 @@
+[Standard data, only informative characters, and DNA]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute cynmix.nex
+partition two = 2: 1-166, 167-.
+set partition=two
+lset applyto=(1) coding=informative
+prset applyto=(1) symdirihyperpr=exponential(1.0)
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=300 samplefreq=15 printfreq=30 diagnfreq=150
+sump
+sumt

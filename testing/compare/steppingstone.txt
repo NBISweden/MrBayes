@@ -1,0 +1,7 @@
+[Stepping-stone sampling]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+lset nst=2
+mcmcp runidseed=1
+ss nruns=2 nchains=2 ngen=5100 nsteps=10 samplefreq=20 printfreq=500 diagnfreq=500
+sumss askmore=no

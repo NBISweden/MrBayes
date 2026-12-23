@@ -1,0 +1,11 @@
+[Fossilized birth-death model, fossils are never ancestors]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute fossils.nex
+calibrate Fos1=fixed(10) Fos2=uniform(20,25) Fos3=fixed(35) Fos4=fixed(5) Fos5=fixed(28)
+prset brlenspr=clock:fossilization nodeagepr=calibrated clockratepr=lognormal(-4,0.5)
+prset treeagepr=offsetexponential(40,60) sampleprob=0.5
+prset samplestrat=fossiltip clockvarpr=iln
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=5000 samplefreq=250 printfreq=500 diagnfreq=2500
+sump
+sumt

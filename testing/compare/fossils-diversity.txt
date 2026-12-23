@@ -1,0 +1,11 @@
+[Fossilized birth-death model, diversity sampling and changing rates]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute fossils.nex
+calibrate Fos1=fixed(10) Fos2=uniform(20,25) Fos3=fixed(35) Fos4=fixed(5) Fos5=fixed(28)
+prset brlenspr=clock:fossilization nodeagepr=calibrated clockratepr=lognormal(-4,0.5)
+prset treeagepr=offsetexponential(40,60) sampleprob=0.5
+prset samplestrat=diversity clockvarpr=wn
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=10000 samplefreq=500 printfreq=1000 diagnfreq=5000
+sump
+sumt

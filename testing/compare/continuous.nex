@@ -1,0 +1,14 @@
+#NEXUS
+[Made-up continuous data]
+begin data;
+    dimensions ntax=6 nchar=5;
+    format datatype=continuous gap=- missing=?;
+    matrix
+    A 1.20 0.33 -0.51 2.10 0.02
+    B 1.31 0.29 -0.43 2.25 0.11
+    C 0.87 0.75 -0.10 1.67 0.54
+    D 0.79 0.81  0.05 1.52 0.61
+    E 0.12 1.44  0.93 0.41 1.35
+    F 0.05 1.52  1.08 0.27 1.49
+    ;
+end;

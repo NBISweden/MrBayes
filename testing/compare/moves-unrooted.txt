@@ -1,0 +1,11 @@
+[Moves that are not used by default]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+set userlevel=developer
+lset nst=2 rates=gamma
+propset ExtSPR1(Tau,V)$prob=10 ExtSS(Tau,V)$prob=10 Local(Tau,V)$prob=10
+propset ParsSPR2(Tau,V)$prob=10 ParsSPR3(Tau,V)$prob=10 ParsTBR2(Tau,V)$prob=10
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=3000 samplefreq=150 printfreq=300 diagnfreq=1500
+sump
+sumt
