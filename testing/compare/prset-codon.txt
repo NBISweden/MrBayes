@@ -1,0 +1,56 @@
+[Priors for codon models.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute replicase.nex
+lset nucmodel=codon
+prset omegapr=dirichlet(2,3)
+showmodel
+prset omegapr=fixed(0.5)
+prset omegapr=fixed(-1)
+prset omegapr=dirichlet(0,1)
+showmodel
+lset omegavar=ny98
+prset ny98omega1pr=beta(2,3)
+showmodel
+prset ny98omega1pr=fixed(0.3)
+prset ny98omega1pr=fixed(2)
+prset ny98omega1pr=fixed(-1)
+prset ny98omega1pr=beta(0,1)
+prset ny98omega1pr=beta(-1,1)
+showmodel
+prset ny98omega3pr=uniform(0.01,2.5)
+showmodel
+prset ny98omega3pr=exponential(3)
+showmodel
+prset ny98omega3pr=fixed(0.7)
+showmodel
+prset ny98omega3pr=uniform(2,1)
+prset ny98omega3pr=uniform(1,1)
+prset ny98omega3pr=fixed(-1)
+prset ny98omega3pr=fixed(0)
+prset ny98omega3pr=fixed(1000000000)
+prset ny98omega3pr=exponential(0)
+prset ny98omega3pr=exponential(-1)
+prset ny98omega3pr=gamma(1,1)
+prset ny98omega3pr=(1)
+prset ny98omega3pr=uniform(1)
+showmodel
+prset ny98omega3pr=uniform(1,5)
+showmodel
+prset ny98omega3pr=exponential(2)
+showmodel
+prset ny98omega3pr=fixed(3)
+showmodel
+prset codoncatfreqs=dirichlet(1,2,3)
+showmodel
+prset codoncatfreqs=fixed(0.2,0.3,0.5)
+prset codoncatfreqs=fixed(0.5,0.5,0.5)
+prset codoncatfreqs=dirichlet(1,2)
+prset codoncatfreqs=dirichlet(0,1,1)
+showmodel
+lset omegavar=m3
+prset m3omegapr=exponential
+showmodel
+prset m3omegapr=fixed(0.1,0.2,0.3)
+prset m3omegapr=fixed(0.3,0.2,0.1)
+prset m3omegapr=fixed(1)
+showmodel

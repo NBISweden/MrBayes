@@ -1,0 +1,105 @@
+[Priors for substitution models.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute primates.nex
+lset nst=6 rates=invgamma
+prset shapepr=uniform(0.01,2.5)
+showmodel
+prset shapepr=exponential(3)
+showmodel
+prset shapepr=fixed(0.7)
+showmodel
+prset shapepr=uniform(2,1)
+prset shapepr=uniform(1,1)
+prset shapepr=fixed(-1)
+prset shapepr=fixed(0)
+prset shapepr=fixed(1000000000)
+prset shapepr=exponential(0)
+prset shapepr=exponential(-1)
+prset shapepr=gamma(1,1)
+prset shapepr=(1)
+prset shapepr=uniform(1)
+showmodel
+prset pinvarpr=uniform(0.01,2.5)
+showmodel
+prset pinvarpr=exponential(3)
+showmodel
+prset pinvarpr=fixed(0.7)
+showmodel
+prset pinvarpr=uniform(2,1)
+prset pinvarpr=uniform(1,1)
+prset pinvarpr=fixed(-1)
+prset pinvarpr=fixed(0)
+prset pinvarpr=fixed(1000000000)
+prset pinvarpr=exponential(0)
+prset pinvarpr=exponential(-1)
+prset pinvarpr=gamma(1,1)
+prset pinvarpr=(1)
+prset pinvarpr=uniform(1)
+showmodel
+prset pinvarpr=uniform(0,1)
+prset pinvarpr=uniform(0,2)
+prset pinvarpr=fixed(1)
+prset pinvarpr=fixed(0.5)
+showmodel
+lset covarion=yes
+prset covswitchpr=uniform(0.01,2.5)
+showmodel
+prset covswitchpr=exponential(3)
+showmodel
+prset covswitchpr=fixed(0.7)
+showmodel
+prset covswitchpr=uniform(2,1)
+prset covswitchpr=uniform(1,1)
+prset covswitchpr=fixed(-1)
+prset covswitchpr=fixed(0)
+prset covswitchpr=fixed(1000000000)
+prset covswitchpr=exponential(0)
+prset covswitchpr=exponential(-1)
+prset covswitchpr=gamma(1,1)
+prset covswitchpr=(1)
+prset covswitchpr=uniform(1)
+showmodel
+prset covswitchpr=fixed(1,2)
+prset covswitchpr=fixed(1,-2)
+showmodel
+lset covarion=no rates=adgamma
+prset ratecorrpr=uniform(-0.5,0.5)
+showmodel
+prset ratecorrpr=fixed(0.2)
+prset ratecorrpr=fixed(2)
+prset ratecorrpr=uniform(-2,1)
+prset ratecorrpr=uniform(1,0)
+prset ratecorrpr=fixed(-0.2)
+showmodel
+prset revmatpr=dirichlet(1,2,3,4,5,6)
+showmodel
+prset revmatpr=fixed(1,2,3,4,5,6)
+showmodel
+prset revmatpr=dirichlet(1,2)
+prset revmatpr=fixed(0,1,1,1,1,1)
+prset revmatpr=fixed(-1)
+showmodel
+prset statefreqpr=dirichlet(1,2,3,4)
+showmodel
+prset statefreqpr=fixed(equal)
+showmodel
+prset statefreqpr=fixed(empirical)
+showmodel
+prset statefreqpr=fixed(0.1,0.2,0.3,0.4)
+showmodel
+prset statefreqpr=fixed(0.1,0.2)
+prset statefreqpr=fixed(0.5,0.5,0.5,0.5)
+showmodel
+lset nst=mixed
+prset revratepr=symdir(2)
+prset revratepr=symdir(0)
+prset revratepr=symdir(-1)
+showmodel
+lset nst=2
+prset tratiopr=beta(2,3)
+showmodel
+prset tratiopr=fixed(2)
+prset tratiopr=fixed(-1)
+prset tratiopr=beta(0,1)
+prset tratiopr=fixed(0)
+showmodel

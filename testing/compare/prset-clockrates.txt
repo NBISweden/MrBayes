@@ -1,0 +1,141 @@
+[Priors for rates of clock models.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute primates.nex
+prset brlenspr=clock:uniform
+prset clockvarpr=tk02
+prset tk02varpr=uniform(0.01,2.5)
+showmodel
+prset tk02varpr=exponential(3)
+showmodel
+prset tk02varpr=fixed(0.7)
+showmodel
+prset tk02varpr=uniform(2,1)
+prset tk02varpr=uniform(1,1)
+prset tk02varpr=fixed(-1)
+prset tk02varpr=fixed(0)
+prset tk02varpr=fixed(1000000000)
+prset tk02varpr=exponential(0)
+prset tk02varpr=exponential(-1)
+prset tk02varpr=gamma(1,1)
+prset tk02varpr=(1)
+prset tk02varpr=uniform(1)
+showmodel
+prset clockvarpr=wn
+prset wnvarpr=uniform(0.01,2.5)
+showmodel
+prset wnvarpr=exponential(3)
+showmodel
+prset wnvarpr=fixed(0.7)
+showmodel
+prset wnvarpr=uniform(2,1)
+prset wnvarpr=uniform(1,1)
+prset wnvarpr=fixed(-1)
+prset wnvarpr=fixed(0)
+prset wnvarpr=fixed(1000000000)
+prset wnvarpr=exponential(0)
+prset wnvarpr=exponential(-1)
+prset wnvarpr=gamma(1,1)
+prset wnvarpr=(1)
+prset wnvarpr=uniform(1)
+showmodel
+prset clockvarpr=igr
+prset igrvarpr=uniform(0.01,2.5)
+showmodel
+prset igrvarpr=exponential(3)
+showmodel
+prset igrvarpr=fixed(0.7)
+showmodel
+prset igrvarpr=uniform(2,1)
+prset igrvarpr=uniform(1,1)
+prset igrvarpr=fixed(-1)
+prset igrvarpr=fixed(0)
+prset igrvarpr=fixed(1000000000)
+prset igrvarpr=exponential(0)
+prset igrvarpr=exponential(-1)
+prset igrvarpr=gamma(1,1)
+prset igrvarpr=(1)
+prset igrvarpr=uniform(1)
+showmodel
+prset clockvarpr=iln
+prset ilnvarpr=uniform(0.01,2.5)
+showmodel
+prset ilnvarpr=exponential(3)
+showmodel
+prset ilnvarpr=fixed(0.7)
+showmodel
+prset ilnvarpr=uniform(2,1)
+prset ilnvarpr=uniform(1,1)
+prset ilnvarpr=fixed(-1)
+prset ilnvarpr=fixed(0)
+prset ilnvarpr=fixed(1000000000)
+prset ilnvarpr=exponential(0)
+prset ilnvarpr=exponential(-1)
+prset ilnvarpr=gamma(1,1)
+prset ilnvarpr=(1)
+prset ilnvarpr=uniform(1)
+showmodel
+prset clockvarpr=mixed
+prset mixedvarpr=uniform(0.01,2.5)
+showmodel
+prset mixedvarpr=exponential(3)
+showmodel
+prset mixedvarpr=fixed(0.7)
+showmodel
+prset mixedvarpr=uniform(2,1)
+prset mixedvarpr=uniform(1,1)
+prset mixedvarpr=fixed(-1)
+prset mixedvarpr=fixed(0)
+prset mixedvarpr=fixed(1000000000)
+prset mixedvarpr=exponential(0)
+prset mixedvarpr=exponential(-1)
+prset mixedvarpr=gamma(1,1)
+prset mixedvarpr=(1)
+prset mixedvarpr=uniform(1)
+showmodel
+prset clockvarpr=cpp
+prset cppratepr=uniform(0.01,2.5)
+showmodel
+prset cppratepr=exponential(3)
+showmodel
+prset cppratepr=fixed(0.7)
+showmodel
+prset cppratepr=uniform(2,1)
+prset cppratepr=uniform(1,1)
+prset cppratepr=fixed(-1)
+prset cppratepr=fixed(0)
+prset cppratepr=fixed(1000000000)
+prset cppratepr=exponential(0)
+prset cppratepr=exponential(-1)
+prset cppratepr=gamma(1,1)
+prset cppratepr=(1)
+prset cppratepr=uniform(1)
+showmodel
+prset cppmultdevpr=uniform(0.01,2.5)
+showmodel
+prset cppmultdevpr=exponential(3)
+showmodel
+prset cppmultdevpr=fixed(0.7)
+showmodel
+prset cppmultdevpr=uniform(2,1)
+prset cppmultdevpr=uniform(1,1)
+prset cppmultdevpr=fixed(-1)
+prset cppmultdevpr=fixed(0)
+prset cppmultdevpr=fixed(1000000000)
+prset cppmultdevpr=exponential(0)
+prset cppmultdevpr=exponential(-1)
+prset cppmultdevpr=gamma(1,1)
+prset cppmultdevpr=(1)
+prset cppmultdevpr=uniform(1)
+showmodel
+prset clockratepr=fixed(0.5)
+showmodel
+prset clockratepr=normal(1,0.1)
+showmodel
+prset clockratepr=lognormal(-1,0.1)
+showmodel
+prset clockratepr=exponential(2)
+showmodel
+prset clockratepr=gamma(2,3)
+prset clockratepr=normal(1,-1)
+prset clockratepr=fixed(-1)
+showmodel

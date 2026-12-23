@@ -1,0 +1,104 @@
+[Priors for trees, several partitions.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute primates.nex
+partition halves = 2: 1-400, 401-.
+set partition=halves
+unlink topology=(all) brlens=(all) speciationrate=(all) extinctionrate=(all) fossilizationrate=(all) growthrate=(all) popsize=(all)
+prset brlenspr=clock:birthdeath
+prset applyto=(2) speciationpr=uniform(0,5)
+showmodel
+prset applyto=(1) speciationpr=exponential(3)
+showmodel
+prset applyto=(all) speciationpr=uniform(0,5)
+prset applyto=(2) speciationpr=exponential(3)
+showmodel
+prset applyto=(1) speciationpr=exponential(3)
+showmodel
+prset applyto=(all) speciationpr=exponential(3)
+prset applyto=(2) speciationpr=fixed(0.7)
+showmodel
+prset applyto=(1) speciationpr=exponential(3)
+showmodel
+prset applyto=(all) speciationpr=fixed(0.7)
+showmodel
+prset applyto=(2) extinctionpr=beta(2,3)
+showmodel
+prset applyto=(1) extinctionpr=exponential(3)
+showmodel
+prset applyto=(all) extinctionpr=beta(2,3)
+prset applyto=(2) extinctionpr=exponential(3)
+showmodel
+prset applyto=(1) extinctionpr=exponential(3)
+showmodel
+prset applyto=(all) extinctionpr=exponential(3)
+prset applyto=(2) extinctionpr=fixed(0.7)
+showmodel
+prset applyto=(1) extinctionpr=exponential(3)
+showmodel
+prset applyto=(all) extinctionpr=fixed(0.7)
+showmodel
+prset brlenspr=clock:fossilization
+prset applyto=(2) fossilizationpr=beta(2,3)
+showmodel
+prset applyto=(1) fossilizationpr=exponential(3)
+showmodel
+prset applyto=(all) fossilizationpr=beta(2,3)
+prset applyto=(2) fossilizationpr=exponential(3)
+showmodel
+prset applyto=(1) fossilizationpr=exponential(3)
+showmodel
+prset applyto=(all) fossilizationpr=exponential(3)
+prset applyto=(2) fossilizationpr=fixed(0.7)
+showmodel
+prset applyto=(1) fossilizationpr=exponential(3)
+showmodel
+prset applyto=(all) fossilizationpr=fixed(0.7)
+showmodel
+prset brlenspr=clock:coalescence
+prset applyto=(2) growthpr=uniform(0,5)
+showmodel
+prset applyto=(1) growthpr=exponential(3)
+showmodel
+prset applyto=(all) growthpr=uniform(0,5)
+prset applyto=(2) growthpr=exponential(3)
+showmodel
+prset applyto=(1) growthpr=exponential(3)
+showmodel
+prset applyto=(all) growthpr=exponential(3)
+prset applyto=(2) growthpr=fixed(0.7)
+showmodel
+prset applyto=(1) growthpr=exponential(3)
+showmodel
+prset applyto=(all) growthpr=fixed(0.7)
+prset applyto=(2) growthpr=normal(1,2)
+showmodel
+prset applyto=(1) growthpr=exponential(3)
+showmodel
+prset applyto=(all) growthpr=normal(1,2)
+showmodel
+prset applyto=(2) popsizepr=uniform(1,5)
+showmodel
+prset applyto=(1) popsizepr=gamma(2,3)
+showmodel
+prset applyto=(all) popsizepr=uniform(1,5)
+prset applyto=(2) popsizepr=gamma(2,3)
+showmodel
+prset applyto=(1) popsizepr=gamma(2,3)
+showmodel
+prset applyto=(all) popsizepr=gamma(2,3)
+prset applyto=(2) popsizepr=lognormal(1,2)
+showmodel
+prset applyto=(1) popsizepr=gamma(2,3)
+showmodel
+prset applyto=(all) popsizepr=lognormal(1,2)
+prset applyto=(2) popsizepr=normal(5,1)
+showmodel
+prset applyto=(1) popsizepr=gamma(2,3)
+showmodel
+prset applyto=(all) popsizepr=normal(5,1)
+prset applyto=(2) popsizepr=fixed(3)
+showmodel
+prset applyto=(1) popsizepr=gamma(2,3)
+showmodel
+prset applyto=(all) popsizepr=fixed(3)
+showmodel
