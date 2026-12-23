@@ -1,14 +1,27 @@
 Release Note
 
 v3.2.11 (unreleased)
-  * Test that Beagle can be used before accepting it in "configure".
-  * Use the Beagle library pointed out by PKG_CONFIG_PATH in favour of one in
-    /usr/local or /usr, also if it was unpacked under another prefix than the
-    one it was configured for.
-  * Find Beagle with --with-beagle=PATH also on systems where there is no
-    libhmsbeagle.so link, like OpenBSD.
-  * Let Beagle find its plugins on Linux also when it's not installed in one of
-    the default library directories.
+  * Beagle library detection:
+    * Test that Beagle can be used before accepting it in "configure".
+    * Use the Beagle library pointed out by PKG_CONFIG_PATH in favour of
+      one in /usr/local or /usr, also if it was unpacked under another
+      prefix than the one it was configured for.
+    * Find Beagle with --with-beagle=PATH also on systems where there is
+      no libhmsbeagle.so link, like OpenBSD.
+    * Let Beagle find its plugins on Linux also when it's not installed
+      in one of the default library directories.
+  * Remove limits on filenames:
+    * Remove limits on the length of names of files and
+      directories. Long names were refused, caused crashes, or led to
+      misnamed output files (#137, #304).
+    * Find results from earlier runs also when their names are long, so
+      that they are not overwritten without asking.
+    * Use names of files given on the command line as they are. They may
+      contain spaces and any other characters, and are no longer to be
+      quoted twice, as in '"my file.nex"' (#237).
+    * Do not cut quoted names containing spaces at the first space in
+      mcmc, sump, sumss, and sumt.
+    * Show the reason when a file can't be opened.
 
 v3.2.10 (Nov 23 2026)
   * Support CPP relaxed clock model under the FBD prior;
