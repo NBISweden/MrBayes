@@ -1,7 +1,7 @@
 #!/bin/sh
 
-# Compares the results of two MrBayes programs, usually the latest release and
-# the current development version.
+# Compares the results of two MrBayes programs, usually the latest
+# release and the current development version.
 #
 # Usage:
 #
@@ -9,35 +9,36 @@
 #
 # Without named cases, all files testing/compare/*.txt are used.
 #
-# Each case is a file of commands, which is given to both programs on their
-# standard input.  The seeds for the random numbers are fixed, so the files
-# written by the two programs should be identical.  Any change in the
-# calculations, or in the use of random numbers, shows as a difference.  Whether
-# a difference is intended is for you to decide.
+# Each case is a file of commands, which is given to both programs on
+# their standard input.  The seeds for the random numbers are fixed,
+# so the files written by the two programs should be identical.  Any
+# change in the calculations, or in the use of random numbers, shows as
+# a difference.  Whether a difference is intended is for you to decide.
 #
 # There are two tests for each case:
 #
 #	results		all files written by the programs, and the exit status
 #	messages	the text on the screen, apart from version and times
 #
-# Build both programs on the same machine, with the same compiler and the same
-# options to "configure".  Another compiler, processor or option may round
-# numbers differently, and the analyses then drift apart although nothing is
-# wrong.  Example, starting in a clone of the repository:
+# Build both programs on the same machine, with the same compiler and
+# the same options to "configure".  Another compiler, processor or
+# option may round numbers differently, and the analyses then drift
+# apart although nothing is wrong.  Example, starting in a clone of the
+# repository:
 #
 #	git worktree add ../release v3.2.10
 #	(cd ../release && ./configure --without-beagle && make)
 #	./configure --without-beagle && make
 #	testing/compare.sh ../release/src/mb src/mb
 #
-# The likelihoods are calculated by different code depending on the options.  To
-# test all of it, repeat the comparison with both programs configured using
-# "--disable-fma", "--disable-fma --disable-avx", and "--disable-fma
-# --disable-avx --disable-sse".
+# The likelihoods are calculated by different code depending on the
+# options.  To test all of it, repeat the comparison with both programs
+# configured using "--disable-fma", "--disable-fma --disable-avx", and
+# "--disable-fma --disable-avx --disable-sse".
 #
-# Commands failing in the old program, or a crash, make a case useless, and are
-# reported as a failed test.  Cases that contain wrong commands on purpose have the text
-# "Errors are expected" in a comment.
+# Commands failing in the old program, or a crash, make a case useless,
+# and are reported as a failed test.  Cases that contain wrong commands
+# on purpose have the text "Errors are expected" in a comment.
 #
 # Environment variables:
 #
@@ -47,8 +48,8 @@
 #	CPU_LIMIT	seconds of processor time allowed for one program and
 #			case, in case it never ends (default 60)
 #
-# The exit status is 0 if there are no differences, 1 if there are, and 2 if
-# the comparison could not be made.
+# The exit status is 0 if there are no differences, 1 if there are, and
+# 2 if the comparison could not be made.
 
 error () {
 	printf '%s\n' "$1" >&2
