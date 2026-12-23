@@ -160,6 +160,11 @@ AC_CHECK_LIB([m], [sqrt])
 #   $beagle_prefix/include/libhmsbeagle-1
 # and the library in
 #   $beagle_prefix/lib
+#
+# There may not be a link called libhmsbeagle.so on systems where shared
+# libraries are installed only under names that include a version, like
+# OpenBSD.  The linker may then not find the library using -lhmsbeagle, so
+# also try using the name of the file.
 
 # MB_CHECK_BEAGLE
 # Set beagle_found to "yes" if a test program can be compiled and linked
@@ -225,8 +230,12 @@ AS_IF([test "x$with_beagle" != xno], [
 
       AS_IF([test "x$beagle_prefix" != xpkg-config], [
         BEAGLE_CFLAGS="-I$beagle_prefix/include/libhmsbeagle-1"
-        BEAGLE_LIBS="-L$beagle_prefix/lib -Wl,-rpath,$beagle_prefix/lib -lhmsbeagle"
-        MB_CHECK_BEAGLE
+        for beagle_lib in -lhmsbeagle "$beagle_prefix"/lib/libhmsbeagle.so.*; do
+          AS_CASE([$beagle_lib], [*/lib/*], [test -f "$beagle_lib" || continue])
+          BEAGLE_LIBS="-L$beagle_prefix/lib -Wl,-rpath,$beagle_prefix/lib $beagle_lib"
+          MB_CHECK_BEAGLE
+          AS_IF([test "x$beagle_found" = xyes], [break])
+        done
       ], [test -n "$PKG_CONFIG"], [
         PKG_CHECK_MODULES([BEAGLE], [$beagle_pkg_name],
           [beagle_libdir=`$PKG_CONFIG --libs-only-L "$beagle_pkg_name" | sed -n 's/^-L//p'`

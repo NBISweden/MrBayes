@@ -6082,6 +6082,11 @@ fi
 #   $beagle_prefix/include/libhmsbeagle-1
 # and the library in
 #   $beagle_prefix/lib
+#
+# There may not be a link called libhmsbeagle.so on systems where shared
+# libraries are installed only under names that include a version, like
+# OpenBSD.  The linker may then not find the library using -lhmsbeagle, so
+# also try using the name of the file.
 
 # MB_CHECK_BEAGLE
 # Set beagle_found to "yes" if a test program can be compiled and linked
@@ -6196,7 +6201,14 @@ esac
 then :
 
         BEAGLE_CFLAGS="-I$beagle_prefix/include/libhmsbeagle-1"
-        BEAGLE_LIBS="-L$beagle_prefix/lib -Wl,-rpath,$beagle_prefix/lib -lhmsbeagle"
+        for beagle_lib in -lhmsbeagle "$beagle_prefix"/lib/libhmsbeagle.so.*; do
+          case $beagle_lib in #(
+  */lib/*) :
+    test -f "$beagle_lib" || continue ;; #(
+  *) :
+     ;;
+esac
+          BEAGLE_LIBS="-L$beagle_prefix/lib -Wl,-rpath,$beagle_prefix/lib $beagle_lib"
 
   old_CPPFLAGS=$CPPFLAGS
   old_LIBS=$LIBS
@@ -6257,6 +6269,11 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
   CPPFLAGS=$old_CPPFLAGS
   LIBS=$old_LIBS
 
+          if test "x$beagle_found" = xyes
+then :
+  break
+fi
+        done
 
 elif test -n "$PKG_CONFIG"
 then :
