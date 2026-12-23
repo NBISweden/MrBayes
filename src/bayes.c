@@ -105,7 +105,7 @@ RandLong    runIDSeed;                   /* seed used only for determining run I
 RandLong    swapSeed;                    /* seed used only for determining which to swap  */
 int         userLevel;                   /* user level                                    */
 PolyTree    *userTree[MAX_NUM_USERTREES];/* array of user trees                           */
-char        workingDir[100];             /* working directory                             */
+char        *workingDir;                 /* working directory                             */
 
 #if defined (MPI_ENABLED)
 int         proc_id;                     /* process ID (0, 1, ..., num_procs-1)                        */
@@ -603,7 +603,8 @@ int InitializeMrBayes (void)
     scientific = YES;                                /* print to file using scientific format?        */
     precision = 6;                                   /* set default precision                         */
     showmovesParams.allavailable = NO;               /* do not show all available moves               */
-    strcpy(workingDir,"");                           /* working directory                             */
+    SafeStrcpy (&inputFileName, "");                 /* name of file being executed                   */
+    SafeStrcpy (&workingDir, "");                    /* working directory                             */
 #   if defined (BEAGLE_ENABLED)
 #       if defined (WIN_VERSION)
     tryToUseBEAGLE = NO;                             /* try to use the BEAGLE library (NO until SSE code works in Win) */
@@ -1027,7 +1028,7 @@ int ReinitializeMrBayes (void)
     chainParams.numChains = 4;                       /* number of chains                              */
     chainParams.chainTemp = 0.1;                     /* chain temperature                             */
     chainParams.redirect = NO;                       /* should printf be to stdout                    */
-    strcpy(chainParams.chainFileName, "temp");       /* chain file name for output                    */
+    SafeStrcpy (&chainParams.chainFileName, "temp"); /* chain file name for output                    */
     chainParams.chainBurnIn = 0;                     /* chain burn in length                          */
     chainParams.numStartPerts = 0;                   /* number of perturbations to starting tree      */
     strcpy(chainParams.startTree, "Current");        /* starting tree for chain (random/current)      */

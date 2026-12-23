@@ -260,7 +260,7 @@ int             *compCharPos;                /* char position in compressed matr
 int             *compColPos;                 /* column position in compressed matrix         */
 BitsLong        *compMatrix;                 /* compressed character matrix                  */
 int             compMatrixRowSize;           /* row size of compressed matrix                */
-char            inputFileName[100];          /* input (NEXUS) file name                      */
+char            *inputFileName;              /* input (NEXUS) file name                      */
 MoveType        moveTypes[NUM_MOVE_TYPES];   /* holds information on the move types          */
 int             numCompressedChars;          /* number of compressed characters              */
 int             numMoveTypes;                /* the number of move types                     */
@@ -2468,8 +2468,7 @@ int DoMcmc (void)
        
         /* Get starting values from checkpoint file */
         MrBayesPrint ("%s   Getting values from previous run\n", spacer);
-        strcpy(inputFileName, chainParams.chainFileName);
-        strcat(inputFileName, ".ckp");
+        FormatString (&inputFileName, "%s.ckp", chainParams.chainFileName);
         if ((tempFile = OpenTextFileR(inputFileName)) == NULL)
             {
             MrBayesPrint ("%s   Could not find the checkpoint file '%s'.\n", spacer, inputFileName);
@@ -3582,15 +3581,7 @@ int DoMcmcParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                sscanf (tkn, "%s", tempStr);
-                if (strlen(tempStr)>99)
-                    {
-                    MrBayesPrint ("%s   Maximum allowed length of chain file name is 99 characters. The given name:\n", spacer);
-                    MrBayesPrint ("%s      '%s'\n", spacer,tempStr);
-                    MrBayesPrint ("%s   has %d characters.\n", spacer,strlen(tempStr));
-                    return (ERROR);
-                    }
-                strcpy (chainParams.chainFileName, tempStr);
+                SafeStrcpy (&chainParams.chainFileName, tkn);
                 fileNameChanged = YES;
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -10643,7 +10634,8 @@ int SiteOmegas_SSE (TreeNode *p, int division, int chain)
 int PreparePrintFiles (void)
 {
     int         i, n, previousResults, oldAutoOverwrite, oldNoWarn;
-    char        localFileName[100], fileName[220], bkupName[220];
+    char        *localFileName;
+    char        *fileName=NULL, *bkupName=NULL;
     FILE        *tempFile;
 
 #if defined (MPI_ENABLED)
@@ -10687,7 +10679,7 @@ int PreparePrintFiles (void)
         fpTree[i] = fpTree[0] + i*numTrees;
 
     /* Get root of local file name */
-    strcpy (localFileName, chainParams.chainFileName);
+    localFileName = chainParams.chainFileName;
 
     /* Determine whether to overwrite files */
     if (noWarn == NO)
@@ -10695,7 +10687,7 @@ int PreparePrintFiles (void)
         previousResults = NO;
         if (chainParams.mcmcDiagn == YES)
             {
-            sprintf (fileName, "%s.mcmc", localFileName);
+            FormatString (&fileName, "%s.mcmc", localFileName);
             if ((tempFile = TestOpenTextFileR(fileName)) != NULL)
                 {
                 fclose(tempFile);
@@ -10705,9 +10697,9 @@ int PreparePrintFiles (void)
         for (n=0; n<chainParams.numRuns; n++)
             {
             if (chainParams.numRuns == 1)
-                sprintf (fileName, "%s.p", localFileName);
+                FormatString (&fileName, "%s.p", localFileName);
             else
-                sprintf (fileName, "%s.run%d.p", localFileName, n+1);
+                FormatString (&fileName, "%s.run%d.p", localFileName, n+1);
             if ((tempFile = TestOpenTextFileR(fileName)) != NULL)
                 {
                 fclose(tempFile);
@@ -10717,13 +10709,13 @@ int PreparePrintFiles (void)
             for (i=0; i<numTrees; i++)
                 {
                 if (numTrees == 1 && chainParams.numRuns == 1)
-                    sprintf (fileName, "%s.t", localFileName);
+                    FormatString (&fileName, "%s.t", localFileName);
                 else if (numTrees > 1 && chainParams.numRuns == 1)
-                    sprintf (fileName, "%s.tree%d.t", localFileName, i+1);
+                    FormatString (&fileName, "%s.tree%d.t", localFileName, i+1);
                 else if (numTrees == 1 && chainParams.numRuns > 1)
-                    sprintf (fileName, "%s.run%d.t", localFileName, n+1);
+                    FormatString (&fileName, "%s.run%d.t", localFileName, n+1);
                 else
-                    sprintf (fileName, "%s.tree%d.run%d.t", localFileName, i+1, n+1);
+                    FormatString (&fileName, "%s.tree%d.run%d.t", localFileName, i+1, n+1);
                 if ((tempFile = TestOpenTextFileR(fileName)) != NULL)
                     {
                     fclose(tempFile);
@@ -10747,7 +10739,7 @@ int PreparePrintFiles (void)
                 MrBayesPrint("%s   Please specify a different file name before running the MCMC analysis.\n", spacer);
                 MrBayesPrint("%s      You can do that using 'Mcmc filename=<name>'. You can also move or\n", spacer);
                 MrBayesPrint("%s      rename the old result files.\n", spacer);
-                return ERROR;
+                goto errorExit;
                 }
             }
         }
@@ -10755,12 +10747,12 @@ int PreparePrintFiles (void)
     /* Prepare the .mcmc file */
     if (chainParams.mcmcDiagn == YES)
         {
-        sprintf (fileName, "%s.mcmc", chainParams.chainFileName);
+        FormatString (&fileName, "%s.mcmc", chainParams.chainFileName);
         if ((fpMcmc = OpenNewMBPrintFile (fileName)) == NULL)
             {
             noWarn = oldNoWarn;
             autoOverwrite = oldAutoOverwrite;
-            return (ERROR);
+            goto errorExit;
             }
         }
     
@@ -10768,31 +10760,31 @@ int PreparePrintFiles (void)
     for (n=0; n<chainParams.numRuns; n++)
         {
         if (chainParams.numRuns == 1)
-            sprintf (fileName, "%s.p", localFileName);
+            FormatString (&fileName, "%s.p", localFileName);
         else
-            sprintf (fileName, "%s.run%d.p", localFileName, n+1);
+            FormatString (&fileName, "%s.run%d.p", localFileName, n+1);
         if ((fpParm[n] = OpenNewMBPrintFile (fileName)) == NULL)
             {
             noWarn = oldNoWarn;
             autoOverwrite = oldAutoOverwrite;
-            return (ERROR);
+            goto errorExit;
             }
 
         for (i=0; i<numTrees; i++)
             {
             if (numTrees == 1 && chainParams.numRuns == 1)
-                sprintf (fileName, "%s.t", localFileName);
+                FormatString (&fileName, "%s.t", localFileName);
             else if (numTrees > 1 && chainParams.numRuns == 1)
-                sprintf (fileName, "%s.tree%d.t", localFileName, i+1);
+                FormatString (&fileName, "%s.tree%d.t", localFileName, i+1);
             else if (numTrees == 1 && chainParams.numRuns > 1)
-                sprintf (fileName, "%s.run%d.t", localFileName, n+1);
+                FormatString (&fileName, "%s.run%d.t", localFileName, n+1);
             else
-                sprintf (fileName, "%s.tree%d.run%d.t", localFileName, i+1, n+1);
+                FormatString (&fileName, "%s.tree%d.run%d.t", localFileName, i+1, n+1);
             if ((fpTree[n][i] = OpenNewMBPrintFile (fileName)) == NULL)
                 {
                 noWarn = oldNoWarn;
                 autoOverwrite = oldAutoOverwrite;
-                return (ERROR);
+                goto errorExit;
                 }
             }
         }
@@ -10800,19 +10792,18 @@ int PreparePrintFiles (void)
     /* Prepare the .ss file */
     if (chainParams.isSS == YES)
         {
-        sprintf (fileName, "%s.ss", chainParams.chainFileName);
+        FormatString (&fileName, "%s.ss", chainParams.chainFileName);
         if ((fpSS = OpenNewMBPrintFile (fileName)) == NULL)
             {
             noWarn = oldNoWarn;
             autoOverwrite = oldAutoOverwrite;
-            return (ERROR);
+            goto errorExit;
             }
         }
 
     /* Remove previous chekpoint file if present */
-    sprintf (fileName, "%s%s.ckp", workingDir, chainParams.chainFileName);
-    strcpy (bkupName, fileName);
-    strcat (bkupName, "~");
+    FormatString (&fileName, "%s%s.ckp", workingDir, chainParams.chainFileName);
+    FormatString (&bkupName, "%s~", fileName);
     remove (bkupName);
     rename (fileName, bkupName);
     
@@ -10822,16 +10813,25 @@ int PreparePrintFiles (void)
     for (n=0; n<chainParams.numRuns; n++)
         {
         if (chainParams.numRuns == 1)
-            sprintf (fileName, "%s.dump", localFileName);
+            FormatString (&fileName, "%s.dump", localFileName);
         else
-            sprintf (fileName, "%s.run%d.dump", localFileName, n+1);
+            FormatString (&fileName, "%s.run%d.dump", localFileName, n+1);
         
         if ((fpDump[n] = OpenNewMBPrintFile (fileName)) == NULL)
-            return (ERROR);
+            goto errorExit;
         }
 #   endif
 
+    free (fileName);
+    free (bkupName);
+
     return (NO_ERROR);
+
+errorExit:
+    free (fileName);
+    free (bkupName);
+
+    return (ERROR);
 }
 
 
@@ -11523,7 +11523,8 @@ int PrintCheckPoint (long long gen)
 {
     int         i, j, k, k1, nErrors=0, run, chn, nValues, tempStrSize = TEMPSTRSIZE,
                 hasEvents, *intValue, oldPrecision;
-    char        bkupFileName[220], oldBkupFileName[220], ckpFileName[220], *tempString=NULL;
+    char        *tempString=NULL;
+    char        *bkupFileName=NULL, *oldBkupFileName=NULL, *ckpFileName=NULL;
     MrBFlt      *value, clockRate;
     Param       *p = NULL, *subParm = NULL;
     Tree        *t;
@@ -11551,11 +11552,9 @@ int PrintCheckPoint (long long gen)
     if (nErrors == 0)
         {
         /* figure out check-point file names */
-        sprintf(ckpFileName, "%s.ckp", chainParams.chainFileName);
-        strcpy (bkupFileName, ckpFileName);
-        strcat (bkupFileName, "~");
-        strcpy (oldBkupFileName, bkupFileName);
-        strcat (oldBkupFileName, "~");
+        FormatString (&ckpFileName, "%s.ckp", chainParams.chainFileName);
+        FormatString (&bkupFileName, "%s~", ckpFileName);
+        FormatString (&oldBkupFileName, "%s~", bkupFileName);
 
         /* shift check-point files */
         remove (oldBkupFileName);
@@ -11568,13 +11567,16 @@ int PrintCheckPoint (long long gen)
             MrBayesPrint ("%s   Problem opening checkpoint file\n", spacer);
             nErrors++;
             }
+
+        free (ckpFileName);
+        free (bkupFileName);
         }
     
 #if defined (MPI_ENABLED)
         } /* end of if (proc_id == 0)*/
 #endif
 
-    ERROR_TEST2("",free(tempString),return(ERROR));
+    ERROR_TEST2("",free(tempString);free(oldBkupFileName),return(ERROR));
     
     /* write file header */
     MrBayesPrintf (fp, "#NEXUS\n[ID: %s]\n[generation: %lli]\n", stamp, gen);
@@ -11595,6 +11597,7 @@ int PrintCheckPoint (long long gen)
             if (ierror != MPI_SUCCESS)
                 {
                 MrBayesPrint ("%s   Problem with MPI_Reduce\n", spacer);
+                free (oldBkupFileName);
                 return ERROR;
                 }
             if (proc_id == 0)
@@ -11619,6 +11622,7 @@ if (proc_id == 0)
 
     /* remove old bkup file ('~~') */
     remove (oldBkupFileName);
+    free (oldBkupFileName);
 
     /* write translate block */
     for (i=0; i<numLocalTaxa; i++)
@@ -15897,7 +15901,8 @@ int RemoveTreeSamples (int from, int to)
 int ReopenMBPrintFiles (void)
 {
     int     i, n;
-    char    fileName[133], localFileName[100];
+    char    *localFileName;
+    char    *fileName=NULL;
     
     /* Take care of the mpi procs that do not have a file */
 #   if defined (MPI_ENABLED)
@@ -15906,57 +15911,64 @@ int ReopenMBPrintFiles (void)
 #   endif
 
     /* Get root of local file name */
-    strcpy (localFileName, chainParams.chainFileName);
+    localFileName = chainParams.chainFileName;
 
     /* Reopen the .p and .t files */
     for (n=0; n<chainParams.numRuns; n++)
         {
         if (chainParams.numRuns == 1)
-            sprintf (fileName, "%s.p", localFileName);
+            FormatString (&fileName, "%s.p", localFileName);
         else
-            sprintf (fileName, "%s.run%d.p", localFileName, n+1);
+            FormatString (&fileName, "%s.run%d.p", localFileName, n+1);
 
         if ((fpParm[n] = OpenTextFileA (fileName)) == NULL)
-            return (ERROR);
+            goto errorExit;
 
         for (i=0; i<numTrees; i++)
             {
             if (numTrees == 1 && chainParams.numRuns == 1)
-                sprintf (fileName, "%s.t", localFileName);
+                FormatString (&fileName, "%s.t", localFileName);
             else if (numTrees > 1 && chainParams.numRuns == 1)
-                sprintf (fileName, "%s.tree%d.t", localFileName, i+1);
+                FormatString (&fileName, "%s.tree%d.t", localFileName, i+1);
             else if (numTrees == 1 && chainParams.numRuns > 1)
-                sprintf (fileName, "%s.run%d.t", localFileName, n+1);
+                FormatString (&fileName, "%s.run%d.t", localFileName, n+1);
             else
-                sprintf (fileName, "%s.tree%d.run%d.t", localFileName, i+1, n+1);
+                FormatString (&fileName, "%s.tree%d.run%d.t", localFileName, i+1, n+1);
             if ((fpTree[n][i] = OpenTextFileA (fileName)) == NULL)
-                return (ERROR);
+                goto errorExit;
             }
         }
 
     /* Reopen the .mcmc file */
     if (chainParams.mcmcDiagn == YES)
         {
-        sprintf (fileName, "%s.mcmc", localFileName);
+        FormatString (&fileName, "%s.mcmc", localFileName);
 
         if ((fpMcmc = OpenTextFileA (fileName)) == NULL)
-            return (ERROR);
+            goto errorExit;
         }
     
 #   if defined (PRINT_DUMP)
     for (n=0; n<chainParams.numRuns; n++)
         {
         if (chainParams.numRuns == 1)
-            sprintf (fileName, "%s.dump", localFileName);
+            FormatString (&fileName, "%s.dump", localFileName);
         else
-            sprintf (fileName, "%s.run%d.dump", localFileName, n+1);
+            FormatString (&fileName, "%s.run%d.dump", localFileName, n+1);
 
         if ((fpDump[n] = OpenTextFileA (fileName)) == NULL)
-            return (ERROR);
+            goto errorExit;
         }
 #   endif
 
+    free (fileName);
+
     return (NO_ERROR);
+
+errorExit:
+    free (fileName);
+
+    return (ERROR);
 }
 
 
@@ -16312,7 +16324,8 @@ int ResetScalersPartition (int *isScalerNode, Tree* t, unsigned rescaleFreq)
 int ReusePreviousResults (int *numSamples, int steps)
 {
     int         i, n;
-    char        localFileName[100], fileName[230], bkupName[230];
+    char        *localFileName;
+    char        *fileName=NULL, *bkupName=NULL;
 
     (*numSamples) = 0;
 
@@ -16354,88 +16367,84 @@ int ReusePreviousResults (int *numSamples, int steps)
         fpTree[i] = fpTree[0] + i*numTrees;
 
     /* Get root of local file name */
-    strcpy (localFileName, chainParams.chainFileName);
+    localFileName = chainParams.chainFileName;
 
     /* Store old and prepare new .p and .t files */
     for (n=0; n<chainParams.numRuns; n++)
         {
         if (chainParams.numRuns == 1)
-            sprintf (fileName, "%s%s.p", workingDir, localFileName);
+            FormatString (&fileName, "%s%s.p", workingDir, localFileName);
         else
-            sprintf (fileName, "%s%s.run%d.p", workingDir, localFileName, n+1);
-        strcpy(bkupName,fileName);
-        strcat(bkupName,"~");
+            FormatString (&fileName, "%s%s.run%d.p", workingDir, localFileName, n+1);
+        FormatString (&bkupName, "%s~", fileName);
         remove(bkupName);
         if (rename(fileName,bkupName) != 0)
             {
             MrBayesPrint ("%s   Could not rename file %s\n", spacer, fileName);
-            return ERROR;
+            goto errorExit;
             }
 
         if ((fpParm[n] = OpenNewMBPrintFile (fileName+strlen(workingDir))) == NULL)
-            return (ERROR);
+            goto errorExit;
         else if (CopyResults(fpParm[n],bkupName+strlen(workingDir),numPreviousGen) == ERROR)
-            return (ERROR);
+            goto errorExit;
 
         for (i=0; i<numTrees; i++)
             {
             if (numTrees == 1 && chainParams.numRuns == 1)
-                sprintf (fileName, "%s%s.t", workingDir, localFileName);
+                FormatString (&fileName, "%s%s.t", workingDir, localFileName);
             else if (numTrees > 1 && chainParams.numRuns == 1)
-                sprintf (fileName, "%s%s.tree%d.t", workingDir, localFileName, i+1);
+                FormatString (&fileName, "%s%s.tree%d.t", workingDir, localFileName, i+1);
             else if (numTrees == 1 && chainParams.numRuns > 1)
-                sprintf (fileName, "%s%s.run%d.t", workingDir, localFileName, n+1);
+                FormatString (&fileName, "%s%s.run%d.t", workingDir, localFileName, n+1);
             else
-                sprintf (fileName, "%s%s.tree%d.run%d.t", workingDir, localFileName, i+1, n+1);
-            strcpy(bkupName,fileName);
-            strcat(bkupName,"~");
+                FormatString (&fileName, "%s%s.tree%d.run%d.t", workingDir, localFileName, i+1, n+1);
+            FormatString (&bkupName, "%s~", fileName);
             remove(bkupName);
             if (rename(fileName,bkupName) != 0)
                 {
                 MrBayesPrint ("%s   Could not rename file %s\n", spacer, fileName);
-                return ERROR;
+                goto errorExit;
                 }
             if ((fpTree[n][i] = OpenNewMBPrintFile (fileName+strlen(workingDir))) == NULL)
-                return (ERROR);
+                goto errorExit;
             else if (CopyTreeResults(fpTree[n][i],bkupName+strlen(workingDir),numPreviousGen,numSamples) == ERROR)
-                return (ERROR);
+                goto errorExit;
             }
         }
 
     /* Store old and prepare new .ss file */
     if (chainParams.isSS == YES)
         {
-        sprintf (fileName, "%s%s.ss", workingDir, chainParams.chainFileName);
-        strcpy(bkupName,fileName);
-        strcat(bkupName,"~");
+        FormatString (&fileName, "%s%s.ss", workingDir, chainParams.chainFileName);
+        FormatString (&bkupName, "%s~", fileName);
         remove(bkupName);
         if (rename(fileName,bkupName) != 0)
             {
             MrBayesPrint ("%s   Could not rename file %s\n", spacer, fileName);
-            return ERROR;
+            goto errorExit;
             }
         if ((fpSS = OpenNewMBPrintFile (fileName+strlen(workingDir))) == NULL)
-            return (ERROR);
+            goto errorExit;
         else if (CopyProcessSsFile(fpSS,bkupName+strlen(workingDir),steps,marginalLnLSS,splitfreqSS)==ERROR)
-            return (ERROR);
+            goto errorExit;
         }
 
     /* Store old and prepare new .mcmc file */
     if (chainParams.mcmcDiagn == YES)
         {
-        sprintf (fileName, "%s%s.mcmc", workingDir, chainParams.chainFileName);
-        strcpy(bkupName,fileName);
-        strcat(bkupName,"~");
+        FormatString (&fileName, "%s%s.mcmc", workingDir, chainParams.chainFileName);
+        FormatString (&bkupName, "%s~", fileName);
         remove(bkupName);
         if (rename(fileName,bkupName) != 0)
             {
             MrBayesPrint ("%s   Could not rename file %s\n", spacer, fileName);
-            return ERROR;
+            goto errorExit;
             }
         if ((fpMcmc = OpenNewMBPrintFile (fileName+strlen(workingDir))) == NULL)
-            return (ERROR);
+            goto errorExit;
         else if (CopyResults(fpMcmc,bkupName+strlen(workingDir),numPreviousGen)==ERROR)
-            return (ERROR);
+            goto errorExit;
         }
     
 #   if defined (PRINT_DUMP)
@@ -16444,16 +16453,25 @@ int ReusePreviousResults (int *numSamples, int steps)
     for (n=0; n<chainParams.numRuns; n++)
         {
         if (chainParams.numRuns == 1)
-            sprintf (fileName, "%s.dump", localFileName);
+            FormatString (&fileName, "%s.dump", localFileName);
         else
-            sprintf (fileName, "%s.run%d.dump", localFileName, n+1);
+            FormatString (&fileName, "%s.run%d.dump", localFileName, n+1);
         
         if ((fpDump[n] = OpenTextFileA (fileName)) == NULL)
-            return (ERROR);
+            goto errorExit;
     }
 #   endif
 
+    free (fileName);
+    free (bkupName);
+
     return (NO_ERROR);
+
+errorExit:
+    free (fileName);
+    free (bkupName);
+
+    return (ERROR);
 }
 
 
@@ -16474,7 +16492,7 @@ int RunChain (RandLong *seed)
     /* Stepping-stone sampling variables */
     int         run, samplesCountSS=0, stepIndexSS=0;
     MrBFlt      stepLengthSS=0, meanSS, varSS, *tempX;
-    char        ckpFileName[220], bkupFileName[234];
+    char        *ckpFileName=NULL, *bkupFileName=NULL;
 
 #   if defined (BEAGLE_ENABLED)
 #       ifdef DEBUG_BEAGLE
@@ -17800,16 +17818,19 @@ int RunChain (RandLong *seed)
                     {
 #   endif
                     /* figure out check-point file names */
-                    sprintf (ckpFileName, "%s%s.ckp", workingDir, chainParams.chainFileName);
-                    sprintf (bkupFileName,"%s.ss%d", ckpFileName,chainParams.numStepsSS-stepIndexSS);
+                    FormatString (&ckpFileName, "%s%s.ckp", workingDir, chainParams.chainFileName);
+                    FormatString (&bkupFileName, "%s.ss%d", ckpFileName,chainParams.numStepsSS-stepIndexSS);
                     if (rename (ckpFileName, bkupFileName)!=0)
                         {
                         MrBayesPrint ("%s   Could not rename file %s to %s\n", spacer, ckpFileName, bkupFileName);
+                        free (ckpFileName);
+                        free (bkupFileName);
                         return ERROR;
                         }
-                    strcpy (bkupFileName, ckpFileName);
-                    strcat (bkupFileName, "~");
+                    FormatString (&bkupFileName, "%s~", ckpFileName);
                     rename (bkupFileName,ckpFileName);
+                    SAFEFREE (ckpFileName);
+                    SAFEFREE (bkupFileName);
 #   if defined (MPI_ENABLED)
                     } /* end of if (proc_id == 0)*/
 #   endif

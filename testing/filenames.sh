@@ -26,21 +26,6 @@ t=0	# current test number
 # when fixing what it tests.  Some of these fail because of buffer overflows and
 # may succeed by chance, depending on the compiler and system.
 cat >known_failures <<'END_KNOWN_FAILURES'
-Analysis with 403 character output name
-Summaries of analysis with 403 character output name
-Analysis with space in output name
-Name refused by file system: mcmc filename
-Continue analysis with 96 character name
-Checkpoint file with 404 character name
-Continue analysis with 404 character name
-Checkpoint file with 13 character name
-Stepping-stone sampling with 403 character name
-Summary of stepping-stone sampling with 403 character name
-Working directory with 99 character name
-Continue analysis in directory with 99 character name
-Working directory with 405 character name
-Continue analysis in directory with 405 character name
-Name refused by file system: set dir
 Execute file with 410 character path
 Execute file with 415 character path containing space
 Name refused by file system: execute

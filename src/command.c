@@ -3575,7 +3575,7 @@ int DoExecute (void)
     char        *s;
     FILE        *fp;
     CmdType     *oldCommandPtr;
-    char        *oldTokenP, oldToken[CMD_STRING_LENGTH], *oldCmdStr, exeFileName[100];
+    char        *oldTokenP, oldToken[CMD_STRING_LENGTH], *oldCmdStr, *exeFileName=NULL;
 #   if defined (MPI_ENABLED)
     int         sumErrors;
 #   endif
@@ -3591,7 +3591,7 @@ int DoExecute (void)
         MrBayesPrint ("%s   Executing file \"%s\"\n", spacer, inputFileName);
 
     /* save file name (a nested execute may overwrite inputFileName), old command ptr, token pointer and token */
-    strcpy(exeFileName, inputFileName);
+    SafeStrcpy (&exeFileName, inputFileName);
     oldCommandPtr = commandPtr;
     oldTokenP     = tokenP;
     oldCmdStr     = cmdStr;
@@ -3782,6 +3782,7 @@ int DoExecute (void)
     tokenP     = oldTokenP;
     cmdStr     = oldCmdStr;
     strcpy(token, oldToken);
+    free (exeFileName);
 
     return (NO_ERROR);
     
@@ -3802,6 +3803,7 @@ int DoExecute (void)
         tokenP     = oldTokenP;
         cmdStr     = oldCmdStr;
         strcpy(token, oldToken);
+        free (exeFileName);
 
         return (NO_ERROR_QUIT);
             
@@ -3855,6 +3857,7 @@ int DoExecute (void)
         tokenP = oldTokenP;
         cmdStr = oldCmdStr;
         strcpy(token, oldToken);
+        free (exeFileName);
 
         return (ERROR);
 }
@@ -3869,7 +3872,7 @@ int DoExecuteParm (char *parmName, char *tkn)
         MrBayesPrint ("%s   has %d characters.\n", spacer, strlen(tkn));
         return (ERROR);
         }
-    strcpy (inputFileName, tkn);
+    SafeStrcpy (&inputFileName, tkn);
     
     expecting = Expecting (SEMICOLON);
 
@@ -5267,7 +5270,7 @@ int DoMatrix (void)
     else /* if (chainParams.numRuns > 1) */
         FormatString (&plotParams.plotFileName, "%s.run1.p", inputFileName);
 
-    strcpy (chainParams.chainFileName, inputFileName);
+    SafeStrcpy (&chainParams.chainFileName, inputFileName);
 
     if (chainParams.numRuns > 1)
         MrBayesPrint ("%s   Setting output file names to \"%s.run<i>.<p|t>\"\n", spacer, chainParams.chainFileName);
@@ -6626,14 +6629,7 @@ int DoSetParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                if (strlen(tkn)>99)
-                    {
-                    MrBayesPrint ("%s   Maximum allowed length of working directory name is 99 characters. The given name:\n", spacer);
-                    MrBayesPrint ("%s      '%s'\n", spacer,tkn);
-                    MrBayesPrint ("%s   has %d characters.\n", spacer,strlen(tkn));
-                    return (ERROR);
-                    }
-                strcpy (workingDir, tkn);
+                SafeStrcpy (&workingDir, tkn);
 #   if defined (WIN_VERSION)
                 /* Reformat to Windows with trailing '\' */
                 for (index=0; index<(int)strlen(workingDir); index++)
@@ -6642,7 +6638,7 @@ int DoSetParm (char *parmName, char *tkn)
                         workingDir[index] = '\\';
                     }
                 if (strlen(workingDir) > 0 && workingDir[strlen(workingDir)-1] != '\\')
-                    strcat(workingDir,"\\");
+                    SafeStrcat (&workingDir, "\\");
 #   else
                 /* Reformat to Unix with trailing '/' */
                 for (index=0; index<(int)strlen(workingDir); index++)
@@ -6651,7 +6647,7 @@ int DoSetParm (char *parmName, char *tkn)
                         workingDir[index] = '/';
                     }
                 if (strlen(workingDir) > 0 && workingDir[strlen(workingDir)-1] != '/')
-                    strcat(workingDir,"/");
+                    SafeStrcat (&workingDir, "/");
 #   endif
                 MrBayesPrint ("%s   Setting working directory to \"%s\"\n", spacer, workingDir);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);

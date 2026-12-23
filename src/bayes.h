@@ -1197,7 +1197,7 @@ typedef struct chain
     MrBFlt      chainTemp;             /* chain temperature                             */
     int         userDefinedTemps;      /* should we use the users temperatures?         */
     MrBFlt      userTemps[MAX_CHAINS]; /* user-defined chain temperatures               */
-    char        chainFileName[100];    /* chain file name for output                    */
+    char        *chainFileName;        /* chain file name for output                    */
     int         chainBurnIn;           /* chain burn in length                          */
     int         numStartPerts;         /* number of perturbations to starting tree      */
     char        startTree[100];        /* starting tree for chain (current/random)      */
@@ -1655,7 +1655,7 @@ extern int              inferAncStates;                         /* should ancest
 extern int              inferSiteOmegas;                        /* should site omega values be inferred (y/n)    */
 extern int              inferSiteRates;                         /* should site rates be inferred (y/n)           */
 extern int              inferPosSel;                            /* should positive selection be inferred (y/n)   */
-extern char             inputFileName[100];                     /* input (NEXUS) file name                       */
+extern char             *inputFileName;                         /* input (NEXUS) file name                       */
 extern int              inTreesBlock;                           /* are we in the sumt block                      */
 extern int              inValidCommand;                         /* a useful flag set whenever you enter a cmd    */
 extern int              isInAmbig, isInPoly;                    /* flags whether we are within () or {}          */
@@ -1774,7 +1774,7 @@ extern char             **transTo;                              /* translation b
 extern int              userBrlensDef;                          /* are the branch lengths on user tree defined   */
 extern int              userLevel;                              /* the level of the user                         */
 extern PolyTree         *userTree[];                            /* array of user trees                           */
-extern char             workingDir[100];                        /* working directory                             */
+extern char             *workingDir;                            /* working directory                             */
 #if defined (BEAGLE_ENABLED)
 extern int              tryToUseBEAGLE;                         /* try to use the BEAGLE library                 */
 extern long             beagleFlags;                            /* BEAGLE requirement flags                      */
