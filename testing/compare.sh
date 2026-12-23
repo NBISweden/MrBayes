@@ -107,6 +107,32 @@ run () {
 		"$2/screen" >"$2/messages"
 }
 
+# Usage: shorten <differences
+# Prints the first lines of the output of "diff".  Replaces the start of long
+# lines with "...", if the old and the new line are the same there, so that the
+# difference is seen.
+shorten () {
+	awk '
+		{ line[NR] = $0 }
+		/^[0-9]/ { olds = news = 0 }
+		/^</ { old[++olds] = NR }
+		/^>/ && ++news <= olds && old[news] <= 12 {
+			a = line[old[news]]
+			b = $0
+			i = 3
+			while (i <= length(a) && substr(a, i, 1) == substr(b, i, 1))
+				i++
+			if (i > 100) {
+				line[old[news]] = "< ..." substr(a, i - 50)
+				line[NR] = "> ..." substr(b, i - 50)
+			}
+		}
+		END {
+			for (i = 1; i <= NR && i <= 12; i++)
+				print substr(line[i], 1, 150)
+		}'
+}
+
 # Usage: report description status
 # Prints the result of a test, with any details from the file "details".
 report () {
@@ -115,7 +141,7 @@ report () {
 		printf 'ok %d - %s\n' "$t" "$1"
 	else
 		printf 'not ok %d - %s\n' "$t" "$1"
-		cut -c 1-150 "$tmpdir/details" | sed -e 's/^/# /' -e 12q
+		shorten <"$tmpdir/details" | sed 's/^/# /'
 		failed=$(( failed + 1 ))
 	fi
 }
