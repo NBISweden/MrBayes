@@ -100,7 +100,8 @@ AC_ARG_WITH([beagle],
         [Build with the Beagle library @<:@default=no@:>@.
         The optional PATH argument should be the prefix path where Beagle
         was installed, e.g. @S|@HOME/local, /opt/local etc.
-        The paths /usr/local and /usr are checked if no path is specified.])],
+        If no path is specified, /usr/local, /usr, and pkg-config are tried,
+        with pkg-config first if PKG_CONFIG_PATH is set.])],
     [],
     [with_beagle=no])
 

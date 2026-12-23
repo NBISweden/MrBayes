@@ -196,23 +196,34 @@ of telling the "configure" script how to find it:
 
 * Use the flag "--with-beagle=PATH" where "PATH" is the prefix path
   where the Beagle headers and libraries may be found.  For example
-  "$HOME/local", "/opt" etc.  The paths "/usr/local" and "/usr" are
-  tested if no path is specified.
+  "$HOME/local", "/opt" etc.  Beagle is then not looked for anywhere
+  else.
 
-* Point the "PKG_CONFIG_PATH" environment variable to the "pkgconfig"
-  directory that Beagle installed its "hmsbeagle-1.pc" file into.  This
-  file is installed if Beagle was compiled from sources, and may be
-  found in the installation's "lib" directory.  The detection of Beagle
-  will fall back on using "pkg-config" which picks up this file.
+* Use the flag "--with-beagle" without a path and set "PKG_CONFIG_PATH"
+  to the directory that Beagle installed its "hmsbeagle-1.pc" file into.
+  This is the "lib/pkg-config" (with a dash) or "lib/pkgconfig"
+  directory of the Beagle installation.  For example,
+
+    ./configure --with-beagle PKG_CONFIG_PATH=$HOME/local/lib/pkg-config
+
+  This also works if Beagle was unpacked under another prefix than the
+  one it was configured for.  The paths "/usr/local" and "/usr" are
+  tested if this does not work.  If "PKG_CONFIG_PATH" is not set, these
+  paths are instead tested before trying "pkg-config".
 
 * As a last resort, it's also possible to set the "BEAGLE_CFLAGS" and
   "BEAGLE_LIBS" environment variables prior to running "configure" (the
   example shows how to use these variables when Beagle was installed
   under the path "$HOME/local"):
 
-    env BEAGLE_CFLAGS="-I$HOME/local/include/hmsbeagle-1" \
-        BEAGLE_LIBS="-L$HOME/local/lib -Wl,-rpath=$HOME/local/lib -lhmsbeagle" \
-        ./configure
+    p=$HOME/local	# beagle-lib install prefix path
+
+    env BEAGLE_CFLAGS="-I$p/include/libhmsbeagle-1" \
+        BEAGLE_LIBS="-L$p/lib -Wl,-rpath,$p/lib -lhmsbeagle" \
+        ./configure --with-beagle
+
+The "configure" script tests that Beagle can be used, and stops with an
+error if it can't.  The file "config.log" has the details.
 
 
 Building the Beagle library for MrBayes
