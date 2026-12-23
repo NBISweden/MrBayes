@@ -2,6 +2,18 @@
 set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
 execute hymfossil.nex
 mcmcp runidseed=1
+calibrate Triassoxyela=fixed(235) Asioxyela=fixed(235) Nigrimonticola=fixed(157) Gigantoxyelinae=fixed(135)
+calibrate Spathoxyela=fixed(135) Xyela_mesozoica=fixed(135) Angaridyela=fixed(135) Xyelotoma=fixed(157)
+calibrate Undatoma=fixed(148) Dahuratoma=fixed(134) Mesolyda=fixed(157) Turgidontes=fixed(134)
+calibrate Aulidontes=fixed(157) Protosirex=fixed(157) Aulisca=fixed(157) Anaxyela=fixed(157)
+calibrate Syntexyela=fixed(157) Karatavites=fixed(157) Stephanogaster=fixed(157) Leptephialtites=fixed(157)
+calibrate Cleistogaster=fixed(179) Sepulca=fixed(157) Onochoius=fixed(135) Ghilarella=fixed(119)
+calibrate Paroryssus=fixed(157) Praeoryssus=fixed(157) Mesorussus=fixed(97) Trematothorax=fixed(135)
+calibrate Thoracotrema=fixed(119) Prosyntexis=fixed(83) Kulbastavia=fixed(157) Brachysyntexis=fixed(157)
+calibrate Symphytopterus=fixed(157) Eoxyela=fixed(179) Liadoxyela=fixed(179) Abrotoxyela=fixed(164)
+calibrate Pseudoxyelocerus=fixed(182) Palaeathalia=fixed(135) Ferganolyda=fixed(179)
+calibrate PamphiliidaeUndesc=fixed(164) Rudisiricius=fixed(164) Sogutia=fixed(187) Xyelula=fixed(182)
+calibrate Brigittepterus=fixed(182) Grimmaratavites=fixed(182)
 prset brlenspr=clock:fossilization samplestrat=diversity sampleprob=0.001 clockvarpr=igr
 prset clockratepr=lognormal(-7,0.5) nodeagepr=calibrated treeagepr=offsetexponential(300,390)
 mcmc nruns=1 nchains=1 ngen=100 samplefreq=10 printfreq=10 diagnfreq=50
