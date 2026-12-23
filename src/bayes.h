@@ -1451,9 +1451,9 @@ typedef struct sumt
     {
     int        *absentTaxa;            /* information on absent taxa                    */
     int         brlensDef;             /* branch lengths defined?                       */
-    char        sumtFileName[100];     /* name of input file                            */
-    char        sumtOutfile[120];      /* name of output file                           */
-    char        curFileName[120];      /* name of file being processed                  */
+    char        *sumtFileName;         /* name of input file                            */
+    char        *sumtOutfile;          /* name of output file                           */
+    char        *curFileName;          /* name of file being processed                  */
     int         burnin;                /* actual burnin when parsing tree files         */
     char        sumtConType[100];      /* consensus tree type                           */
     int         calcTreeprobs;         /* should the individual tree probs be calculated*/
@@ -1509,8 +1509,8 @@ typedef struct comptree
 
 typedef struct sump
     {
-    char        sumpFileName[100];     /* name of input file                            */
-    char        sumpOutfile[120];      /* name of output file                           */
+    char        *sumpFileName;         /* name of input file                            */
+    char        *sumpOutfile;          /* name of output file                           */
     //int       plot;                  /* output plot (y/n)?                            */
     int         table;                 /* output table (y/n)?                           */
     int         margLike;              /* output marginal likelihood (y/n)?             */

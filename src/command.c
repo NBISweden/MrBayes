@@ -5245,10 +5245,10 @@ int DoMatrix (void)
         return (ERROR);
 
     /* set default names for some output file names based on processed file */
-    strcpy (sumtParams.sumtFileName, inputFileName);
-    strcpy (sumtParams.sumtOutfile, inputFileName);
-    strcpy (sumpParams.sumpFileName, inputFileName);
-    strcpy (sumpParams.sumpOutfile, inputFileName);
+    SafeStrcpy (&sumtParams.sumtFileName, inputFileName);
+    SafeStrcpy (&sumtParams.sumtOutfile, inputFileName);
+    SafeStrcpy (&sumpParams.sumpFileName, inputFileName);
+    SafeStrcpy (&sumpParams.sumpOutfile, inputFileName);
     strcpy (comptreeParams.comptOutfile, inputFileName);
 
     if (chainParams.numRuns == 1)

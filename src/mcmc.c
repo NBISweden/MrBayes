@@ -18361,10 +18361,10 @@ int SetFilePositions (int samplePos)
 /* SetFileNames: Set file names */
 void SetFileNames (void)
 {
-    strcpy (sumtParams.sumtFileName, chainParams.chainFileName);
-    strcpy (sumtParams.sumtOutfile, chainParams.chainFileName);
-    strcpy (sumpParams.sumpFileName, chainParams.chainFileName);
-    strcpy (sumpParams.sumpOutfile, chainParams.chainFileName);
+    SafeStrcpy (&sumtParams.sumtFileName, chainParams.chainFileName);
+    SafeStrcpy (&sumtParams.sumtOutfile, chainParams.chainFileName);
+    SafeStrcpy (&sumpParams.sumpFileName, chainParams.chainFileName);
+    SafeStrcpy (&sumpParams.sumpOutfile, chainParams.chainFileName);
     if (chainParams.numRuns == 1)
         {
         sprintf (comptreeParams.comptFileName1, "%s.t", chainParams.chainFileName);

@@ -26,16 +26,6 @@ t=0	# current test number
 # when fixing what it tests.  Some of these fail because of buffer overflows and
 # may succeed by chance, depending on the compiler and system.
 cat >known_failures <<'END_KNOWN_FAILURES'
-Summaries of data file with 99 character name
-Summaries with 401 character name
-Summaries with 405 character output name
-Summaries with space in name
-Summaries with space in output name
-Name refused by file system: sump filename
-Name refused by file system: sump outputname
-Name refused by file system: sumss filename
-Name refused by file system: sumt filename
-Name refused by file system: sumt outputname
 Plot of file with long name
 Comparison of trees with long names
 Log file with long name

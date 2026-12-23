@@ -1060,7 +1060,7 @@ int ReinitializeMrBayes (void)
     chainParams.diagnStat = AVGSTDDEV;               /* mcmc diagnostic to use                        */
 
     /* sumt parameters */
-    strcpy(sumtParams.sumtFileName, "temp");         /* input name for sumt command                   */
+    SafeStrcpy (&sumtParams.sumtFileName, "temp");   /* input name for sumt command                   */
     strcpy(sumtParams.sumtConType, "Halfcompat");    /* type of consensus tree output                 */
     sumtParams.calcTreeprobs = YES;                  /* should individual tree probs be calculated    */
     sumtParams.showSumtTrees = NO;                   /* should the individual tree probs be shown     */
@@ -1072,14 +1072,14 @@ int ReinitializeMrBayes (void)
     sumtParams.summary = YES;                        /* display overall diagnostics?                  */
     sumtParams.showConsensus = YES;                  /* display consensus tree(s)?                    */
     sumtParams.consensusFormat = FIGTREE;            /* format of consensus tree                      */
-    strcpy (sumtParams.sumtOutfile, "temp");         /* output name for sumt command                  */
+    SafeStrcpy (&sumtParams.sumtOutfile, "temp");    /* output name for sumt command                  */
     sumtParams.HPD = YES;                            /* use Highest Posterior Density?                */
     sumtParams.saveBrParams = NO;                    /* save branch/node params?                      */
     sumtParams.minBrParamFreq = 0.50;                /* threshold for printing branch params to file  */
 
     /* sump parameters */
-    strcpy(sumpParams.sumpFileName, "temp");         /* input name for sump command                   */
-    strcpy (sumpParams.sumpOutfile, "temp");         /* output name for sump command                  */
+    SafeStrcpy (&sumpParams.sumpFileName, "temp");   /* input name for sump command                   */
+    SafeStrcpy (&sumpParams.sumpOutfile, "temp");    /* output name for sump command                  */
     sumpParams.numRuns = 2;                          /* number of analyses to summarize               */
     sumpParams.HPD = YES;                            /* use Highest Posterior Density?                */
     sumpParams.minProb = 0.05;                       /* min. prob. of models to include in summary    */
