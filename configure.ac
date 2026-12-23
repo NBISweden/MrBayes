@@ -152,10 +152,46 @@ AC_CHECK_LIB([m], [sqrt])
 #   - If no specific prefix was given and prefix-based probing fails,
 #     fall back to pkg-config.
 #
+#   - Never use any flags, wherever they come from, without testing that
+#     they work.
+#
 # We assume the headers are installed in
 #   $beagle_prefix/include/libhmsbeagle-1
 # and the library in
 #   $beagle_prefix/lib
+
+# MB_CHECK_BEAGLE
+# Set beagle_found to "yes" if a test program can be compiled and linked
+# using BEAGLE_CFLAGS and BEAGLE_LIBS, or to "no" otherwise.
+AC_DEFUN([MB_CHECK_BEAGLE], [
+  old_CPPFLAGS=$CPPFLAGS
+  old_LIBS=$LIBS
+
+  CPPFLAGS="$CPPFLAGS $BEAGLE_CFLAGS"
+  LIBS="$BEAGLE_LIBS $LIBS"
+
+  AC_MSG_CHECKING([whether Beagle works with $BEAGLE_CFLAGS $BEAGLE_LIBS])
+  AC_LINK_IFELSE(
+    [AC_LANG_PROGRAM(
+      [[#include <libhmsbeagle/beagle.h>]],
+      [[(void) beagleCreateInstance;]]
+    )],
+    [beagle_found=yes
+     AC_MSG_RESULT([yes])],
+    [beagle_found=no
+     # Find out what failed, to be able to tell the user.
+     AC_COMPILE_IFELSE(
+       [AC_LANG_PROGRAM(
+         [[#include <libhmsbeagle/beagle.h>]],
+         [[(void) beagleCreateInstance;]]
+       )],
+       [AC_MSG_RESULT([no, linking with the library failed])],
+       [AC_MSG_RESULT([no, compiling with the header failed])])
+    ])
+
+  CPPFLAGS=$old_CPPFLAGS
+  LIBS=$old_LIBS
+]) dnl MB_CHECK_BEAGLE
 
 beagle_found=no
 beagle_pkg_name=hmsbeagle-1
@@ -165,7 +201,7 @@ AS_IF([test "x$with_beagle" != xno], [
   # Respect explicit user overrides first.
   AS_IF([test -n "$BEAGLE_CFLAGS" || test -n "$BEAGLE_LIBS"], [
     AC_MSG_NOTICE([using user-supplied BEAGLE_CFLAGS/BEAGLE_LIBS])
-    beagle_found=yes
+    MB_CHECK_BEAGLE
   ], [
 
     # No user-supplied flags: start from empty.
@@ -173,10 +209,6 @@ AS_IF([test "x$with_beagle" != xno], [
     BEAGLE_LIBS=
 
     # Try direct probing by prefix.
-    old_CPPFLAGS=$CPPFLAGS
-    old_LDFLAGS=$LDFLAGS
-    old_LIBS=$LIBS
-
     AS_CASE([$with_beagle],
       [yes|check], [beagle_prefixes="/usr/local /usr"],
       [*],         [beagle_prefixes="$with_beagle"])
@@ -185,24 +217,9 @@ AS_IF([test "x$with_beagle" != xno], [
       BEAGLE_CFLAGS="-I$beagle_prefix/include/libhmsbeagle-1"
       BEAGLE_LIBS="-L$beagle_prefix/lib -Wl,-rpath,$beagle_prefix/lib -lhmsbeagle"
 
-      CPPFLAGS="$old_CPPFLAGS $BEAGLE_CFLAGS"
-      LDFLAGS="$old_LDFLAGS"
-      LIBS="$BEAGLE_LIBS $old_LIBS"
-
-      AC_MSG_NOTICE([checking whether Beagle works under $beagle_prefix])
-      AC_LINK_IFELSE(
-        [AC_LANG_PROGRAM(
-          [[#include <libhmsbeagle/beagle.h>]],
-          [[(void) beagleCreateInstance;]]
-        )],
-        [beagle_found=yes; break],
-        [BEAGLE_CFLAGS=; BEAGLE_LIBS=]
-      )
+      MB_CHECK_BEAGLE
+      AS_IF([test "x$beagle_found" = xyes], [break])
     done
-
-    CPPFLAGS=$old_CPPFLAGS
-    LDFLAGS=$old_LDFLAGS
-    LIBS=$old_LIBS
 
     # Fallback to pkg-config only for --with-beagle or --with-beagle=check.
     AS_IF([test "x$beagle_found" != xyes], [
@@ -219,7 +236,7 @@ AS_IF([test "x$with_beagle" != xno], [
                AS_IF([test -n "$beagle_libdir"], [
                  BEAGLE_LIBS="-Wl,-rpath,$beagle_libdir $BEAGLE_LIBS"
                ])
-               beagle_found=yes],
+               MB_CHECK_BEAGLE],
               [AC_MSG_NOTICE([pkg-config did not find $beagle_pkg_name])])
           ])
         ],
@@ -255,8 +272,11 @@ AS_IF([test "x$with_beagle" != xno], [
     AC_MSG_NOTICE([using BEAGLE_CFLAGS="$BEAGLE_CFLAGS"])
     AC_MSG_NOTICE([using BEAGLE_LIBS="$BEAGLE_LIBS"])
   ], [
+    BEAGLE_CFLAGS=
+    BEAGLE_LIBS=
     AS_IF([test "x$with_beagle" != xcheck], [
-      AC_MSG_ERROR([--with-beagle was given, but Beagle could not be found])
+      AC_MSG_ERROR([--with-beagle was given, but no working Beagle library was found.
+The checks above show what was tried, and config.log shows why it failed.])
     ])
   ])
 ])
