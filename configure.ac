@@ -146,12 +146,13 @@ AC_CHECK_LIB([m], [sqrt])
 #
 # Strategy:
 #   - Honor user-supplied BEAGLE_CFLAGS/BEAGLE_LIBS if present.
-#   - Otherwise probe for Beagle by trying to compile and link a test
-#     program using either the prefix given with --with-beagle=PATH, or
-#     /usr/local and /usr if no path was given.
-#   - If no specific prefix was given and prefix-based probing fails,
-#     fall back to pkg-config.
-#
+#   - Otherwise, if a prefix was given with --with-beagle=PATH, look for
+#     Beagle there and nowhere else.
+#   - Otherwise, look in /usr/local and /usr, and then ask pkg-config.
+#   - If PKG_CONFIG_PATH is set, instead ask pkg-config first.  Beagle may
+#     have been installed under another prefix than it was configured for,
+#     so before using the flags in the .pc file, look for Beagle under the
+#     prefix where the .pc file is.
 #   - Never use any flags, wherever they come from, without testing that
 #     they work.
 #
@@ -204,46 +205,40 @@ AS_IF([test "x$with_beagle" != xno], [
     MB_CHECK_BEAGLE
   ], [
 
-    # No user-supplied flags: start from empty.
-    BEAGLE_CFLAGS=
-    BEAGLE_LIBS=
-
-    # Try direct probing by prefix.
     AS_CASE([$with_beagle],
-      [yes|check], [beagle_prefixes="/usr/local /usr"],
-      [*],         [beagle_prefixes="$with_beagle"])
+      [yes|check], [
+        beagle_prefixes="/usr/local /usr pkg-config"
+        AS_IF([test -n "$PKG_CONFIG" && test -n "$PKG_CONFIG_PATH"], [
+          # The .pc file is in lib/pkgconfig, or similar, under the prefix.
+          beagle_prefix=
+          beagle_pcdir=`$PKG_CONFIG --variable=pcfiledir "$beagle_pkg_name" 2>/dev/null`
+          AS_IF([test -n "$beagle_pcdir" && test -d "$beagle_pcdir/../.."],
+            [beagle_prefix=`cd "$beagle_pcdir/../.." && pwd`])
+          beagle_prefixes="$beagle_prefix pkg-config /usr/local /usr"
+        ])
+      ],
+      [*], [beagle_prefixes=$with_beagle])
 
     for beagle_prefix in $beagle_prefixes; do
-      BEAGLE_CFLAGS="-I$beagle_prefix/include/libhmsbeagle-1"
-      BEAGLE_LIBS="-L$beagle_prefix/lib -Wl,-rpath,$beagle_prefix/lib -lhmsbeagle"
+      BEAGLE_CFLAGS=
+      BEAGLE_LIBS=
 
-      MB_CHECK_BEAGLE
+      AS_IF([test "x$beagle_prefix" != xpkg-config], [
+        BEAGLE_CFLAGS="-I$beagle_prefix/include/libhmsbeagle-1"
+        BEAGLE_LIBS="-L$beagle_prefix/lib -Wl,-rpath,$beagle_prefix/lib -lhmsbeagle"
+        MB_CHECK_BEAGLE
+      ], [test -n "$PKG_CONFIG"], [
+        PKG_CHECK_MODULES([BEAGLE], [$beagle_pkg_name],
+          [beagle_libdir=`$PKG_CONFIG --libs-only-L "$beagle_pkg_name" | sed -n 's/^-L//p'`
+           AS_IF([test -n "$beagle_libdir"], [
+             BEAGLE_LIBS="-Wl,-rpath,$beagle_libdir $BEAGLE_LIBS"
+           ])
+           MB_CHECK_BEAGLE],
+          [AC_MSG_NOTICE([pkg-config did not find $beagle_pkg_name])])
+      ])
+
       AS_IF([test "x$beagle_found" = xyes], [break])
     done
-
-    # Fallback to pkg-config only for --with-beagle or --with-beagle=check.
-    AS_IF([test "x$beagle_found" != xyes], [
-      AS_CASE([$with_beagle],
-        [yes|check], [
-          BEAGLE_CFLAGS=
-          BEAGLE_LIBS=
-          PKG_PROG_PKG_CONFIG
-          AS_IF([test -n "$PKG_CONFIG"], [
-            AC_MSG_NOTICE([trying pkg-config fallback for $beagle_pkg_name])
-            PKG_CHECK_MODULES([BEAGLE], [$beagle_pkg_name],
-              [AC_MSG_NOTICE([pkg-config found $beagle_pkg_name])
-               beagle_libdir=`$PKG_CONFIG --libs-only-L "$beagle_pkg_name" | sed -n 's/^-L//p'`
-               AS_IF([test -n "$beagle_libdir"], [
-                 BEAGLE_LIBS="-Wl,-rpath,$beagle_libdir $BEAGLE_LIBS"
-               ])
-               MB_CHECK_BEAGLE],
-              [AC_MSG_NOTICE([pkg-config did not find $beagle_pkg_name])])
-          ])
-        ],
-        [*], [
-          AC_MSG_NOTICE([not using pkg-config fallback because a specific Beagle prefix was given])
-        ])
-    ])
   ])
 
   AS_IF([test "x$beagle_found" = xyes], [

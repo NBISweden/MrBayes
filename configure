@@ -6068,12 +6068,13 @@ fi
 #
 # Strategy:
 #   - Honor user-supplied BEAGLE_CFLAGS/BEAGLE_LIBS if present.
-#   - Otherwise probe for Beagle by trying to compile and link a test
-#     program using either the prefix given with --with-beagle=PATH, or
-#     /usr/local and /usr if no path was given.
-#   - If no specific prefix was given and prefix-based probing fails,
-#     fall back to pkg-config.
-#
+#   - Otherwise, if a prefix was given with --with-beagle=PATH, look for
+#     Beagle there and nowhere else.
+#   - Otherwise, look in /usr/local and /usr, and then ask pkg-config.
+#   - If PKG_CONFIG_PATH is set, instead ask pkg-config first.  Beagle may
+#     have been installed under another prefix than it was configured for,
+#     so before using the flags in the .pc file, look for Beagle under the
+#     prefix where the .pc file is.
 #   - Never use any flags, wherever they come from, without testing that
 #     they work.
 #
@@ -6163,24 +6164,39 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
 else case e in #(
   e)
 
-    # No user-supplied flags: start from empty.
-    BEAGLE_CFLAGS=
-    BEAGLE_LIBS=
-
-    # Try direct probing by prefix.
     case $with_beagle in #(
   yes|check) :
-    beagle_prefixes="/usr/local /usr" ;; #(
+
+        beagle_prefixes="/usr/local /usr pkg-config"
+        if test -n "$PKG_CONFIG" && test -n "$PKG_CONFIG_PATH"
+then :
+
+          # The .pc file is in lib/pkgconfig, or similar, under the prefix.
+          beagle_prefix=
+          beagle_pcdir=`$PKG_CONFIG --variable=pcfiledir "$beagle_pkg_name" 2>/dev/null`
+          if test -n "$beagle_pcdir" && test -d "$beagle_pcdir/../.."
+then :
+  beagle_prefix=`cd "$beagle_pcdir/../.." && pwd`
+fi
+          beagle_prefixes="$beagle_prefix pkg-config /usr/local /usr"
+
+fi
+       ;; #(
   *) :
-    beagle_prefixes="$with_beagle" ;; #(
+    beagle_prefixes=$with_beagle ;; #(
   *) :
      ;;
 esac
 
     for beagle_prefix in $beagle_prefixes; do
-      BEAGLE_CFLAGS="-I$beagle_prefix/include/libhmsbeagle-1"
-      BEAGLE_LIBS="-L$beagle_prefix/lib -Wl,-rpath,$beagle_prefix/lib -lhmsbeagle"
+      BEAGLE_CFLAGS=
+      BEAGLE_LIBS=
 
+      if test "x$beagle_prefix" != xpkg-config
+then :
+
+        BEAGLE_CFLAGS="-I$beagle_prefix/include/libhmsbeagle-1"
+        BEAGLE_LIBS="-L$beagle_prefix/lib -Wl,-rpath,$beagle_prefix/lib -lhmsbeagle"
 
   old_CPPFLAGS=$CPPFLAGS
   old_LIBS=$LIBS
@@ -6241,158 +6257,10 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
   CPPFLAGS=$old_CPPFLAGS
   LIBS=$old_LIBS
 
-      if test "x$beagle_found" = xyes
-then :
-  break
-fi
-    done
 
-    # Fallback to pkg-config only for --with-beagle or --with-beagle=check.
-    if test "x$beagle_found" != xyes
+elif test -n "$PKG_CONFIG"
 then :
 
-      case $with_beagle in #(
-  yes|check) :
-
-          BEAGLE_CFLAGS=
-          BEAGLE_LIBS=
-
-
-
-
-
-
-
-if test "x$ac_cv_env_PKG_CONFIG_set" != "xset"; then
-	if test -n "$ac_tool_prefix"; then
-  # Extract the first word of "${ac_tool_prefix}pkg-config", so it can be a program name with args.
-set dummy ${ac_tool_prefix}pkg-config; ac_word=$2
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-printf %s "checking for $ac_word... " >&6; }
-if test ${ac_cv_path_PKG_CONFIG+y}
-then :
-  printf %s "(cached) " >&6
-else case e in #(
-  e) case $PKG_CONFIG in
-  [\\/]* | ?:[\\/]*)
-  ac_cv_path_PKG_CONFIG="$PKG_CONFIG" # Let the user override the test with a path.
-  ;;
-  *)
-  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
-for as_dir in $PATH
-do
-  IFS=$as_save_IFS
-  case $as_dir in #(((
-    '') as_dir=./ ;;
-    */) ;;
-    *) as_dir=$as_dir/ ;;
-  esac
-    for ac_exec_ext in '' $ac_executable_extensions; do
-  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
-    ac_cv_path_PKG_CONFIG="$as_dir$ac_word$ac_exec_ext"
-    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
-    break 2
-  fi
-done
-  done
-IFS=$as_save_IFS
-
-  ;;
-esac ;;
-esac
-fi
-PKG_CONFIG=$ac_cv_path_PKG_CONFIG
-if test -n "$PKG_CONFIG"; then
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $PKG_CONFIG" >&5
-printf '%s\n' "$PKG_CONFIG" >&6; }
-else
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf '%s\n' "no" >&6; }
-fi
-
-
-fi
-if test -z "$ac_cv_path_PKG_CONFIG"; then
-  ac_pt_PKG_CONFIG=$PKG_CONFIG
-  # Extract the first word of "pkg-config", so it can be a program name with args.
-set dummy pkg-config; ac_word=$2
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-printf %s "checking for $ac_word... " >&6; }
-if test ${ac_cv_path_ac_pt_PKG_CONFIG+y}
-then :
-  printf %s "(cached) " >&6
-else case e in #(
-  e) case $ac_pt_PKG_CONFIG in
-  [\\/]* | ?:[\\/]*)
-  ac_cv_path_ac_pt_PKG_CONFIG="$ac_pt_PKG_CONFIG" # Let the user override the test with a path.
-  ;;
-  *)
-  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
-for as_dir in $PATH
-do
-  IFS=$as_save_IFS
-  case $as_dir in #(((
-    '') as_dir=./ ;;
-    */) ;;
-    *) as_dir=$as_dir/ ;;
-  esac
-    for ac_exec_ext in '' $ac_executable_extensions; do
-  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
-    ac_cv_path_ac_pt_PKG_CONFIG="$as_dir$ac_word$ac_exec_ext"
-    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
-    break 2
-  fi
-done
-  done
-IFS=$as_save_IFS
-
-  ;;
-esac ;;
-esac
-fi
-ac_pt_PKG_CONFIG=$ac_cv_path_ac_pt_PKG_CONFIG
-if test -n "$ac_pt_PKG_CONFIG"; then
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_pt_PKG_CONFIG" >&5
-printf '%s\n' "$ac_pt_PKG_CONFIG" >&6; }
-else
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf '%s\n' "no" >&6; }
-fi
-
-  if test "x$ac_pt_PKG_CONFIG" = x; then
-    PKG_CONFIG=""
-  else
-    case $cross_compiling:$ac_tool_warned in
-yes:)
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
-printf '%s\n' "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
-ac_tool_warned=yes ;;
-esac
-    PKG_CONFIG=$ac_pt_PKG_CONFIG
-  fi
-else
-  PKG_CONFIG="$ac_cv_path_PKG_CONFIG"
-fi
-
-fi
-if test -n "$PKG_CONFIG"; then
-	_pkg_min_version=0.9.0
-	{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking pkg-config is at least version $_pkg_min_version" >&5
-printf %s "checking pkg-config is at least version $_pkg_min_version... " >&6; }
-	if $PKG_CONFIG --atleast-pkgconfig-version $_pkg_min_version; then
-		{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: yes" >&5
-printf '%s\n' "yes" >&6; }
-	else
-		{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf '%s\n' "no" >&6; }
-		PKG_CONFIG=""
-	fi
-fi
-          if test -n "$PKG_CONFIG"
-then :
-
-            { printf '%s\n' "$as_me:${as_lineno-$LINENO}: trying pkg-config fallback for $beagle_pkg_name" >&5
-printf '%s\n' "$as_me: trying pkg-config fallback for $beagle_pkg_name" >&6;}
 
 pkg_failed=no
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $beagle_pkg_name" >&5
@@ -6464,13 +6332,11 @@ else
 	BEAGLE_LIBS=$pkg_cv_BEAGLE_LIBS
         { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: yes" >&5
 printf '%s\n' "yes" >&6; }
-	{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: pkg-config found $beagle_pkg_name" >&5
-printf '%s\n' "$as_me: pkg-config found $beagle_pkg_name" >&6;}
-               beagle_libdir=`$PKG_CONFIG --libs-only-L "$beagle_pkg_name" | sed -n 's/^-L//p'`
-               if test -n "$beagle_libdir"
+	beagle_libdir=`$PKG_CONFIG --libs-only-L "$beagle_pkg_name" | sed -n 's/^-L//p'`
+           if test -n "$beagle_libdir"
 then :
 
-                 BEAGLE_LIBS="-Wl,-rpath,$beagle_libdir $BEAGLE_LIBS"
+             BEAGLE_LIBS="-Wl,-rpath,$beagle_libdir $BEAGLE_LIBS"
 
 fi
 
@@ -6536,17 +6402,12 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam \
 fi
 
 fi
-         ;; #(
-  *) :
 
-          { printf '%s\n' "$as_me:${as_lineno-$LINENO}: not using pkg-config fallback because a specific Beagle prefix was given" >&5
-printf '%s\n' "$as_me: not using pkg-config fallback because a specific Beagle prefix was given" >&6;}
-         ;; #(
-  *) :
-     ;;
-esac
-
+      if test "x$beagle_found" = xyes
+then :
+  break
 fi
+    done
    ;;
 esac
 fi
