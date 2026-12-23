@@ -19111,7 +19111,7 @@ int SetUpTermState (void)
             }
 
 #   if defined SSE_ENABLED
-        if (m->dataType != STANDARD && m->gibbsGamma == NO)
+        if (m->useVec != VEC_NONE)
             numComprChars = m->numVecChars * m->numFloatsPerVec;
         else
             numComprChars = m->numChars;
