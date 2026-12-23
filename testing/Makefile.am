@@ -1,4 +1,4 @@
-TEST_EXTENSIONS=	.nex
+TEST_EXTENSIONS=	.nex .sh
 
 NEX_LOG_DRIVER=	\
 	env AM_TAP_AWK='$(AWK)' $(SHELL) \
@@ -6,7 +6,17 @@ NEX_LOG_DRIVER=	\
 
 NEX_LOG_COMPILER=	./runtests.sh
 
-TESTS=	test1.nex \
+SH_LOG_DRIVER=	$(NEX_LOG_DRIVER)
+
+SH_LOG_COMPILER=	$(SHELL)
+
+# Used by filenames.sh
+AM_TESTS_ENVIRONMENT=	\
+	MB='$(abs_top_builddir)/src/mb$(EXEEXT)'; export MB; \
+	TESTS_USE_MPI='$(TESTS_USE_MPI)'; export TESTS_USE_MPI;
+
+TESTS=	filenames.sh \
+	test1.nex \
 	test2.nex
 
 EXTRA_DIST=	\
