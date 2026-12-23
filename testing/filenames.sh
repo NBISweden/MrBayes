@@ -22,27 +22,6 @@ cd "$tmpdir" || exit 1
 
 t=0	# current test number
 
-# Tests that are expected to fail, by description.  Remove a test from this list
-# when fixing what it tests.  Some of these fail because of buffer overflows and
-# may succeed by chance, depending on the compiler and system.
-cat >known_failures <<'END_KNOWN_FAILURES'
-Execute file with 410 character path
-Execute file with 415 character path containing space
-Name refused by file system: execute
-Need for quotes is explained
-Command line: with space.nex
-Command line: semi;colon.nex
-Command line: (parentheses) [brackets].nex
-Command line: "quotes".nex
-Command line: åäö 日本.nex
-Command line:  .nex
-Command line: a.../b.../data.nex
-Command line: a.../b.../more data.nex
-Name refused by file system: command line
-Command line: several names
-Command line: file executing other file
-END_KNOWN_FAILURES
-
 # Usage: check description command [argument ...]
 # The test succeeds if the command does.
 check () {
@@ -52,12 +31,7 @@ check () {
 	if "$@"; then
 		printf 'ok %d - %s\n' "$t" "$description"
 	else
-		if grep -q -x -F -e "$description" "$tmpdir/known_failures"; then
-			todo=' # TODO (known failure)'
-		else
-			todo=
-		fi
-		printf 'not ok %d - %s%s\n' "$t" "$description" "$todo"
+		printf 'not ok %d - %s\n' "$t" "$description"
 		sed 's/^/# /' "$tmpdir/output"
 	fi
 }

@@ -3865,16 +3865,29 @@ int DoExecute (void)
 
 int DoExecuteParm (char *parmName, char *tkn)
 {
-    if (strlen(tkn)>99)
-        {
-        MrBayesPrint ("%s   Maximum allowed length of file name is 99 characters. The given name:\n", spacer);
-        MrBayesPrint ("%s      '%s'\n", spacer,tkn);
-        MrBayesPrint ("%s   has %d characters.\n", spacer, strlen(tkn));
-        return (ERROR);
-        }
     SafeStrcpy (&inputFileName, tkn);
     
     expecting = Expecting (SEMICOLON);
+
+    return (NO_ERROR);
+}
+
+
+/* ExecuteFile: Execute file with a name that is taken literally (not parsed as part of a command) */
+int ExecuteFile (char *name)
+{
+    int         numMatches;
+
+    /* commandPtr is used by functions called when reading the file */
+    if (FindValidCommand ("Execute", &numMatches) == ERROR)
+        return (ERROR);
+
+    if (DoExecuteParm ("Filename", name) == ERROR || DoExecute () == ERROR)
+        {
+        MrBayesPrint ("%s   Error in command \"%s\"\n", spacer, commandPtr->string);
+        readComment = NO;
+        return (ERROR);
+        }
 
     return (NO_ERROR);
 }
@@ -10402,8 +10415,11 @@ int GetUserHelp (char *helpTkn)
         MrBayesPrint ("                                                                                 \n");
         MrBayesPrint ("      execute replicase.nex                                                      \n");
         MrBayesPrint ("                                                                                 \n");
-        MrBayesPrint ("   would execute the file named \"replicase.nex\". This file must be in the      \n");
-        MrBayesPrint ("   same directory as the executable.                                             \n");
+        MrBayesPrint ("   would execute the file named \"replicase.nex\" in the working directory. A     \n");
+        MrBayesPrint ("   file in another directory is executed by giving the path to it. If the name   \n");
+        MrBayesPrint ("   or path contains spaces, it must be enclosed in double quotes:                \n");
+        MrBayesPrint ("                                                                                 \n");
+        MrBayesPrint ("      execute \"my data/replicase.nex\"                                           \n");
         MrBayesPrint ("   ---------------------------------------------------------------------------   \n");
         }
     else if (!strcmp(helpTkn, "Lset"))
@@ -14032,6 +14048,8 @@ int ParseCommand (char *s)
                                 else
                                     MrBayesPrint ("%s   Instead found '%s' in command '%s' at position %d\n",
                                         spacer, token, commandPtr->string, tokenP - cmdStr - strlen(token)+1);
+                                if (!strcmp (commandPtr->string, "Execute"))
+                                    MrBayesPrint ("%s   A file name containing spaces must be enclosed in double quotes (\")\n", spacer);
                                 }
                             }
                         }

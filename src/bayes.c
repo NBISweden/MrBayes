@@ -228,6 +228,7 @@ int CommandLine (int argc, char **argv)
 {
     int     i, message, nProcessedArgs;
     char    cmdStr[CMD_STRING_LENGTH];
+    char    *fileName;
 #   ifdef HAVE_LIBREADLINE
 #       ifndef MPI_ENABLED
     char    *cmdStrP;
@@ -353,6 +354,7 @@ int CommandLine (int argc, char **argv)
 
     for (;;)
         {
+        fileName = NULL;
         if (nProcessedArgs < argc) 
             {
 #ifndef UNIX_COMMAND_LINE_PARSING
@@ -368,7 +370,11 @@ int CommandLine (int argc, char **argv)
                 }
             else
 #endif
-                sprintf (cmdStr, "Execute %s", argv[nProcessedArgs]);
+                {
+                /* do not make the file name part of the command string, as it may contain any character */
+                strcpy (cmdStr, "Execute");
+                fileName = argv[nProcessedArgs];
+                }
             nProcessedArgs++;
             }
         else
@@ -447,7 +453,10 @@ int CommandLine (int argc, char **argv)
             else
                 {
                 expecting = Expecting(COMMAND);
-                message = ParseCommand (cmdStr);
+                if (fileName != NULL)
+                    message = ExecuteFile (fileName);
+                else
+                    message = ParseCommand (cmdStr);
 
                 if (message == NO_ERROR_QUIT)
                     return (NO_ERROR);
