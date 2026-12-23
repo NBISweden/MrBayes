@@ -79,6 +79,7 @@ static char **readline_completion(const char *, int, int);
 /* local prototypes */
 int  CommandLine (int argc, char **argv);
 void GetTimeSeed (void);
+void FreeFileNames (void);
 int  InitializeMrBayes (void);
 void PrintHeader (void);
 int  ReinitializeMrBayes (void);
@@ -212,6 +213,8 @@ int main (int argc, char *argv[])
     /* Go to the command line, process any arguments passed to the program
        and then wait for input. */
     i = CommandLine (argc, argv);
+
+    FreeFileNames ();
     
 #   if defined (MPI_ENABLED)
     MPI_Finalize();
@@ -499,6 +502,26 @@ char **readline_completion (const char *text, int start, int stop)
     return (matches);   
 }
 #endif
+
+
+/* FreeFileNames: Free names of files and directories kept in global variables; only call it at the end of execution */
+void FreeFileNames (void)
+{
+    SAFEFREE (inputFileName);
+    SAFEFREE (workingDir);
+    SAFEFREE (logFileName);
+    SAFEFREE (manFileName);
+    SAFEFREE (chainParams.chainFileName);
+    SAFEFREE (sumtParams.sumtFileName);
+    SAFEFREE (sumtParams.sumtOutfile);
+    SAFEFREE (sumtParams.curFileName);
+    SAFEFREE (sumpParams.sumpFileName);
+    SAFEFREE (sumpParams.sumpOutfile);
+    SAFEFREE (comptreeParams.comptFileName1);
+    SAFEFREE (comptreeParams.comptFileName2);
+    SAFEFREE (comptreeParams.comptOutfile);
+    SAFEFREE (plotParams.plotFileName);
+}
 
 
 void GetTimeSeed (void)
