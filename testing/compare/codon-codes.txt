@@ -1,0 +1,21 @@
+[All genetic codes]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute replicase.nex
+mcmcp runidseed=1
+lset nucmodel=codon
+lset code=universal
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=universal
+lset code=invermt
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=invermt
+lset code=yeast
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=yeast
+lset code=mycoplasma
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=mycoplasma
+lset code=ciliate
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=ciliate
+lset code=echinoderm
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=echinoderm
+lset code=euplotid
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=euplotid
+lset code=metmt
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=metmt

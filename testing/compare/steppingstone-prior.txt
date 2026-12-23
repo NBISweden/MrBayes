@@ -1,0 +1,8 @@
+[Stepping-stone sampling from the prior, and marginal likelihoods]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+mcmcp runidseed=1
+lset nst=2 rates=gamma
+ssp nsteps=5 fromprior=yes alpha=0.3 burninss=-1
+ss nruns=2 nchains=1 ngen=3000 samplefreq=20 printfreq=500 diagnfreq=300
+sumss askmore=no allruns=yes

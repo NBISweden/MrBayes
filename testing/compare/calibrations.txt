@@ -1,0 +1,61 @@
+[All priors on the ages of nodes and tips.  The prior becomes infinite in version
+ 3.2.10 for the tip with a gamma distribution, so there is no sump for that one]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute fossils.nex
+mcmcp runidseed=1
+calibrate Fos3 = fixed(35)
+prset brlenspr=clock:uniform nodeagepr=calibrated clockvarpr=igr clockratepr=normal(0.01,0.005) treeagepr=fixed(90)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=fixed
+sump
+execute fossils.nex
+mcmcp runidseed=1
+calibrate Fos3 = uniform(30,40)
+prset brlenspr=clock:uniform nodeagepr=calibrated clockvarpr=igr clockratepr=normal(0.01,0.005) treeagepr=uniform(60,90)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=uniform
+sump
+execute fossils.nex
+mcmcp runidseed=1
+calibrate Fos3 = offsetexponential(30,40)
+prset brlenspr=clock:uniform nodeagepr=calibrated clockvarpr=igr clockratepr=normal(0.01,0.005) treeagepr=offsetexponential(60,90)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=offsetexponential
+sump
+execute fossils.nex
+mcmcp runidseed=1
+calibrate Fos3 = truncatednormal(30,35,3)
+prset brlenspr=clock:uniform nodeagepr=calibrated clockvarpr=igr clockratepr=normal(0.01,0.005) treeagepr=truncatednormal(60,90,10)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=truncatednormal
+sump
+execute fossils.nex
+mcmcp runidseed=1
+calibrate Fos3 = lognormal(35,4)
+prset brlenspr=clock:uniform nodeagepr=calibrated clockvarpr=igr clockratepr=normal(0.01,0.005) treeagepr=uniform(60,90)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=lognormal
+sump
+execute fossils.nex
+mcmcp runidseed=1
+calibrate Fos3 = offsetlognormal(30,35,3)
+prset brlenspr=clock:uniform nodeagepr=calibrated clockvarpr=igr clockratepr=normal(0.01,0.005) treeagepr=offsetlognormal(60,90,10)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=offsetlognormal
+sump
+execute fossils.nex
+mcmcp runidseed=1
+calibrate Fos3 = gamma(35,3)
+prset brlenspr=clock:uniform nodeagepr=calibrated clockvarpr=igr clockratepr=normal(0.01,0.005) treeagepr=uniform(60,90)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=gamma
+execute fossils.nex
+mcmcp runidseed=1
+calibrate Fos3 = offsetgamma(30,35,3)
+prset brlenspr=clock:uniform nodeagepr=calibrated clockvarpr=igr clockratepr=normal(0.01,0.005) treeagepr=offsetgamma(60,90,10)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=offsetgamma
+sump
+execute primates.nex
+mcmcp runidseed=1
+prset brlenspr=clock:uniform clockratepr=lognormal(-4,0.5) treeagepr=lognormal(90,4)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=treelognormal
+sump
+prset clockratepr=gamma(2,100) treeagepr=gamma(90,3)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=treegamma
+sump
+prset clockratepr=exponential(50) treeagepr=truncatednormal(60,90,10)
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=treenormal
+sump

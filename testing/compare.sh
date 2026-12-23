@@ -30,6 +30,11 @@
 #	./configure --without-beagle && make
 #	testing/compare.sh ../release/src/mb src/mb
 #
+# The likelihoods are calculated by different code depending on the options.  To
+# test all of it, repeat the comparison with both programs configured using
+# "--disable-fma", "--disable-fma --disable-avx", and "--disable-fma
+# --disable-avx --disable-sse".
+#
 # Commands failing in the old program, or a crash, make a case useless, and are
 # reported as a failed test.  Cases that contain wrong commands on purpose have the text
 # "Errors are expected" in a comment.

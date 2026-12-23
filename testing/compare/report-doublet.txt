@@ -1,0 +1,14 @@
+[Ancestral states and rates of sites for the covarion and doublet models]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute kim.nex
+mcmcp runidseed=1
+partition kinds = 5: stems, loops, EF1a CO1, CO1aa EF1aa, Morpho
+set partition=kinds
+lset applyto=(1) nucmodel=doublet
+lset applyto=(2,3) covarion=yes rates=gamma
+constraint some = 1-3
+prset topologypr=constraints(some)
+report ancstates=yes siterates=yes
+mcmc nruns=2 nchains=2 ngen=100 samplefreq=5 printfreq=10 diagnfreq=50
+sump
+sumt

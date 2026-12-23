@@ -1,0 +1,9 @@
+[Options for summaries]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+mcmcp runidseed=1
+lset nst=mixed
+mcmc nruns=2 nchains=2 ngen=2000 samplefreq=100 printfreq=200 diagnfreq=1000
+sump relburnin=no burnin=5 hpd=no minprob=0.01 outputname=other
+sumt showtreeprobs=yes hpd=no savebrparams=yes minbrparamfreq=0.1 minpartfreq=0.01 outputname=other
+comparetree filename1=primates.nex.run1.t filename2=primates.nex.run2.t outputname=other minpartfreq=0.01

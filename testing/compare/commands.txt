@@ -1,0 +1,97 @@
+[Commands for data, sets and help]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+log start filename=log.out replace
+execute primates.nex
+showmatrix
+charstat
+taxastat
+taxset apes = 3-7
+charset first = 1-.\3
+charset second = 2-.\3
+charset third = 3-.\3
+exclude third
+charstat
+include third
+delete 1 apes
+taxastat
+restore all
+partition codons = 3: first, second, third
+set partition=codons
+lset applyto=(all) nst=6 rates=gamma
+link shape=(1,2)
+unlink revmat=(all) statefreq=(1,2)
+showmodel
+showparams
+showmoves
+outgroup 2
+constraint hard = 3-5
+constraint soft partial = 3-5 : 8-10
+constraint not negative = 3 8
+showusertrees
+databreaks 100
+log stop
+about
+acknowledgments
+citations
+disclaimer
+version
+help
+help about
+help acknowledgments
+help calibrate
+help charset
+help charstat
+help citations
+help comparetree
+help constraint
+help ctype
+help databreaks
+help delete
+help disclaimer
+help exclude
+help execute
+help help
+help include
+help link
+help log
+help lset
+help manual
+help mcmc
+help mcmcp
+help outgroup
+help pairs
+help partition
+help plot
+help prset
+help propset
+help quit
+help report
+help restore
+help set
+help showbeagle
+help showmatrix
+help showmcmctrees
+help showmodel
+help showmoves
+help showparams
+help showusertrees
+help speciespartition
+help ss
+help ssp
+help startvals
+help sump
+help sumss
+help sumt
+help taxastat
+help taxset
+help unlink
+help version
+help begin
+help dimensions
+help end
+help endblock
+help format
+help matrix
+help taxlabels
+help translate
+help tree

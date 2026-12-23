@@ -1,0 +1,17 @@
+[Birth-death model with different sampling of species]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+mcmcp runidseed=1
+prset brlenspr=clock:birthdeath sampleprob=0.2
+prset samplestrat=random
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=random
+sump
+sumt
+prset samplestrat=diversity
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=diversity
+sump
+sumt
+prset samplestrat=cluster
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=cluster
+sump
+sumt

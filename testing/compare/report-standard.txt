@@ -1,0 +1,13 @@
+[Ancestral states and rates of sites for standard data]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute cynmix.nex
+mcmcp runidseed=1
+set partition=favored
+ctype ordered: 1-20
+lset applyto=(1) coding=variable rates=gamma
+report applyto=(1) ancstates=yes siterates=yes
+constraint some = 1-5
+prset topologypr=constraints(some)
+mcmc nruns=2 nchains=2 ngen=200 samplefreq=10 printfreq=20 diagnfreq=100
+sump
+sumt

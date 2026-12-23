@@ -1,0 +1,14 @@
+[Separate topologies and branch lengths for partitions]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+mcmcp runidseed=1
+partition halves = 2: 1-400, 401-.
+set partition=halves
+unlink brlens=(all)
+mcmc nruns=2 nchains=2 ngen=2000 samplefreq=100 printfreq=200 diagnfreq=1000
+sump
+sumt
+unlink topology=(all)
+mcmc nruns=2 nchains=2 ngen=2000 samplefreq=100 printfreq=200 diagnfreq=1000 filename=topologies
+sump
+sumt

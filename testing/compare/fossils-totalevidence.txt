@@ -1,0 +1,9 @@
+[Many taxa, standard data and DNA, fossils with fixed ages]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute hymfossil.nex
+mcmcp runidseed=1
+prset brlenspr=clock:fossilization samplestrat=diversity sampleprob=0.001 clockvarpr=igr
+prset clockratepr=lognormal(-7,0.5) nodeagepr=calibrated treeagepr=offsetexponential(300,390)
+mcmc nruns=1 nchains=1 ngen=100 samplefreq=10 printfreq=10 diagnfreq=50
+sump
+sumt
