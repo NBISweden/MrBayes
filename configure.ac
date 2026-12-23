@@ -6,6 +6,8 @@ AC_INIT([MrBayes],[3.2.11-dev])
 
 AC_CONFIG_AUX_DIR([autotools])
 AC_CONFIG_MACRO_DIRS([autotools])
+# Fail at autoreconf time if pkg.m4 (from pkg-config or pkgconf) wasn't found.
+m4_pattern_forbid([^PKG_[A-Z_]+$], [pkg.m4 not found; install pkg-config or pkgconf or check ACLOCAL_PATH])
 
 AC_REQUIRE_AUX_FILE([tap-driver.sh])
 
