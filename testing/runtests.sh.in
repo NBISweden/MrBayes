@@ -12,10 +12,10 @@ fi
 
 nex_file=$1
 
-# We're doing 7 tests:
-# One setup test, one run tests, five result tests
+# We're doing 8 tests:
+# One setup test, one run tests, six result tests
 
-echo 1..7
+echo 1..8
 t=0	# current test number
 
 ok () {
@@ -69,6 +69,26 @@ t=$(( t + 1 )); m='Analysis completed'
 awk '
 /Analysis completed in (([[:digit:]]+ hours )?([[:digit:]]+ mins )?[[:digit:]]+ seconds|(less than )?1 second)$/ {
 	count++
+}
+END {
+	if (count != 1) {
+		printf "Did find expected text (count = %d != 1)\n", count
+		err = 1
+	}
+	exit err
+}' "$tmpdir/$pathname".out
+if [ "$?" -eq 0 ]; then ok; else fail; fi
+
+t=$(( t + 1 )); m='Cold state likelihood is plausible'
+# This range is wide enough for any seed.  A value outside it means that the
+# likelihoods are wrong, not that the analysis was too short.
+awk '
+/Likelihood of best state for "cold" chain of run 1 was [-[:digit:]]+\.[[:digit:]]+/ {
+	count++
+	if ($NF < -5800 || $NF > -5600) {
+		printf "%g not in range [-5800,-5600] on line %d\n", $NF, NR
+		err = 1
+	}
 }
 END {
 	if (count != 1) {
