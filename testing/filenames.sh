@@ -26,8 +26,6 @@ t=0	# current test number
 # when fixing what it tests.  Some of these fail because of buffer overflows and
 # may succeed by chance, depending on the compiler and system.
 cat >known_failures <<'END_KNOWN_FAILURES'
-Reason for not opening file is given
-Results with 99 character name are not silently overwritten
 Summaries of data file with 99 character name
 Summaries with 401 character name
 Summaries with 405 character output name

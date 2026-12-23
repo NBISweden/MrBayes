@@ -42,6 +42,8 @@
 #include "model.h"
 #include "utils.h"
 
+#include <errno.h>
+
 #define MAX_RATE_CATS                      20
 #define POINTGAMMA(prob,alpha,beta)         PointChi2(prob,2.0*(alpha))/(2.0*(beta))
 #define PAI2                                6.283185307
@@ -1273,92 +1275,79 @@ int NumBits (BitsLong *x, int len)
 }
 
 
-FILE *OpenBinaryFileR (char *name)
+/* FormatString: Print to a string that is allocated or reallocated to fit; assumes *target is NULL if not
+   allocated. The old value of *target may be used as an argument. */
+char *FormatString (char **target, const char *format, ...)
+{
+    int         len;
+    char        *s;
+    va_list     ptr;
+
+    va_start (ptr, format);
+    len = vsnprintf (NULL, 0, format, ptr);
+    va_end (ptr);
+
+    if (len < 0 || (s = (char *) SafeMalloc ((size_t)len + 1)) == NULL)
+        {
+        MrBayesPrint ("%s   Problem allocating string\n", spacer);
+        exit (1);
+        }
+
+    va_start (ptr, format);
+    vsnprintf (s, (size_t)len + 1, format, ptr);
+    va_end (ptr);
+
+    free (*target);
+    *target = s;
+
+    return (s);
+}
+
+
+/* OpenInWorkingDir: Open file, relative to the working directory. If 'quiet' is NO, tell user why the file could not be opened. */
+static FILE *OpenInWorkingDir (char *name, const char *mode, int quiet)
 {
     FILE        *fp;
-    char        fileName[200];
+    char        *fileName = NULL;
 
-    strcpy(fileName, workingDir);
-    strncat(fileName, name, 199 - strlen(fileName));
+    FormatString (&fileName, "%s%s", workingDir, name);
 
-    if ((fp = fopen (fileName, "rb")) == NULL)  
-        {   
-        MrBayesPrint ("%s   Could not open file \"%s\"\n", spacer, name);
-        return (NULL);
-        }
-    else
-        return (fp);
+    if ((fp = fopen (fileName, mode)) == NULL && quiet == NO)
+        MrBayesPrint ("%s   Could not open file \"%s\": %s\n", spacer, fileName, strerror (errno));
+
+    free (fileName);
+
+    return (fp);
+}
+
+
+FILE *OpenBinaryFileR (char *name)
+{
+    return (OpenInWorkingDir (name, "rb", NO));
 }
 
 
 FILE *OpenTextFileR (char *name)
 {
-    FILE        *fp;
-    char        fileName[200];
-
-    strcpy(fileName, workingDir);
-    strncat(fileName, name, 199 - strlen(fileName));
-
-    if ((fp = fopen (fileName, "r")) == NULL)  
-        {   
-        MrBayesPrint ("%s   Could not open file \"%s\"\n", spacer, fileName);
-        return (NULL);
-        }
-    else
-        return (fp);
+    return (OpenInWorkingDir (name, "r", NO));
 }
 
 
 FILE *OpenTextFileRQuait (char *name)
 {
-    FILE        *fp;
-    char        fileName[200];
-
-    strcpy(fileName, workingDir);
-    strncat(fileName, name, 199 - strlen(fileName));
-
-    if ((fp = fopen (fileName, "r")) == NULL)  
-        {   
-        return (NULL);
-        }
-    else
-        return (fp);
+    return (OpenInWorkingDir (name, "r", YES));
 }
 
 
 FILE *OpenTextFileA (char *name)
 {
-    FILE        *fp;
-    char        fileName[200];
-
-    strcpy(fileName, workingDir);
-    strncat(fileName, name, 199 - strlen(fileName));
-
-    if ((fp = fopen (fileName, "a+")) == NULL)  
-        {   
-        MrBayesPrint ("%s   Could not open file \"%s\"\n", spacer, name);
-        return (NULL);
-        }
-    else
-        return (fp);
+    return (OpenInWorkingDir (name, "a+", NO));
 }
 
 
 FILE *OpenTextFileW (char *name)
 {
-    FILE        *fp;
-    char        fileName[200];
-
-    strcpy(fileName, workingDir);
-    strncat(fileName, name, 199 - strlen(fileName));
-
-    if ((fp = fopen (fileName, "w+")) == NULL)  
-        {   
-        MrBayesPrint ("%s   Could not open file \"%s\"\n", spacer, name);
-        return (NULL);
-        }
-    else
-        return (fp);
+    return (OpenInWorkingDir (name, "w+", NO));
 }
 
 
@@ -1755,12 +1744,7 @@ void StripComments (char *s)
 
 FILE *TestOpenTextFileR (char *name)
 {
-    char        fileName[100];
-
-    strcpy(fileName, workingDir);
-    strncat(fileName, name, 99 - strlen(fileName));
-
-    return fopen (fileName, "r");   
+    return (OpenInWorkingDir (name, "r", YES));
 }
 
 
