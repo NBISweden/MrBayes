@@ -342,12 +342,15 @@ AX_EXT
 # Act on the above tests (which sets the "ax_cv_support_*_ext"
 # variables), and add appropriate flags to CFLAGS, or define
 # DISABLE_SSE, DISABLE_AVX, DISABLE_FMA if the extensions are not
-# supported or disabled by the user.
+# supported or disabled by the user.  AVX depends on SSE, and FMA depends
+# on AVX, so disabling one of them also disables the ones after it.
 AS_IF([test "x$enable_sse" = "xno" || test "x$ax_cv_support_sse2_ext" != "xyes"],
-    [AC_DEFINE([DISABLE_SSE], [1], [SSE code path should not be compiled.])],
+    [AC_DEFINE([DISABLE_SSE], [1], [SSE code path should not be compiled.])
+     enable_avx=no],
     [CFLAGS="$CFLAGS -msse"])
 AS_IF([test "x$enable_avx" = "xno" || test "x$ax_cv_support_avx_ext" != "xyes"],
-    [AC_DEFINE([DISABLE_AVX], [1], [AVX code path should not be compiled.])],
+    [AC_DEFINE([DISABLE_AVX], [1], [AVX code path should not be compiled.])
+     enable_fma=no],
     [CFLAGS="$CFLAGS -mavx"])
 AS_IF([test "x$enable_fma" = "xno" || test "x$ax_cv_support_fma3_ext" != "xyes"],
     [AC_DEFINE([DISABLE_FMA], [1], [FMA code path should not be compiled.])],
