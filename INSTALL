@@ -113,8 +113,8 @@ compile and optionally install MrBayes:
 4. Options when building MrBayes
 ------------------------------------------------------------------------
 
-These are options to the "configure" script that lets you select the
-features built-into the "mb" executable.  Use "./configure --help" to
+These are options to the "configure" script that let you select the
+features built into the "mb" executable.  Use "./configure --help" to
 see all of them.
 
 
