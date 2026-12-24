@@ -25,10 +25,10 @@ v3.2.11 (unreleased)
   * Leave out the compiler flags for AVX and FMA when configuring with
     --disable-sse, and the flag for FMA with --disable-avx.
   * Fix wrong likelihoods in builds using SSE (the default), for
-    covarion models for nucleotides, doublet models and rates=adgamma,
-    and for DNA and protein data when reporting ancestral states or site
-    rates. The results of such analyses with earlier versions should not
-    be trusted (#347).
+    covarion models for nucleotides and doublet models, and for DNA and
+    protein data when reporting ancestral states or site rates, also for
+    only some of the partitions. The results of such analyses with
+    earlier versions should not be trusted (#347).
 
 v3.2.10 (Nov 23 2026)
   * Support CPP relaxed clock model under the FBD prior;
