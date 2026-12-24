@@ -4221,7 +4221,7 @@ int DoPlotParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                strcpy (plotParams.plotFileName, tkn);
+                SafeStrcpy (&plotParams.plotFileName, tkn);
                 MrBayesPrint ("%s   Setting plot filename to %s\n", spacer, plotParams.plotFileName);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }

@@ -51,6 +51,7 @@ long     FirstTree (FILE *fp, char *lineBuf, int longestLine);
 int      Flip01 (int x);
 void     FlipBits (BitsLong *partition, int length, BitsLong *mask);
 void     FlipOneBit (int n, BitsLong *p);
+char    *FormatString (char **target, const char *format, ...);
 int      FromGrowthFxnToIndex (int *growthFxn);
 void     FromIndexToGrowthFxn (int index, int *growthFxn);
 void     GetIntSummary (int **vals, int nRows, int *rowCount, Stat *theStats, int HPD);

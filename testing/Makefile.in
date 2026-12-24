@@ -312,7 +312,7 @@ AM_RECURSIVE_TARGETS = check recheck
 TEST_SUITE_LOG = test-suite.log
 am__test_logs1 = $(TESTS:=.log)
 am__test_logs2 = $(am__test_logs1:@EXEEXT@.log=.log)
-TEST_LOGS = $(am__test_logs2:.nex.log=.log)
+am__test_logs3 = $(am__test_logs2:.nex.log=.log)
 NEX_LOG_COMPILE = $(NEX_LOG_COMPILER) $(AM_NEX_LOG_FLAGS) \
 	$(NEX_LOG_FLAGS)
 am__set_b = \
@@ -325,6 +325,8 @@ am__set_b = \
     *) \
       b='$*';; \
   esac
+TEST_LOGS = $(am__test_logs3:.sh.log=.log)
+SH_LOG_COMPILE = $(SH_LOG_COMPILER) $(AM_SH_LOG_FLAGS) $(SH_LOG_FLAGS)
 am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/runtests.sh.in
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 ACLOCAL = @ACLOCAL@
@@ -440,13 +442,22 @@ target_alias = @target_alias@
 top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
-TEST_EXTENSIONS = .nex
+TEST_EXTENSIONS = .nex .sh
 NEX_LOG_DRIVER = \
 	env AM_TAP_AWK='$(AWK)' $(SHELL) \
 	$(top_srcdir)/autotools/tap-driver.sh
 
 NEX_LOG_COMPILER = ./runtests.sh
-TESTS = test1.nex \
+SH_LOG_DRIVER = $(NEX_LOG_DRIVER)
+SH_LOG_COMPILER = $(SHELL)
+
+# Used by filenames.sh
+AM_TESTS_ENVIRONMENT = \
+	MB='$(abs_top_builddir)/src/mb$(EXEEXT)'; export MB; \
+	TESTS_USE_MPI='$(TESTS_USE_MPI)'; export TESTS_USE_MPI;
+
+TESTS = filenames.sh \
+	test1.nex \
 	test2.nex
 
 EXTRA_DIST = \
@@ -456,7 +467,7 @@ EXTRA_DIST = \
 all: all-am
 
 .SUFFIXES:
-.SUFFIXES: .log .nex .nex$(EXEEXT) .trs
+.SUFFIXES: .log .nex .nex$(EXEEXT) .sh .sh$(EXEEXT) .trs
 $(srcdir)/Makefile.in: @MAINTAINER_MODE_TRUE@ $(srcdir)/Makefile.am  $(am__configure_deps)
 	@for dep in $?; do \
 	  case '$(am__configure_deps)' in \
@@ -674,6 +685,20 @@ recheck: all
 @am__EXEEXT_TRUE@	$(am__check_pre) $(NEX_LOG_DRIVER) --test-name "$$f" \
 @am__EXEEXT_TRUE@	--log-file $$b.log --trs-file $$b.trs \
 @am__EXEEXT_TRUE@	$(am__common_driver_flags) $(AM_NEX_LOG_DRIVER_FLAGS) $(NEX_LOG_DRIVER_FLAGS) -- $(NEX_LOG_COMPILE) \
+@am__EXEEXT_TRUE@	"$$tst" $(AM_TESTS_FD_REDIRECT)
+.sh.log:
+	@p='$<'; \
+	$(am__set_b); \
+	$(am__check_pre) $(SH_LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_SH_LOG_DRIVER_FLAGS) $(SH_LOG_DRIVER_FLAGS) -- $(SH_LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+@am__EXEEXT_TRUE@.sh$(EXEEXT).log:
+@am__EXEEXT_TRUE@	@p='$<'; \
+@am__EXEEXT_TRUE@	$(am__set_b); \
+@am__EXEEXT_TRUE@	$(am__check_pre) $(SH_LOG_DRIVER) --test-name "$$f" \
+@am__EXEEXT_TRUE@	--log-file $$b.log --trs-file $$b.trs \
+@am__EXEEXT_TRUE@	$(am__common_driver_flags) $(AM_SH_LOG_DRIVER_FLAGS) $(SH_LOG_DRIVER_FLAGS) -- $(SH_LOG_COMPILE) \
 @am__EXEEXT_TRUE@	"$$tst" $(AM_TESTS_FD_REDIRECT)
 
 distdir: $(BUILT_SOURCES)

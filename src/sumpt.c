@@ -196,7 +196,8 @@ int DoSump (void)
     int             i, n, nHeaders=0, numRows, numColumns, numRuns, whichIsX, whichIsY,
                     unreliable, oneUnreliable, burnin, longestHeader, len;
     MrBFlt          mean, harm_mean;
-    char            **headerNames=NULL, temp[130];
+    char            **headerNames=NULL;
+    char            *fileName=NULL;
     SumpFileInfo    fileInfo, firstFileInfo;
     ParameterSample *parameterSamples=NULL;
     FILE            *fpLstat=NULL;
@@ -233,18 +234,18 @@ int DoSump (void)
     for (i=0; i<sumpParams.numRuns; i++)
         {
         if (sumpParams.numRuns == 1)
-            sprintf (temp, "%s.p", sumpParams.sumpFileName);
+            FormatString (&fileName, "%s.p", sumpParams.sumpFileName);
         else
-            sprintf (temp, "%s.run%d.p", sumpParams.sumpFileName, i+1);
+            FormatString (&fileName, "%s.run%d.p", sumpParams.sumpFileName, i+1);
 
-        if (ExamineSumpFile (temp, &fileInfo, &headerNames, &nHeaders) == ERROR)
+        if (ExamineSumpFile (fileName, &fileInfo, &headerNames, &nHeaders) == ERROR)
             goto errorExit;
 
         if (i==0)
             {
             if (fileInfo.numRows == 0 || fileInfo.numColumns == 0)
                 {
-                MrBayesPrint ("%s   The number of rows or columns in file %d is equal to zero\n", spacer, temp);
+                MrBayesPrint ("%s   The number of rows or columns in file \"%s\" is equal to zero\n", spacer, fileName);
                 goto errorExit;
                 }
             firstFileInfo = fileInfo;
@@ -254,7 +255,7 @@ int DoSump (void)
             if (firstFileInfo.numRows != fileInfo.numRows || firstFileInfo.numColumns != fileInfo.numColumns)
                 {
                 MrBayesPrint ("%s   First file had %d rows and %d columns while file %s had %d rows and %d columns\n",
-                    spacer, firstFileInfo.numRows, firstFileInfo.numColumns, temp, fileInfo.numRows, fileInfo.numColumns);
+                    spacer, firstFileInfo.numRows, firstFileInfo.numColumns, fileName, fileInfo.numRows, fileInfo.numColumns);
                 MrBayesPrint ("%s   MrBayes expects the same number of rows and columns in all files\n", spacer);
                 goto errorExit;
                 }
@@ -267,19 +268,22 @@ int DoSump (void)
 
     /* allocate space to hold parameter information */
     if (AllocateParameterSamples (&parameterSamples, numRuns, numRows, numColumns) == ERROR)
+        {
+        free (fileName);
         return ERROR;
+        }
 
     /* read samples */
     for (i=0; i<sumpParams.numRuns; i++)
         {
         /* derive file name */
         if (sumpParams.numRuns == 1)
-            sprintf (temp, "%s.p", sumpParams.sumpFileName);
+            FormatString (&fileName, "%s.p", sumpParams.sumpFileName);
         else
-            sprintf (temp, "%s.run%d.p", sumpParams.sumpFileName, i+1);
+            FormatString (&fileName, "%s.run%d.p", sumpParams.sumpFileName, i+1);
         
         /* read samples */    
-        if (ReadParamSamples (temp, &fileInfo, parameterSamples, i) == ERROR)
+        if (ReadParamSamples (fileName, &fileInfo, parameterSamples, i) == ERROR)
             goto errorExit;
         }
 
@@ -299,11 +303,13 @@ int DoSump (void)
     if (FindHeader("Gen", headerNames, nHeaders, &whichIsX) == ERROR)
         {
         MrBayesPrint ("%s   Could not find the 'Gen' column\n", spacer);
+        free (fileName);
         return ERROR;
         }
     if (FindHeader("lnLike", headerNames, nHeaders, &whichIsY) == ERROR)
         {
         MrBayesPrint ("%s   Could not find the 'lnLike' column\n", spacer);
+        free (fileName);
         return ERROR;
         }
 
@@ -333,9 +339,8 @@ int DoSump (void)
     /* calculate arithmetic and harmonic means of likelihoods */
 
     /* open output file */
-    strncpy (temp, sumpParams.sumpOutfile, 120);
-    strcat (temp, ".lstat");
-    fpLstat = OpenNewMBPrintFile (temp);
+    FormatString (&fileName, "%s.lstat", sumpParams.sumpOutfile);
+    fpLstat = OpenNewMBPrintFile (fileName);
     if (!fpLstat)
         goto errorExit;
 
@@ -508,6 +513,7 @@ int DoSump (void)
     for (i=0; i<nHeaders; i++)
         free (headerNames[i]);
     free (headerNames);
+    free (fileName);
 
     expecting = Expecting(COMMAND);
     strcpy (spacer, "");
@@ -521,6 +527,7 @@ errorExit:
     for (i=0; i<nHeaders; i++)
         free (headerNames[i]);
     free (headerNames);
+    free (fileName);
 
     if (fpLstat)
         SafeFclose (&fpLstat);
@@ -536,7 +543,8 @@ int DoSumSs (void)
 {
     int             i, nHeaders=0, numRows, numColumns, numRuns, whichIsX, whichIsY,
                     longestHeader, len;
-    char            **headerNames=NULL, temp[120];
+    char            **headerNames=NULL;
+    char            *fileName=NULL;
     SumpFileInfo    fileInfo, firstFileInfo;
     ParameterSample *parameterSamples=NULL;
     int             stepIndexSS,numSamplesInStepSS, stepBeginSS, stepBurnin;
@@ -583,18 +591,18 @@ int DoSumSs (void)
     for (i=0; i<sumssParams.numRuns; i++)
         {
         if (sumssParams.numRuns == 1)
-            sprintf (temp, "%s.p", sumpParams.sumpFileName);
+            FormatString (&fileName, "%s.p", sumpParams.sumpFileName);
         else
-            sprintf (temp, "%s.run%d.p", sumpParams.sumpFileName, i+1);
+            FormatString (&fileName, "%s.run%d.p", sumpParams.sumpFileName, i+1);
 
-        if (ExamineSumpFile (temp, &fileInfo, &headerNames, &nHeaders) == ERROR)
+        if (ExamineSumpFile (fileName, &fileInfo, &headerNames, &nHeaders) == ERROR)
             goto errorExit;
 
         if (i==0)
             {
             if (fileInfo.numRows == 0 || fileInfo.numColumns == 0)
                 {
-                MrBayesPrint ("%s   The number of rows or columns in file %d is equal to zero\n", spacer, temp);
+                MrBayesPrint ("%s   The number of rows or columns in file \"%s\" is equal to zero\n", spacer, fileName);
                 goto errorExit;
                 }
             firstFileInfo = fileInfo;
@@ -604,7 +612,7 @@ int DoSumSs (void)
             if (firstFileInfo.numRows != fileInfo.numRows || firstFileInfo.numColumns != fileInfo.numColumns)
                 {
                 MrBayesPrint ("%s   First file had %d rows and %d columns while file %s had %d rows and %d columns\n",
-                    spacer, firstFileInfo.numRows, firstFileInfo.numColumns, temp, fileInfo.numRows, fileInfo.numColumns);
+                    spacer, firstFileInfo.numRows, firstFileInfo.numColumns, fileName, fileInfo.numRows, fileInfo.numColumns);
                 MrBayesPrint ("%s   MrBayes expects the same number of rows and columns in all files\n", spacer);
                 goto errorExit;
                 }
@@ -624,12 +632,12 @@ int DoSumSs (void)
         {
         /* derive file name */
         if (sumssParams.numRuns == 1)
-            sprintf (temp, "%s.p", sumpParams.sumpFileName);
+            FormatString (&fileName, "%s.p", sumpParams.sumpFileName);
         else
-            sprintf (temp, "%s.run%d.p", sumpParams.sumpFileName, i+1);
+            FormatString (&fileName, "%s.run%d.p", sumpParams.sumpFileName, i+1);
         
         /* read samples */    
-        if (ReadParamSamples (temp, &fileInfo, parameterSamples, i) == ERROR)
+        if (ReadParamSamples (fileName, &fileInfo, parameterSamples, i) == ERROR)
             goto errorExit;
         }
 
@@ -1037,6 +1045,7 @@ sumssExitOptions:
     for (i=0; i<nHeaders; i++)
         free (headerNames[i]);
     free (headerNames);
+    free (fileName);
 
     expecting = Expecting(COMMAND);
     strcpy (spacer, "");
@@ -1059,6 +1068,7 @@ errorExit:
         for (i=0; i<nHeaders; i++)
             free (headerNames[i]);
     free (headerNames);
+    free (fileName);
 
     expecting = Expecting(COMMAND);    
     strcpy (spacer, "");
@@ -1104,15 +1114,8 @@ int DoSumpParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                if (strlen(tkn)>99 && (strchr(tkn,' ')-tkn) > 99)
-                    {
-                    MrBayesPrint ("%s   Maximum allowed length of file name is 99 characters. The given name:\n", spacer);
-                    MrBayesPrint ("%s      '%s'\n", spacer,tkn);
-                    return (ERROR);
-                    } 
-                sscanf (tkn, "%s", tempStr);
-                strcpy (sumpParams.sumpFileName, tempStr);
-                strcpy (sumpParams.sumpOutfile, tempStr);
+                SafeStrcpy (&sumpParams.sumpFileName, tkn);
+                SafeStrcpy (&sumpParams.sumpOutfile, tkn);
                 MrBayesPrint ("%s   Setting sump filename and output file name to %s\n", spacer, sumpParams.sumpFileName);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -1129,14 +1132,7 @@ int DoSumpParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                if (strlen(tkn)>99 && (strchr(tkn,' ')-tkn) > 99)
-                    {
-                    MrBayesPrint ("%s   Maximum allowed length of file name is 99 characters. The given name:\n", spacer);
-                    MrBayesPrint ("%s      '%s'\n", spacer,tkn);
-                    return (ERROR);
-                    }
-                sscanf (tkn, "%s", tempStr);
-                strcpy (sumpParams.sumpOutfile, tempStr);
+                SafeStrcpy (&sumpParams.sumpOutfile, tkn);
                 MrBayesPrint ("%s   Setting sump output file name to \"%s\"\n", spacer, sumpParams.sumpOutfile);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -1355,15 +1351,8 @@ int DoSumSsParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                if (strlen(tkn)>99 && (strchr(tkn,' ')-tkn) > 99)
-                    {
-                    MrBayesPrint ("%s   Maximum allowed length of file name is 99 characters. The given name:\n", spacer);
-                    MrBayesPrint ("%s      '%s'\n", spacer,tkn);
-                    return (ERROR);
-                    } 
-                sscanf (tkn, "%s", tempStr);
-                strcpy (sumpParams.sumpFileName, tempStr);
-                strcpy (sumpParams.sumpOutfile, tempStr);
+                SafeStrcpy (&sumpParams.sumpFileName, tkn);
+                SafeStrcpy (&sumpParams.sumpOutfile, tkn);
                 MrBayesPrint ("%s   Setting sump filename and output file name to %s\n", spacer, sumpParams.sumpFileName);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -1380,14 +1369,7 @@ int DoSumSsParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                if (strlen(tkn)>99 && (strchr(tkn,' ')-tkn) > 99)
-                    {
-                    MrBayesPrint ("%s   Maximum allowed length of file name is 99 characters. The given name:\n", spacer);
-                    MrBayesPrint ("%s      '%s'\n", spacer,tkn);
-                    return (ERROR);
-                    }
-                sscanf (tkn, "%s", tempStr);
-                strcpy (sumpParams.sumpOutfile, tempStr);
+                SafeStrcpy (&sumpParams.sumpOutfile, tkn);
                 MrBayesPrint ("%s   Setting sump output file name to \"%s\"\n", spacer, sumpParams.sumpOutfile);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -1979,6 +1961,7 @@ int PrintMargLikes (char *fileName, char **headerNames, int nHeaders, ParameterS
 {
     int     i, j, len, longestHeader, *sampleCounts=NULL;
     char    temp[130];
+    char    *outName=NULL;
     Stat    theStats;
     FILE    *fp;
     
@@ -2000,9 +1983,9 @@ int PrintMargLikes (char *fileName, char **headerNames, int nHeaders, ParameterS
         }
     
     /* open output file */
-    strncpy (temp, fileName, 99);
-    strcat (temp, ".pstat");
-    fp = OpenNewMBPrintFile (temp);
+    FormatString (&outName, "%s.pstat", fileName);
+    fp = OpenNewMBPrintFile (outName);
+    free (outName);
     if (!fp)
         return ERROR;
 
@@ -2107,6 +2090,7 @@ int PrintModelStats (char *fileName, char **headerNames, int nHeaders, Parameter
     int         i, j, j1, j2, k, longestName, nElements, *modelCounts=NULL;
     MrBFlt      f, *prob=NULL, *sum=NULL, *ssq=NULL, *min=NULL, *max=NULL, *stddev=NULL;
     char        temp[130];
+    char        *outName=NULL;
     FILE        *fp;
     ModelProb   *elem = NULL;
 
@@ -2140,9 +2124,9 @@ int PrintModelStats (char *fileName, char **headerNames, int nHeaders, Parameter
     /* open output file */
     MrBayesPrint ("%s   Model probabilities above %1.3lf\n", spacer, sumpParams.minProb);
     MrBayesPrint ("%s   Estimates saved to file \"%s.mstat\".\n", spacer, sumpParams.sumpOutfile);
-    strncpy (temp, fileName, 99);
-    strcat (temp, ".mstat");
-    fp = OpenNewMBPrintFile(temp);
+    FormatString (&outName, "%s.mstat", fileName);
+    fp = OpenNewMBPrintFile(outName);
+    free (outName);
     if (!fp)
         return ERROR;
     MrBayesPrint ("\n");
@@ -2475,7 +2459,7 @@ int PrintParamStats (char *fileName, char **headerNames, int nHeaders, Parameter
 {
     int     i, j, k, l, len, longestHeader, *sampleCounts=NULL, *validSampleCounts=NULL, nValidTotal;
     static char *temp=NULL;
-    char    tempf[120];
+    char    *outName=NULL;
     MrBFlt  **validVals=NULL;
     Stat    theStats;
     FILE    *fp;
@@ -2498,9 +2482,9 @@ int PrintParamStats (char *fileName, char **headerNames, int nHeaders, Parameter
         }
     
     /* open output file */
-    strncpy (tempf, fileName, 99);
-    strcat (tempf, ".pstat");
-    fp = OpenNewMBPrintFile (tempf);
+    FormatString (&outName, "%s.pstat", fileName);
+    fp = OpenNewMBPrintFile (outName);
+    free (outName);
     if (!fp)
         return ERROR;
 
@@ -3867,7 +3851,7 @@ int DoCompareTree (void)
     /* Initialize sumtParams struct */
     numUniqueSplitsFound = numUniqueTreesFound = 0;
     sumtParams.runId = 0;
-    strcpy(sumtParams.curFileName, comptreeParams.comptFileName1);
+    SafeStrcpy (&sumtParams.curFileName, comptreeParams.comptFileName1);
     sumtParams.tree = AllocatePolyTree (numTaxa);
     AllocatePolyTreePartitions (sumtParams.tree);
     sumtParams.numTreesEncountered = sumtParams.numTreesSampled = 0;
@@ -3926,7 +3910,7 @@ int DoCompareTree (void)
         
     /* Renitialize sumtParams struct */
     sumtParams.runId = 1;
-    strcpy (sumtParams.curFileName, comptreeParams.comptFileName2);
+    SafeStrcpy (&sumtParams.curFileName, comptreeParams.comptFileName2);
 
     /* Calculate burnin */
     if (chainParams.relativeBurnin == YES)
@@ -4499,7 +4483,7 @@ int DoCompareTreeParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                strcpy (comptreeParams.comptFileName1, tkn);
+                SafeStrcpy (&comptreeParams.comptFileName1, tkn);
                 MrBayesPrint ("%s   Setting comparetree filename 1 to %s\n", spacer, comptreeParams.comptFileName1);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -4516,7 +4500,7 @@ int DoCompareTreeParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                strcpy (comptreeParams.comptFileName2, tkn);
+                SafeStrcpy (&comptreeParams.comptFileName2, tkn);
                 MrBayesPrint ("%s   Setting comparetree filename 2 to %s\n", spacer, comptreeParams.comptFileName2);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -4533,7 +4517,7 @@ int DoCompareTreeParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                strcpy (comptreeParams.comptOutfile, tkn);
+                SafeStrcpy (&comptreeParams.comptOutfile, tkn);
                 MrBayesPrint ("%s   Setting comparetree output file to %s\n", spacer, comptreeParams.comptOutfile);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -4641,7 +4625,8 @@ int DoCompRefTree (void)
     /* Compare a tree file with the reference tree files to generate the SDSFs.
        Use parameters in CompareTree and MCMCP (lazy option) */
     
-    char         outName[130], inName[130], inRefName[140], *treeName=NULL, *lineBuf=NULL, *s;
+    char         *outName=NULL, *inRefName=NULL;
+    char         *treeName=NULL, *lineBuf=NULL, *s;
     FILE         *fpTre=NULL, *fpOut=NULL;
     int          i, n, longestL=0, burnin, gen, nRefRun, nTre[2]={0}, skip;
     SumtFileInfo tFileInfo;
@@ -4690,9 +4675,9 @@ int DoCompRefTree (void)
     for (n=0; n<nRefRun; n++)
         {
         if (nRefRun == 1)
-            sprintf (inRefName, "%s.t", comptreeParams.comptFileName2);
+            FormatString (&inRefName, "%s.t", comptreeParams.comptFileName2);
         else
-            sprintf (inRefName, "%s.run%d.t", comptreeParams.comptFileName2, n+1);
+            FormatString (&inRefName, "%s.run%d.t", comptreeParams.comptFileName2, n+1);
         MrBayesPrint ("%s   Processing run %d in the reference trees\n", spacer, n+1);
             
         /* Examine each ref tree file, save info to tFileInfo */
@@ -4764,8 +4749,7 @@ int DoCompRefTree (void)
 
     MrBayesPrint ("%s   Processing the test run ...\n", spacer, n+1);
     /* open output file */
-    strcpy (outName, comptreeParams.comptOutfile);
-    strcat (outName, ".sdsf");
+    FormatString (&outName, "%s.sdsf", comptreeParams.comptOutfile);
     if ((fpOut = OpenNewMBPrintFile (outName)) == NULL)
         goto errorExit;
     /* print stamp and header */
@@ -4777,8 +4761,7 @@ int DoCompRefTree (void)
         MrBayesPrintf (fpOut, "Gen\tMSDSF\n");
 
     /* Examine the tree file to be compared, save info to tFileInfo */
-    strcpy(inName, comptreeParams.comptFileName1);
-    if (ExamineSumtFile(inName, &tFileInfo, &treeName, &sumtParams.brlensDef) == ERROR)
+    if (ExamineSumtFile(comptreeParams.comptFileName1, &tFileInfo, &treeName, &sumtParams.brlensDef) == ERROR)
         goto errorExit;
     if (longestL < tFileInfo.longestLineLength)
         {
@@ -4792,7 +4775,7 @@ int DoCompRefTree (void)
         }
 
     /* open the tree file to be compared */
-    if ((fpTre = OpenTextFileR (inName)) == NULL)
+    if ((fpTre = OpenTextFileR (comptreeParams.comptFileName1)) == NULL)
         goto errorExit;
     /* ...and fast forward to beginning in last tree block */
     for (i=0; i <= tFileInfo.lastTreeBlockBegin; i++)
@@ -4855,6 +4838,8 @@ int DoCompRefTree (void)
     /* free memory */
     free(lineBuf);
     free(treeName);
+    free (outName);
+    free (inRefName);
     FreeTree (t);
     FreeChainMemory();
     
@@ -4872,6 +4857,8 @@ errorExit:
     FreeChainMemory();
     free(lineBuf);
     free(treeName);
+    free (outName);
+    free (inRefName);
     
     return (ERROR);
 }
@@ -4934,7 +4921,8 @@ int DoSumt (void)
     MrBFlt          f, var_s, sum_s, stddev_s=0.0, sumsq_s, sumStdDev=0.0, maxStdDev=0.0, sumPSRF=0.0,
                     maxPSRF=0.0, avgStdDev=0.0, avgPSRF=0.0, min_s=0.0, max_s=0.0, numPSRFSamples=0, min;
     PartCtr         *x;
-    char            *s=NULL, tempName[137], fileName[120], *treeName=NULL, *divString=NULL;
+    char            *s=NULL, *treeName=NULL, *divString=NULL;
+    char            *tempName=NULL, *fileName=NULL;
     char            *tempStr=NULL; /*not static because error ext is handled*/
     int             tempStrLength;
     FILE            *fp=NULL;
@@ -5026,9 +5014,9 @@ int DoSumt (void)
 
         /* tell user we are ready to go */
         if (sumtParams.numTrees > 1)
-            sprintf (fileName,"%s.tree%d", sumtParams.sumtFileName, sumtParams.treeNo+1);
+            FormatString (&fileName, "%s.tree%d", sumtParams.sumtFileName, sumtParams.treeNo+1);
         else
-            strcpy (fileName, sumtParams.sumtFileName);
+            SafeStrcpy (&fileName, sumtParams.sumtFileName);
 
         if (sumtParams.numRuns == 1)
             MrBayesPrint ("%s   Summarizing trees in file \"%s.t\"\n", spacer, fileName);
@@ -5053,10 +5041,10 @@ int DoSumt (void)
 
             /* open binary file */
             if (sumtParams.numRuns == 1)
-                sprintf (tempName, "%s.t", fileName);
+                FormatString (&tempName, "%s.t", fileName);
             else
-                sprintf (tempName, "%s.run%d.t", fileName, sumtParams.runId+1);
-            strcpy(sumtParams.curFileName, tempName);
+                FormatString (&tempName, "%s.run%d.t", fileName, sumtParams.runId+1);
+            SafeStrcpy (&sumtParams.curFileName, tempName);
 
             /* tell user we are examining files if for the first run */
             if (sumtParams.runId == 0)
@@ -5164,7 +5152,7 @@ int DoSumt (void)
                 }
 
 #   if defined (PRINT_RATEMUL_CPP)
-            sprintf (tempName, "%s.ratemult", chainParams.chainFileName);
+            FormatString (&tempName, "%s.ratemult", chainParams.chainFileName);
             if ((rateMultfp=OpenNewMBPrintFile (tempName)) == NULL)
                 {
                 printf ("Error opening file: %s to write", tempName);
@@ -5914,6 +5902,8 @@ int DoSumt (void)
     if (s) free(s);
     free(treeName);
     free(divString);
+    free (fileName);
+    free (tempName);
     FreeSumtParams();
 
     /* reset numLocalTaxa and localOutGroup */
@@ -5935,6 +5925,8 @@ int DoSumt (void)
         if (s) free(s);
         free(treeName);
         free(divString);
+        free (fileName);
+        free (tempName);
         FreeSumtParams();
         
         /* close files in case they are open*/
@@ -6000,15 +5992,8 @@ int DoSumtParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                if (strlen(tkn)>99)
-                    {
-                    MrBayesPrint ("%s   Maximum allowed length of file name is 99 characters. The given name:\n", spacer);
-                    MrBayesPrint ("%s      '%s'\n", spacer,tkn);
-                    MrBayesPrint ("%s   has %d characters.\n", spacer,strlen(tkn));
-                    return (ERROR);
-                    }
-                strcpy (sumtParams.sumtFileName, tkn);
-                strcpy(sumtParams.sumtOutfile, tkn);
+                SafeStrcpy (&sumtParams.sumtFileName, tkn);
+                SafeStrcpy (&sumtParams.sumtOutfile, tkn);
                 MrBayesPrint ("%s   Setting sumt filename and outputname to %s\n", spacer, sumtParams.sumtFileName);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -6347,8 +6332,7 @@ int DoSumtParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(ALPHA))
                 {
-                sscanf (tkn, "%s", tempStr);
-                strcpy (sumtParams.sumtOutfile, tempStr);
+                SafeStrcpy (&sumtParams.sumtOutfile, tkn);
                 MrBayesPrint ("%s   Setting sumt output file name to \"%s\"\n", spacer, sumtParams.sumtOutfile);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -7168,17 +7152,15 @@ int Label (PolyNode *p, int addIndex, char *label, int maxLength)
 int OpenComptFiles (void)
 {
     int         len, previousFiles, oldNoWarn, oldAutoOverwrite;
-    char        pFilename[120], dFilename[120];
+    char        *pFilename=NULL, *dFilename=NULL;
     FILE        *fpTemp;
 
     oldNoWarn = noWarn;
     oldAutoOverwrite = autoOverwrite;
 
     /* set file names */
-    strcpy (pFilename, comptreeParams.comptOutfile);
-    strcpy (dFilename, comptreeParams.comptOutfile);
-    strcat (pFilename, ".pairs");
-    strcat (dFilename, ".dists");
+    FormatString (&pFilename, "%s.pairs", comptreeParams.comptOutfile);
+    FormatString (&dFilename, "%s.dists", comptreeParams.comptOutfile);
 
     /* one overwrite check for both files */
     previousFiles = NO;
@@ -7209,7 +7191,7 @@ int OpenComptFiles (void)
                 MrBayesPrint("%s   Please specify a different output file name before running the comparetree command.\n", spacer);
                 MrBayesPrint("%s      You can do that using 'comparetree outputfile=<name>'. You can also move or\n", spacer);
                 MrBayesPrint("%s      rename the old result files.\n", spacer);
-                return ERROR;
+                goto errorExit;
                 }
             }
         }
@@ -7218,13 +7200,13 @@ int OpenComptFiles (void)
         {
         noWarn = oldNoWarn;
         autoOverwrite = oldAutoOverwrite;
-        return ERROR;
+        goto errorExit;
         }
     if ((fpDists = OpenNewMBPrintFile (dFilename)) == NULL)
         {
         noWarn = oldNoWarn;
         autoOverwrite = oldAutoOverwrite;
-        return ERROR;
+        goto errorExit;
         }
         
     /* Reset file flags */
@@ -7239,14 +7221,23 @@ int OpenComptFiles (void)
         MrBayesPrintf (fpDists, "[ID: %s]\n", stamp);
         }
 
+    free (pFilename);
+    free (dFilename);
+
     return (NO_ERROR);
+
+errorExit:
+    free (pFilename);
+    free (dFilename);
+
+    return (ERROR);
 }
 
 
 int OpenSumtFiles (int treeNo)
 {
     int         i, len,  oldNoWarn, oldAutoOverwrite, previousFiles;
-    char        pFilename[145], sFilename[145], vFilename[145], cFilename[145], tFilename[145];
+    char        *pFilename=NULL, *sFilename=NULL, *vFilename=NULL, *cFilename=NULL, *tFilename=NULL;
     FILE        *fpTemp;
 
     oldNoWarn = noWarn;
@@ -7260,19 +7251,19 @@ int OpenSumtFiles (int treeNo)
             {
             if (sumtParams.numTrees > 1)
                 {
-                sprintf (pFilename, "%s.tree%d.parts", sumtParams.sumtOutfile, i+1);
-                sprintf (sFilename, "%s.tree%d.tstat", sumtParams.sumtOutfile, i+1);
-                sprintf (vFilename, "%s.tree%d.vstat", sumtParams.sumtOutfile, i+1);
-                sprintf (cFilename, "%s.tree%d.con.tre", sumtParams.sumtOutfile, i+1);
-                sprintf (tFilename, "%s.tree%d.trprobs", sumtParams.sumtOutfile, i+1);
+                FormatString (&pFilename, "%s.tree%d.parts", sumtParams.sumtOutfile, i+1);
+                FormatString (&sFilename, "%s.tree%d.tstat", sumtParams.sumtOutfile, i+1);
+                FormatString (&vFilename, "%s.tree%d.vstat", sumtParams.sumtOutfile, i+1);
+                FormatString (&cFilename, "%s.tree%d.con.tre", sumtParams.sumtOutfile, i+1);
+                FormatString (&tFilename, "%s.tree%d.trprobs", sumtParams.sumtOutfile, i+1);
                 }
             else
                 {
-                sprintf (pFilename, "%s.parts", sumtParams.sumtOutfile);
-                sprintf (sFilename, "%s.tstat", sumtParams.sumtOutfile);
-                sprintf (vFilename, "%s.vstat", sumtParams.sumtOutfile);
-                sprintf (cFilename, "%s.con.tre", sumtParams.sumtOutfile);
-                sprintf (tFilename, "%s.trprobs", sumtParams.sumtOutfile);
+                FormatString (&pFilename, "%s.parts", sumtParams.sumtOutfile);
+                FormatString (&sFilename, "%s.tstat", sumtParams.sumtOutfile);
+                FormatString (&vFilename, "%s.vstat", sumtParams.sumtOutfile);
+                FormatString (&cFilename, "%s.con.tre", sumtParams.sumtOutfile);
+                FormatString (&tFilename, "%s.trprobs", sumtParams.sumtOutfile);
                 }
             if ((fpTemp = TestOpenTextFileR(pFilename)) != NULL)
                 {
@@ -7315,7 +7306,7 @@ int OpenSumtFiles (int treeNo)
                     MrBayesPrint("%s   Please specify a different output file name before running the sumt command.\n", spacer);
                     MrBayesPrint("%s      You can do that using 'sumt outputfile=<name>'. You can also move or\n", spacer);
                     MrBayesPrint("%s      rename the old result files.\n", spacer);
-                    return ERROR;
+                    goto errorExit;
                     }
                 }
             }
@@ -7324,41 +7315,41 @@ int OpenSumtFiles (int treeNo)
     /* set file names */
     if (sumtParams.numTrees > 1)
         {
-        sprintf (pFilename, "%s.tree%d.parts", sumtParams.sumtOutfile, treeNo+1);
-        sprintf (sFilename, "%s.tree%d.tstat", sumtParams.sumtOutfile, treeNo+1);
-        sprintf (vFilename, "%s.tree%d.vstat", sumtParams.sumtOutfile, treeNo+1);
-        sprintf (cFilename, "%s.tree%d.con.tre", sumtParams.sumtOutfile, treeNo+1);
-        sprintf (tFilename, "%s.tree%d.trprobs", sumtParams.sumtOutfile, treeNo+1);
+        FormatString (&pFilename, "%s.tree%d.parts", sumtParams.sumtOutfile, treeNo+1);
+        FormatString (&sFilename, "%s.tree%d.tstat", sumtParams.sumtOutfile, treeNo+1);
+        FormatString (&vFilename, "%s.tree%d.vstat", sumtParams.sumtOutfile, treeNo+1);
+        FormatString (&cFilename, "%s.tree%d.con.tre", sumtParams.sumtOutfile, treeNo+1);
+        FormatString (&tFilename, "%s.tree%d.trprobs", sumtParams.sumtOutfile, treeNo+1);
         }
     else
         {
-        sprintf (pFilename, "%s.parts", sumtParams.sumtOutfile);
-        sprintf (sFilename, "%s.tstat", sumtParams.sumtOutfile);
-        sprintf (vFilename, "%s.vstat", sumtParams.sumtOutfile);
-        sprintf (cFilename, "%s.con.tre", sumtParams.sumtOutfile);
-        sprintf (tFilename, "%s.trprobs", sumtParams.sumtOutfile);
+        FormatString (&pFilename, "%s.parts", sumtParams.sumtOutfile);
+        FormatString (&sFilename, "%s.tstat", sumtParams.sumtOutfile);
+        FormatString (&vFilename, "%s.vstat", sumtParams.sumtOutfile);
+        FormatString (&cFilename, "%s.con.tre", sumtParams.sumtOutfile);
+        FormatString (&tFilename, "%s.trprobs", sumtParams.sumtOutfile);
         }
 
     /* open files checking for over-write as appropriate */
     if ((fpParts = OpenNewMBPrintFile(pFilename)) == NULL)
-        return ERROR;
+        goto errorExit;
     if ((fpTstat = OpenNewMBPrintFile(sFilename)) == NULL)
         {
         SafeFclose (&fpParts);
-        return ERROR;
+        goto errorExit;
         }
     if ((fpVstat = OpenNewMBPrintFile(vFilename)) == NULL)
         {
         SafeFclose (&fpParts);
         SafeFclose (&fpTstat);
-        return ERROR;
+        goto errorExit;
         }
     if ((fpCon = OpenNewMBPrintFile(cFilename)) == NULL)
         {
         SafeFclose (&fpParts);
         SafeFclose (&fpTstat);
         SafeFclose (&fpVstat);
-        return ERROR;
+        goto errorExit;
         }
     if (sumtParams.calcTreeprobs == YES)
         {
@@ -7368,7 +7359,7 @@ int OpenSumtFiles (int treeNo)
             SafeFclose (&fpTstat);
             SafeFclose (&fpVstat);
             SafeFclose (&fpCon);
-            return ERROR;
+            goto errorExit;
             }
         }
 
@@ -7396,7 +7387,22 @@ int OpenSumtFiles (int treeNo)
         autoOverwrite = oldAutoOverwrite;
         }
 
-    return (NO_ERROR);      
+    free (pFilename);
+    free (sFilename);
+    free (vFilename);
+    free (cFilename);
+    free (tFilename);
+
+    return (NO_ERROR);
+
+errorExit:
+    free (pFilename);
+    free (sFilename);
+    free (vFilename);
+    free (cFilename);
+    free (tFilename);
+
+    return (ERROR);
 }
 
 
@@ -7416,19 +7422,21 @@ void PartCtrUppass (PartCtr *r, PartCtr **uppass, int *index)
 int PrintBrParamsToFile (PartCtr **treeParts, int numTreeParts, int treeNo, char *divString)
 {
     int     i, j, numPartitions, min, treeSample, runNo;
-    char    filename[145];
+    char    *filename=NULL;
     PartCtr *x;
     FILE    *fp;
     
     /* set file name */
     if (sumtParams.numTrees > 1)
-        sprintf (filename, "%s.tree%d.brparams", sumtParams.sumtOutfile, treeNo+1);
+        FormatString (&filename, "%s.tree%d.brparams", sumtParams.sumtOutfile, treeNo+1);
     else
-        sprintf (filename, "%s.brparams", sumtParams.sumtOutfile);
+        FormatString (&filename, "%s.brparams", sumtParams.sumtOutfile);
     MrBayesPrint ( "%s   Saving branch parameters to file \"%s\"\n", spacer, filename);
     
     /* Open file checking for over-write as appropriate */
-    if ((fp = OpenNewMBPrintFile(filename)) == NULL)
+    fp = OpenNewMBPrintFile(filename);
+    free (filename);
+    if (fp == NULL)
         {
         MrBayesPrint ("\n");
         return ERROR;

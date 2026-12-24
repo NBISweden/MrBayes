@@ -79,6 +79,7 @@ static char **readline_completion(const char *, int, int);
 /* local prototypes */
 int  CommandLine (int argc, char **argv);
 void GetTimeSeed (void);
+void FreeFileNames (void);
 int  InitializeMrBayes (void);
 void PrintHeader (void);
 int  ReinitializeMrBayes (void);
@@ -105,7 +106,7 @@ RandLong    runIDSeed;                   /* seed used only for determining run I
 RandLong    swapSeed;                    /* seed used only for determining which to swap  */
 int         userLevel;                   /* user level                                    */
 PolyTree    *userTree[MAX_NUM_USERTREES];/* array of user trees                           */
-char        workingDir[100];             /* working directory                             */
+char        *workingDir;                 /* working directory                             */
 
 #if defined (MPI_ENABLED)
 int         proc_id;                     /* process ID (0, 1, ..., num_procs-1)                        */
@@ -212,6 +213,8 @@ int main (int argc, char *argv[])
     /* Go to the command line, process any arguments passed to the program
        and then wait for input. */
     i = CommandLine (argc, argv);
+
+    FreeFileNames ();
     
 #   if defined (MPI_ENABLED)
     MPI_Finalize();
@@ -228,6 +231,7 @@ int CommandLine (int argc, char **argv)
 {
     int     i, message, nProcessedArgs;
     char    cmdStr[CMD_STRING_LENGTH];
+    char    *fileName;
 #   ifdef HAVE_LIBREADLINE
 #       ifndef MPI_ENABLED
     char    *cmdStrP;
@@ -353,6 +357,7 @@ int CommandLine (int argc, char **argv)
 
     for (;;)
         {
+        fileName = NULL;
         if (nProcessedArgs < argc) 
             {
 #ifndef UNIX_COMMAND_LINE_PARSING
@@ -368,7 +373,11 @@ int CommandLine (int argc, char **argv)
                 }
             else
 #endif
-                sprintf (cmdStr, "Execute %s", argv[nProcessedArgs]);
+                {
+                /* do not make the file name part of the command string, as it may contain any character */
+                strcpy (cmdStr, "Execute");
+                fileName = argv[nProcessedArgs];
+                }
             nProcessedArgs++;
             }
         else
@@ -447,7 +456,10 @@ int CommandLine (int argc, char **argv)
             else
                 {
                 expecting = Expecting(COMMAND);
-                message = ParseCommand (cmdStr);
+                if (fileName != NULL)
+                    message = ExecuteFile (fileName);
+                else
+                    message = ParseCommand (cmdStr);
 
                 if (message == NO_ERROR_QUIT)
                     return (NO_ERROR);
@@ -490,6 +502,26 @@ char **readline_completion (const char *text, int start, int stop)
     return (matches);   
 }
 #endif
+
+
+/* FreeFileNames: Free names of files and directories kept in global variables; only call it at the end of execution */
+void FreeFileNames (void)
+{
+    SAFEFREE (inputFileName);
+    SAFEFREE (workingDir);
+    SAFEFREE (logFileName);
+    SAFEFREE (manFileName);
+    SAFEFREE (chainParams.chainFileName);
+    SAFEFREE (sumtParams.sumtFileName);
+    SAFEFREE (sumtParams.sumtOutfile);
+    SAFEFREE (sumtParams.curFileName);
+    SAFEFREE (sumpParams.sumpFileName);
+    SAFEFREE (sumpParams.sumpOutfile);
+    SAFEFREE (comptreeParams.comptFileName1);
+    SAFEFREE (comptreeParams.comptFileName2);
+    SAFEFREE (comptreeParams.comptOutfile);
+    SAFEFREE (plotParams.plotFileName);
+}
 
 
 void GetTimeSeed (void)
@@ -577,15 +609,15 @@ int InitializeMrBayes (void)
     echoMB               = YES;                      /* flag used by Manual to control printing       */
 
 #   if defined (MPI_ENABLED)
-    sprintf (manFileName, "commref_mb%sp.txt", VERSION_NUMBER);  /* name of command reference file    */
+    FormatString (&manFileName, "commref_mb%sp.txt", VERSION_NUMBER); /* name of command reference file    */
 #   else
-    sprintf (manFileName, "commref_mb%s.txt", VERSION_NUMBER);   /* name of command reference file    */
+    FormatString (&manFileName, "commref_mb%s.txt", VERSION_NUMBER); /* name of command reference file    */
 #   endif
 
     for (i=0; i<NUM_ALLOCS; i++)                     /* set allocated memory to NO                    */
         memAllocs[i] = NO;              
     logToFile = NO;                                  /* should screen output be logged to a file      */
-    strcpy(logFileName, "log.out");                  /* name of the log file                          */
+    SafeStrcpy (&logFileName, "log.out");            /* name of the log file                          */
     logFileFp = NULL;                                /* file pointer to log file                      */
     replaceLogFile = YES;                            /* should logfile be replace/appended to         */
     autoClose = NO;                                  /* set default autoclose                         */
@@ -603,7 +635,8 @@ int InitializeMrBayes (void)
     scientific = YES;                                /* print to file using scientific format?        */
     precision = 6;                                   /* set default precision                         */
     showmovesParams.allavailable = NO;               /* do not show all available moves               */
-    strcpy(workingDir,"");                           /* working directory                             */
+    SafeStrcpy (&inputFileName, "");                 /* name of file being executed                   */
+    SafeStrcpy (&workingDir, "");                    /* working directory                             */
 #   if defined (BEAGLE_ENABLED)
 #       if defined (WIN_VERSION)
     tryToUseBEAGLE = NO;                             /* try to use the BEAGLE library (NO until SSE code works in Win) */
@@ -1027,7 +1060,7 @@ int ReinitializeMrBayes (void)
     chainParams.numChains = 4;                       /* number of chains                              */
     chainParams.chainTemp = 0.1;                     /* chain temperature                             */
     chainParams.redirect = NO;                       /* should printf be to stdout                    */
-    strcpy(chainParams.chainFileName, "temp");       /* chain file name for output                    */
+    SafeStrcpy (&chainParams.chainFileName, "temp"); /* chain file name for output                    */
     chainParams.chainBurnIn = 0;                     /* chain burn in length                          */
     chainParams.numStartPerts = 0;                   /* number of perturbations to starting tree      */
     strcpy(chainParams.startTree, "Current");        /* starting tree for chain (random/current)      */
@@ -1060,7 +1093,7 @@ int ReinitializeMrBayes (void)
     chainParams.diagnStat = AVGSTDDEV;               /* mcmc diagnostic to use                        */
 
     /* sumt parameters */
-    strcpy(sumtParams.sumtFileName, "temp");         /* input name for sumt command                   */
+    SafeStrcpy (&sumtParams.sumtFileName, "temp");   /* input name for sumt command                   */
     strcpy(sumtParams.sumtConType, "Halfcompat");    /* type of consensus tree output                 */
     sumtParams.calcTreeprobs = YES;                  /* should individual tree probs be calculated    */
     sumtParams.showSumtTrees = NO;                   /* should the individual tree probs be shown     */
@@ -1072,14 +1105,14 @@ int ReinitializeMrBayes (void)
     sumtParams.summary = YES;                        /* display overall diagnostics?                  */
     sumtParams.showConsensus = YES;                  /* display consensus tree(s)?                    */
     sumtParams.consensusFormat = FIGTREE;            /* format of consensus tree                      */
-    strcpy (sumtParams.sumtOutfile, "temp");         /* output name for sumt command                  */
+    SafeStrcpy (&sumtParams.sumtOutfile, "temp");    /* output name for sumt command                  */
     sumtParams.HPD = YES;                            /* use Highest Posterior Density?                */
     sumtParams.saveBrParams = NO;                    /* save branch/node params?                      */
     sumtParams.minBrParamFreq = 0.50;                /* threshold for printing branch params to file  */
 
     /* sump parameters */
-    strcpy(sumpParams.sumpFileName, "temp");         /* input name for sump command                   */
-    strcpy (sumpParams.sumpOutfile, "temp");         /* output name for sump command                  */
+    SafeStrcpy (&sumpParams.sumpFileName, "temp");   /* input name for sump command                   */
+    SafeStrcpy (&sumpParams.sumpOutfile, "temp");    /* output name for sump command                  */
     sumpParams.numRuns = 2;                          /* number of analyses to summarize               */
     sumpParams.HPD = YES;                            /* use Highest Posterior Density?                */
     sumpParams.minProb = 0.05;                       /* min. prob. of models to include in summary    */
@@ -1093,13 +1126,13 @@ int ReinitializeMrBayes (void)
     sumssParams.smoothing = 0;                       /* An integer indicating number of neighbors to average over
                                                         when doing smoothing of curves on plots */
     /* comparetree parameters */
-    strcpy(comptreeParams.comptFileName1, "temp.t"); /* input name for comparetree command            */
-    strcpy(comptreeParams.comptFileName2, "temp.t"); /* input name for comparetree command            */
-    strcpy(comptreeParams.comptOutfile, "temp.comp");/* output name for comparetree command           */
+    SafeStrcpy (&comptreeParams.comptFileName1, "temp.t"); /* input name for comparetree command            */
+    SafeStrcpy (&comptreeParams.comptFileName2, "temp.t"); /* input name for comparetree command            */
+    SafeStrcpy (&comptreeParams.comptOutfile, "temp.comp"); /* output name for comparetree command           */
     comptreeParams.minPartFreq = 0.0;                /* minimum frequency of partitions to include    */
 
     /* plot parameters */
-    strcpy(plotParams.plotFileName, "temp.p");       /* input name for plot command                   */
+    SafeStrcpy (&plotParams.plotFileName, "temp.p"); /* input name for plot command                   */
     strcpy(plotParams.parameter, "lnL");             /* plotted parameter plot command                */
     strcpy(plotParams.match, "Perfect");             /* matching for plot command                     */
     

@@ -1197,7 +1197,7 @@ typedef struct chain
     MrBFlt      chainTemp;             /* chain temperature                             */
     int         userDefinedTemps;      /* should we use the users temperatures?         */
     MrBFlt      userTemps[MAX_CHAINS]; /* user-defined chain temperatures               */
-    char        chainFileName[100];    /* chain file name for output                    */
+    char        *chainFileName;        /* chain file name for output                    */
     int         chainBurnIn;           /* chain burn in length                          */
     int         numStartPerts;         /* number of perturbations to starting tree      */
     char        startTree[100];        /* starting tree for chain (current/random)      */
@@ -1451,9 +1451,9 @@ typedef struct sumt
     {
     int        *absentTaxa;            /* information on absent taxa                    */
     int         brlensDef;             /* branch lengths defined?                       */
-    char        sumtFileName[100];     /* name of input file                            */
-    char        sumtOutfile[120];      /* name of output file                           */
-    char        curFileName[120];      /* name of file being processed                  */
+    char        *sumtFileName;         /* name of input file                            */
+    char        *sumtOutfile;          /* name of output file                           */
+    char        *curFileName;          /* name of file being processed                  */
     int         burnin;                /* actual burnin when parsing tree files         */
     char        sumtConType[100];      /* consensus tree type                           */
     int         calcTreeprobs;         /* should the individual tree probs be calculated*/
@@ -1500,17 +1500,17 @@ typedef struct sumt
 
 typedef struct comptree
     {
-    char        comptFileName1[120];   /* name of first input file                      */
-    char        comptFileName2[120];   /* name of second input file                     */
-    char        comptOutfile[120];     /* name of output file                           */
+    char        *comptFileName1;       /* name of first input file                      */
+    char        *comptFileName2;       /* name of second input file                     */
+    char        *comptOutfile;         /* name of output file                           */
     int         burnin;                /* actual burnin used when parsing tree files    */
     MrBFlt      minPartFreq;           /* use partitions with frequency >= minPartFreq  */
     } Comptree;
 
 typedef struct sump
     {
-    char        sumpFileName[100];     /* name of input file                            */
-    char        sumpOutfile[120];      /* name of output file                           */
+    char        *sumpFileName;         /* name of input file                            */
+    char        *sumpOutfile;          /* name of output file                           */
     //int       plot;                  /* output plot (y/n)?                            */
     int         table;                 /* output table (y/n)?                           */
     int         margLike;              /* output marginal likelihood (y/n)?             */
@@ -1533,7 +1533,7 @@ typedef struct sumss
 
 typedef struct plot
     {
-    char        plotFileName[120];     /* name of input file                            */
+    char        *plotFileName;         /* name of input file                            */
     char        parameter[100];        /* parameter(s) to be plotted                    */
     char        match[100];            /* whether the match needs to be perfect         */
     } Plot;
@@ -1655,7 +1655,7 @@ extern int              inferAncStates;                         /* should ancest
 extern int              inferSiteOmegas;                        /* should site omega values be inferred (y/n)    */
 extern int              inferSiteRates;                         /* should site rates be inferred (y/n)           */
 extern int              inferPosSel;                            /* should positive selection be inferred (y/n)   */
-extern char             inputFileName[100];                     /* input (NEXUS) file name                       */
+extern char             *inputFileName;                         /* input (NEXUS) file name                       */
 extern int              inTreesBlock;                           /* are we in the sumt block                      */
 extern int              inValidCommand;                         /* a useful flag set whenever you enter a cmd    */
 extern int              isInAmbig, isInPoly;                    /* flags whether we are within () or {}          */
@@ -1669,9 +1669,9 @@ extern int              *linkTable[NUM_LINKED];                 /* how parameter
 extern int              localOutGroup;                          /* outgroup for non-excluded taxa                */
 extern char             **localTaxonNames;                      /* points to names of non-excluded taxa          */
 extern FILE             *logFileFp;                             /* file pointer to log file                      */
-extern char             logFileName[100];                       /* name of the log file                          */
+extern char             *logFileName;                           /* name of the log file                          */
 extern int              logToFile;                              /* should screen output be logged to a file      */
-extern char             manFileName[100];                       /* name of man file                              */
+extern char             *manFileName;                           /* name of man file                              */
 extern char             matchId;                                /* mach character Id                             */
 extern int              *matrix;                                /* matrix containing original data               */
 extern int              matrixHasPoly;                          /* flag for whether matrix has polymorphisms     */
@@ -1774,7 +1774,7 @@ extern char             **transTo;                              /* translation b
 extern int              userBrlensDef;                          /* are the branch lengths on user tree defined   */
 extern int              userLevel;                              /* the level of the user                         */
 extern PolyTree         *userTree[];                            /* array of user trees                           */
-extern char             workingDir[100];                        /* working directory                             */
+extern char             *workingDir;                            /* working directory                             */
 #if defined (BEAGLE_ENABLED)
 extern int              tryToUseBEAGLE;                         /* try to use the BEAGLE library                 */
 extern long             beagleFlags;                            /* BEAGLE requirement flags                      */
