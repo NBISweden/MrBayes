@@ -2,7 +2,7 @@
 set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
 execute continuous.nex
 mcmcp runidseed=1
-lset nst=2
+lset nst=2 rates=gamma
 constraint some = 1-2
 prset topologypr=constraints(some)
 report ancstates=yes siterates=yes

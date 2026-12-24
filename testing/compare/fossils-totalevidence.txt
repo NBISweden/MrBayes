@@ -16,6 +16,6 @@ calibrate PamphiliidaeUndesc=fixed(164) Rudisiricius=fixed(164) Sogutia=fixed(18
 calibrate Brigittepterus=fixed(182) Grimmaratavites=fixed(182)
 prset brlenspr=clock:fossilization samplestrat=diversity sampleprob=0.001 clockvarpr=igr
 prset clockratepr=lognormal(-7,0.5) nodeagepr=calibrated treeagepr=offsetexponential(300,390)
-mcmc nruns=1 nchains=1 ngen=100 samplefreq=10 printfreq=10 diagnfreq=50
+mcmc nruns=1 nchains=2 ngen=100 samplefreq=10 printfreq=10 diagnfreq=50
 sump
 sumt
