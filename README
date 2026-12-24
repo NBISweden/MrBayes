@@ -81,10 +81,10 @@ The 'gh-pages' branch contains the web site (only).
 
 
 MrBayes is no longer actively developed with funding from a research
-grant.  Since release 3.2.6 (November 2015), it is in "maintenance mode"
-and cared for by NBIS (National Bioinformatics Infrastructure Sweden,
+grant.  Since 2016, after release 3.2.6, it is in "maintenance mode" and
+cared for by NBIS (National Bioinformatics Infrastructure Sweden,
 https://nbis.se/).  The original development team is still involved,
 and new features are added now and then, but expect future releases to
 consist mainly of bug fixes.
 
-MrBayes is maintained at NBIS by Matti Andreas Kähäri
+MrBayes is maintained at NBIS by Matti Andreas Kähäri.

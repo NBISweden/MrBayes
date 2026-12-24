@@ -973,11 +973,11 @@ int DoAbout (void)
     MrBayesPrint ("   too many to list here, have also contributed importantly to the project (type \n");
     MrBayesPrint ("   'Acknowledgments' for a list of some of them).                                \n");
     MrBayesPrint ("                                                                                 \n");
-    MrBayesPrint ("   From 2003, MrBayes was distributed from SourceForge; the repository was       \n");
-    MrBayesPrint ("   moved to GitHub in 2018, when the project entered maintenance phase           \n");
-    MrBayesPrint ("   and the responsibility was transferred to National Bioinformatics             \n");
-    MrBayesPrint ("   Infrastructure Sweden (https://nbis.se), where Andreas Kahari takes           \n");
-    MrBayesPrint ("   care of bug fixes, documentation updates, and other maintenance tasks.        \n");
+    MrBayesPrint ("   From 2003, MrBayes was distributed from SourceForge; it is now distributed    \n");
+    MrBayesPrint ("   from GitHub. The project entered maintenance phase in 2016, when the          \n");
+    MrBayesPrint ("   responsibility was transferred to National Bioinformatics Infrastructure      \n");
+    MrBayesPrint ("   Sweden (https://nbis.se), where Andreas Kahari takes care of bug fixes,       \n");
+    MrBayesPrint ("   documentation updates, and other maintenance tasks.                           \n");
     MrBayesPrint ("   ---------------------------------------------------------------------------   \n");
 
     return (NO_ERROR);
@@ -994,7 +994,7 @@ int DoAcknowledgments (void)
     MrBayesPrint ("   Nylander, Mikael Thollesson, and Derrick Zwickl for help during the initial   \n");
     MrBayesPrint ("   development of this program. Gautam Altekar, especially, was instrumental in  \n");
     MrBayesPrint ("   getting the parallel version of the program working. Important bugfixes and   \n");
-    MrBayesPrint ("   additional functionality was contributed by Clemens Lakner, Sebatian Hoehna,  \n");
+    MrBayesPrint ("   additional functionality was contributed by Clemens Lakner, Sebastian Hoehna, \n");
     MrBayesPrint ("   Paul Lewis, Mark Holder, Julian Catchen and Bret Larget. Marc Suchard, Daniel \n");
     MrBayesPrint ("   Ayres and Aaron Darling got MrBayes working with beagle and contributed a     \n");
     MrBayesPrint ("   lot of related functionality and bug fixes. Aaron Darling was instrumental    \n");
@@ -1002,7 +1002,7 @@ int DoAcknowledgments (void)
     MrBayesPrint ("   integrate MrBayes with BEST.                                                  \n");
     MrBayesPrint ("                                                                                 \n");
     MrBayesPrint ("   Bug fixes and user support was provided by Paul van der Mark (2005-2007),     \n");
-    MrBayesPrint ("   Maxim Teslenko (2010-2012) and Chi Zhang (2012-2015). From 2015, Andreas      \n");
+    MrBayesPrint ("   Maxim Teslenko (2010-2012) and Chi Zhang (2012-2015). From 2016, Andreas      \n");
     MrBayesPrint ("   Kahari and Johan Nylander at the National Bioinformatics Infrastructure       \n");
     MrBayesPrint ("   Sweden (NBIS; https://nbis.se) have been responsible for bug fixes and        \n");
     MrBayesPrint ("   maintenance of the code base.                                                 \n");
