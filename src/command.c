@@ -3461,7 +3461,7 @@ int DoDimensionsParm (char *parmName, char *tkn)
             {
             if (inCharactersBlock == YES)
                 {
-                MrBayesPrint ("%s   You cannot define ntax in a characters block\n");
+                MrBayesPrint ("%s   You cannot define ntax in a characters block\n", spacer);
                 return (ERROR);
                 }
             if (expecting == Expecting(EQUALSIGN))
@@ -3480,7 +3480,7 @@ int DoDimensionsParm (char *parmName, char *tkn)
             {
             if (inTaxaBlock == YES)
                 {
-                MrBayesPrint ("%s   You cannot define nchar in a taxa block\n");
+                MrBayesPrint ("%s   You cannot define nchar in a taxa block\n", spacer);
                 return (ERROR);
                 }
             if (expecting == Expecting(EQUALSIGN))
@@ -8266,7 +8266,7 @@ int DoTreeParm (char *parmName, char *tkn)
             treeIndex = i;
             if (treeIndex < numUserTrees)
                 {
-                MrBayesPrint ("%s   Overwriting tree '%s'.\n", spacer, userTree[treeIndex]);
+                MrBayesPrint ("%s   Overwriting tree '%s'.\n", spacer, userTree[treeIndex]->name);
                 FreePolyTree (userTree[treeIndex]);
                 }
             if (treeIndex > MAX_NUM_USERTREES)

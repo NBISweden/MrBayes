@@ -9419,7 +9419,7 @@ int SetProteinQMatrix (MrBFlt **a, int n, int whichChain, int division, MrBFlt r
        else means we have a real problem. */
     if (n != 20 && n != 40)
         {
-        MrBayesPrint ("%s   ERROR: There should be 20 or 40 states for the aa model\n");
+        MrBayesPrint ("%s   ERROR: There should be 20 or 40 states for the aa model\n", spacer);
         return (ERROR);
         }
 
@@ -9547,7 +9547,7 @@ int SetProteinQMatrix (MrBFlt **a, int n, int whichChain, int division, MrBFlt r
             }
         else
             {
-            MrBayesPrint ("%s   ERROR: Don't understand which amino acid model is needed\n");
+            MrBayesPrint ("%s   ERROR: Don't understand which amino acid model is needed\n", spacer);
             return (ERROR);
             }
 #       if 0
@@ -9790,7 +9790,7 @@ int SetProteinQMatrix (MrBFlt **a, int n, int whichChain, int division, MrBFlt r
             }
         else
             {
-            MrBayesPrint ("%s   ERROR: Don't understand which amino acid model is needed\n");
+            MrBayesPrint ("%s   ERROR: Don't understand which amino acid model is needed\n", spacer);
             return (ERROR);
             }
 

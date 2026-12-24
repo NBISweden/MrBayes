@@ -17102,7 +17102,7 @@ int RunChain (RandLong *seed)
         PrintToScreen(0, 0, time(0), startingT);
         if (PrintStatesToFiles (0) == ERROR)
             {
-            MrBayesPrint ("%s   Error in printing headers to files\n");
+            MrBayesPrint ("%s   Error in printing headers to files\n", spacer);
 #   if defined (MPI_ENABLED)
             nErrors++;
 #   else
@@ -17113,7 +17113,7 @@ int RunChain (RandLong *seed)
         MPI_Allreduce (&nErrors, &sumErrors, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
         if (sumErrors > 0)
             {
-            MrBayesPrint ("%s   Aborting run.\n");
+            MrBayesPrint ("%s   Aborting run.\n", spacer);
             return ERROR;
             }
 #   endif
@@ -17133,7 +17133,7 @@ int RunChain (RandLong *seed)
             MPI_Allreduce (&nErrors, &sumErrors, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
             if (sumErrors > 0)
                 {
-                MrBayesPrint ("%s   Aborting run.\n");
+                MrBayesPrint ("%s   Aborting run.\n", spacer);
                 return ERROR;
                 }
 #   endif
@@ -17144,7 +17144,7 @@ int RunChain (RandLong *seed)
                 removeTo=1;
                 if (RemoveTreeSamples (1,1) == ERROR)
                     {
-                     MrBayesPrint ("%s   Problem removing tree samples\n");
+                     MrBayesPrint ("%s   Problem removing tree samples\n", spacer);
 #   if defined (MPI_ENABLED)
                        nErrors++;
 #   else
@@ -17155,7 +17155,7 @@ int RunChain (RandLong *seed)
                 MPI_Allreduce (&nErrors, &sumErrors, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
                 if (sumErrors > 0)
                     {
-                    MrBayesPrint ("%s   Aborting run.\n");
+                    MrBayesPrint ("%s   Aborting run.\n", spacer);
                     return ERROR;
                     }
 #   endif
@@ -17468,13 +17468,13 @@ int RunChain (RandLong *seed)
             MPI_Allreduce (&nErrors, &sumErrors, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
             if (sumErrors > 0)
                 {
-                MrBayesPrint ("%s   Aborting run.\n");
+                MrBayesPrint ("%s   Aborting run.\n", spacer);
                 return ERROR;
                 }
 #   endif
             if (PrintStatesToFiles (n) == ERROR)
                 {
-                MrBayesPrint ("%s   Error in printing states to files\n");
+                MrBayesPrint ("%s   Error in printing states to files\n", spacer);
 #   if defined (MPI_ENABLED)
                 nErrors++;
 #   else
@@ -17485,7 +17485,7 @@ int RunChain (RandLong *seed)
             MPI_Allreduce (&nErrors, &sumErrors, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
             if (sumErrors > 0)
                 {
-                MrBayesPrint ("%s   Aborting run.\n");
+                MrBayesPrint ("%s   Aborting run.\n", spacer);
                 return ERROR;
                 }
 #   endif
@@ -17512,7 +17512,7 @@ int RunChain (RandLong *seed)
                         {
                         if (RemoveTreeSamples (removeFrom+1, removeTo) == ERROR)
                             {
-                            MrBayesPrint ("%s   Problem removing tree samples\n");
+                            MrBayesPrint ("%s   Problem removing tree samples\n", spacer);
 #   if defined (MPI_ENABLED)
                             nErrors++;
 #   else
@@ -17524,7 +17524,7 @@ int RunChain (RandLong *seed)
                     MPI_Allreduce (&nErrors, &sumErrors, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
                     if (sumErrors > 0)
                         {
-                        MrBayesPrint ("%s   Aborting run.\n");
+                        MrBayesPrint ("%s   Aborting run.\n", spacer);
                         return ERROR;
                         }
 #   endif
@@ -17647,7 +17647,7 @@ int RunChain (RandLong *seed)
             MPI_Allreduce (&nErrors, &sumErrors, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
             if (sumErrors > 0)
                 {
-                MrBayesPrint ("%s   Aborting run.\n");
+                MrBayesPrint ("%s   Aborting run.\n", spacer);
                 return ERROR;
                 }
 #   endif
