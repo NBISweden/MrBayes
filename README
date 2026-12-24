@@ -1,18 +1,58 @@
-Hi,
+MrBayes is a program for Bayesian inference and model choice across a
+wide range of phylogenetic and evolutionary models.  It uses Markov
+chain Monte Carlo (MCMC) methods to estimate the posterior distribution
+of model parameters.
 
-This is the GitHub repository for MrBayes, a program used for Bayesian
-inference of phylogeny.
+The MrBayes web site is available at
+
+    http://mrbayes.net/
 
 
-Build instructions, very very short version (would install MrBayes as
-"/usr/local/bin/mb" on a Unix system):
+Getting MrBayes:
 
-    git clone --depth=1 https://github.com/NBISweden/MrBayes.git
+The latest release has the source code, and programs for Windows and
+macOS (Apple silicon).  It is available at
+
+    https://github.com/NBISweden/MrBayes/releases/latest
+
+On macOS and Linux, MrBayes may also be installed with Homebrew
+(https://brew.sh/):
+
+    brew install mrbayes
+
+
+Building MrBayes, very short version (builds the latest release and
+installs it as "/usr/local/bin/mb" on a Unix system):
+
+    git clone --branch=master --depth=1 https://github.com/NBISweden/MrBayes.git
     cd MrBayes
     ./configure
-    make && sudo make install
+    make
+    make check
+    sudo make install
 
-    Refer to the document called "INSTALL" for further information.
+Leave out "--branch=master" to get the development version instead.
+
+Support for the Beagle library and for MPI is not included by default.
+Use "./configure --with-beagle --with-mpi" to include both, or only one
+of these options.
+
+Refer to the document called "INSTALL" for further information.
+
+
+Using MrBayes:
+
+Start the program with "mb" and type "help" for a list of its commands.
+The manual is in "doc/manual", and there are example data sets in
+"examples".
+
+The command "citations" shows what to cite if you publish results
+obtained using MrBayes.
+
+
+Please report bugs as issues on GitHub:
+
+    https://github.com/NBISweden/MrBayes/issues
 
 
 Current repository directory layout:
@@ -20,39 +60,32 @@ Current repository directory layout:
     .
     ├── autotools      : Files relating to the build system
     ├── doc
-    │   └── manual     : The manual
+    │   ├── manual     : The manual
+    │   └── SMME_paper : Book chapter about MrBayes from 2005
     ├── examples       : Example input data sets
-    └── src            : C source code
+    ├── src            : C source code
+    └── testing        : Tests run by "make check", and a script that
+                         compares the results of two versions of MrBayes
 
-
-The MrBayes web site is available at
-
-    http://mrbayes.net/
-
-
-Historical releases are tagged with "v3.2.0" (etc.) from release 3.2.0
-onwards.
+Releases are tagged with "v3.2.0" (etc.) from release 3.2.0 onwards.
 
 The 'master' branch contains releases.
 
 The 'develop' branch should hopefully, at all times, contain working
 development code that at least compiles.  Apart from simple fixes, new
-development happens on feature branches off the 'develop' branch, and
+development happens on feature branches off the 'develop' branch, which
 are merged back into 'develop' when finished.  This more or less follows
 the "git-flow" branching model.
 
 The 'gh-pages' branch contains the web site (only).
 
-The 'testing' branch contains testing data files (only).
 
-After release 3.2.6 (November 2015), MrBayes entered "maintenance mode",
-and its care has been passed over to NBIS (National Bioinformatics
-Infrastructure Sweden, http://nbis.se/).  The original development
-team is still involved with the program, but any future releases will
-probably be geared more towards bug-fixes rather than addition of new
-features.
+MrBayes is no longer actively developed with funding from a research
+grant.  Since release 3.2.6 (November 2015), it is in "maintenance mode"
+and cared for by NBIS (National Bioinformatics Infrastructure Sweden,
+https://nbis.se/).  The original development team is still involved, and
+new features are added now and then, but expect future releases to
+consist mainly of bug fixes.
 
-With kind regards,
-    Andreas (Kusalananda) Kähäri, and
-    Johan Nylander
-    NBIS
+MrBayes is maintained at NBIS by Andreas (Kusalananda) Kähäri.  Johan
+Nylander took part in the maintenance during the first years.
