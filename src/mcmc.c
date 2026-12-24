@@ -18515,7 +18515,7 @@ int SetLikeFunctions (void)
                             m->Likelihood = &Likelihood_Adgamma;
                         else if (m->gibbsGamma == YES)
                             m->Likelihood = &Likelihood_NUC4_GibbsGamma;
-                        else if (m->printAncStates == YES || inferSiteRates == YES)
+                        else if (m->printAncStates == YES || m->printSiteRates == YES)
                             m->Likelihood = &Likelihood_NUC4;
                         else
                             {
