@@ -29,6 +29,8 @@ v3.2.11 (unreleased)
     protein data when reporting ancestral states or site rates, also for
     only some of the partitions. The results of such analyses with
     earlier versions should not be trusted (#347).
+  * Add missing arguments when printing some error messages and a warning.
+    Printing them could crash the program.
 
 v3.2.10 (Nov 23 2026)
   * Support CPP relaxed clock model under the FBD prior;

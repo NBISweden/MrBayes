@@ -16305,7 +16305,7 @@ int ProcessStdChars (RandLong *seed)
     stdType = (int *)SafeCalloc(4 * (size_t)numStandardChars, sizeof(int));
     if (!stdType)
         {
-        MrBayesPrint ("%s   Problem allocating stdType (%d ints)\n", 4 * numStandardChars);
+        MrBayesPrint ("%s   Problem allocating stdType (%d ints)\n", spacer, 4 * numStandardChars);
         return ERROR;
         }
     memAllocs[ALLOC_STDTYPE] = YES;
@@ -17712,7 +17712,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: Jones model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: Jones model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -17726,7 +17726,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: Dayhoff model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: Dayhoff model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -17740,7 +17740,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: mtrev24 model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: mtrev24 model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -17754,7 +17754,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: mtmam model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: mtmam model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -17768,7 +17768,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: aartREV model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: aartREV model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -17782,7 +17782,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: aaWAG model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: aaWAG model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -17796,7 +17796,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: cpREV model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: cpREV model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -17810,7 +17810,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: Vt model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: Vt model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -17824,7 +17824,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: Blosum model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: Blosum model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -17838,7 +17838,7 @@ int SetAARates (void)
                 diff = -diff;
             if (diff > 0.001)
                 {
-                MrBayesPrint ("%s   ERROR: LG model is not symmetrical.\n");
+                MrBayesPrint ("%s   ERROR: LG model is not symmetrical.\n", spacer);
                 return (ERROR);
                 }
             }
@@ -18818,7 +18818,7 @@ int SetModelInfo (void)
                 }
             else
                 {
-                MrBayesPrint ("%s   BUG: Inconsistent model. Please report this as a bug.\n");
+                MrBayesPrint ("%s   BUG: Inconsistent model. Please report this as a bug.\n", spacer);
                 return ERROR;
                 }
             }
@@ -21402,7 +21402,7 @@ int SetUpLinkTable (void)
             }
         if (isSame == NO)
             {
-            MrBayesPrint ("%s   WARNING: Report format for ratemult (parameter %d) varies across partitions.\n", spacer);
+            MrBayesPrint ("%s   WARNING: Report format for ratemult (parameter %d) varies across partitions.\n", spacer, m);
             MrBayesPrint ("%s      MrBayes will use the format for the first partition, which is %s.\n", spacer, modelParams[i].ratemultFormat);
             }
         }
