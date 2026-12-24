@@ -9378,12 +9378,14 @@ fi
 # Act on the above tests (which sets the "ax_cv_support_*_ext"
 # variables), and add appropriate flags to CFLAGS, or define
 # DISABLE_SSE, DISABLE_AVX, DISABLE_FMA if the extensions are not
-# supported or disabled by the user.
+# supported or disabled by the user.  AVX depends on SSE, and FMA depends
+# on AVX, so disabling one of them also disables the ones after it.
 if test "x$enable_sse" = "xno" || test "x$ax_cv_support_sse2_ext" != "xyes"
 then :
 
 printf '%s\n' "#define DISABLE_SSE 1" >>confdefs.h
 
+     enable_avx=no
 else case e in #(
   e) CFLAGS="$CFLAGS -msse" ;;
 esac
@@ -9393,6 +9395,7 @@ then :
 
 printf '%s\n' "#define DISABLE_AVX 1" >>confdefs.h
 
+     enable_fma=no
 else case e in #(
   e) CFLAGS="$CFLAGS -mavx" ;;
 esac
