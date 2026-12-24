@@ -18515,7 +18515,7 @@ int SetLikeFunctions (void)
                             m->Likelihood = &Likelihood_Adgamma;
                         else if (m->gibbsGamma == YES)
                             m->Likelihood = &Likelihood_NUC4_GibbsGamma;
-                        else if (m->printAncStates == YES || inferSiteRates == YES)
+                        else if (m->printAncStates == YES || m->printSiteRates == YES)
                             m->Likelihood = &Likelihood_NUC4;
                         else
                             {
@@ -19111,7 +19111,7 @@ int SetUpTermState (void)
             }
 
 #   if defined SSE_ENABLED
-        if (m->dataType != STANDARD && m->gibbsGamma == NO)
+        if (m->useVec != VEC_NONE)
             numComprChars = m->numVecChars * m->numFloatsPerVec;
         else
             numComprChars = m->numChars;

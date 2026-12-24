@@ -1,0 +1,15 @@
+#NEXUS
+[Test 4. As test 1, but reporting rates of sites for one partition only.]
+begin mrbayes;
+    set autoclose=yes nowarnings=yes;
+    execute "primates.nex";
+    partition test = 2: 1-400, 401-.;
+    set partition=test;
+    lset nst=mixed rates=invgamma;
+    unlink statefr=(all) revmat=(all) pinvar=(all) shape=(all);
+    prset ratepr=variable;
+    report applyto=(2) siterates=yes;
+    mcmc ng=20000;
+    sump;
+    sumt;
+end;
