@@ -976,8 +976,9 @@ int DoAbout (void)
     MrBayesPrint ("   From 2003, MrBayes was distributed from SourceForge; the repository was moved \n");
     MrBayesPrint ("   to GitHub in 2018, when the project entered maintenance phase and the res-    \n");
     MrBayesPrint ("   ponsibility was transferred to National Bioinformatics Infrastructure Sweden  \n");
-    MrBayesPrint ("   (https://nbis.se), where Andreas Kahari and Johan Nylander jointly take care  \n");
-    MrBayesPrint ("   of bug fixes, documentation updates, and other maintenance tasks.             \n");
+    MrBayesPrint ("   (https://nbis.se), where Andreas Kahari takes care of bug fixes, documentation\n");
+    MrBayesPrint ("   updates, and other maintenance tasks. Johan Nylander took part in this during \n");
+    MrBayesPrint ("   the first years.                                                              \n");
     MrBayesPrint ("   ---------------------------------------------------------------------------   \n");
 
     return (NO_ERROR);
