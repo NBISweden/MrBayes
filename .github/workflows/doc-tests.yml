@@ -5,6 +5,7 @@ on:
   push:
     paths-ignore:
       - 'src/**'
+      - 'website/**'
 
 jobs:
   build-doc:
