@@ -1,5 +1,15 @@
 Release Note
 
+v3.2.11 (unreleased)
+  * Test that Beagle can be used before accepting it in "configure".
+  * Use the Beagle library pointed out by PKG_CONFIG_PATH in favour of one in
+    /usr/local or /usr, also if it was unpacked under another prefix than the
+    one it was configured for.
+  * Find Beagle with --with-beagle=PATH also on systems where there is no
+    libhmsbeagle.so link, like OpenBSD.
+  * Let Beagle find its plugins on Linux also when it's not installed in one of
+    the default library directories.
+
 v3.2.10 (Nov 23 2026)
   * Support CPP relaxed clock model under the FBD prior;
     correct sampled-ancestor handling in several related moves.
