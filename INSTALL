@@ -261,7 +261,7 @@ and/or any of the "Makefile.am" files and then want to regenerate the
 "configure" script and associated files, there are some prerequisites
 that need to be in place:
 
-* Make sure Automake 1.17 or later (https://www.gnu.org/software/automake/)
+* Make sure Automake 1.18 or later (https://www.gnu.org/software/automake/)
   is installed.
 
 * Make sure Autoconf 2.72 or later (https://www.gnu.org/software/autoconf/)
@@ -275,17 +275,17 @@ architecture-dependent compiler flags.  Therefore,
 * Make sure pkg-config (https://www.freedesktop.org/wiki/Software/pkg-config/)
   is installed.
 
-* Make sure autoconf-archive 2016.03.20 (or later)
+* Make sure autoconf-archive 2024.10.16 or later
   (https://www.gnu.org/software/autoconf-archive/) is installed.
 
 * On systems using metaauto for wrapping multiple versions of
   the GNU autotools (OpenBSD for example):
 
     export AUTOCONF_VERSION=2.72
-    export AUTOMAKE_VERSION=1.17
+    export AUTOMAKE_VERSION=1.18
 
-* On Ubuntu Linux, installing the following packages installs all of the
-  above prerequisites:
+* On Ubuntu Linux 26.04 or later, installing the following packages
+  installs all of the above prerequisites:
 
     1. automake
     2. autoconf
@@ -295,9 +295,6 @@ architecture-dependent compiler flags.  Therefore,
   These may be installed through
 
     sudo apt install automake autoconf pkg-config autoconf-archive
-
-  Note that the versions of Automake and Autoconf in Ubuntu 24.04 are too
-  old.
 
 When all the prerequisites are in place:
 
