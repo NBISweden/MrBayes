@@ -99,7 +99,7 @@ run () {
 		# MPIRUN is unquoted on purpose; it may contain arguments
 		$MPIRUN "$1" >../screen 2>&1
 		echo "$?" >../files/exit-status
-	) <"$3"
+	) <"$3" || return 1
 	sed	-e 's/^\( *MrBayes \)[0-9].*/\1(version)/' \
 		-e 's/commref_mb[0-9][[:alnum:]._-]*\.txt/commref_mb(version).txt/g' \
 		-e 's/ -- [0-9]*:[0-9][0-9]:[0-9][0-9]$/ -- (time)/' \
@@ -137,6 +137,9 @@ shorten () {
 # Usage: report description status
 # Prints the result of a test, with any details from the file "details".
 report () {
+	if [ "$2" -gt 1 ]; then
+		error "Could not compare $1: $(cat "$tmpdir/details")"
+	fi
 	t=$(( t + 1 ))
 	if [ "$2" -eq 0 ]; then
 		printf 'ok %d - %s\n' "$t" "$1"
@@ -160,18 +163,18 @@ for file do
 	old=$dir/old
 	new=$dir/new
 
-	run "$old_mb" "$old" "$file" &
-	run "$new_mb" "$new" "$file"
-	wait
-
-	[ -f "$old/messages" ] && [ -f "$new/messages" ] ||
+	run "$old_mb" "$old" "$file" & pid=$!
+	run "$new_mb" "$new" "$file"; status=$?
+	wait "$pid" && [ "$status" -eq 0 ] ||
 		error "Could not run case: $name"
 
 	# See to it that the old program did what the case is meant to test
 	: >"$tmpdir/details"
 	if ! grep -q 'Errors are expected' "$file"; then
 		grep -n -i -B 3 -e 'error in command' -e 'error when setting' \
-			-e 'could not find' "$old/messages" >"$tmpdir/details"
+			-e 'could not find' -e "expecting '" \
+			-e 'ambiguous command' -e 'ambiguous parameter' \
+			"$old/messages" >"$tmpdir/details"
 	fi
 	status=$(cat "$old/files/exit-status")
 	if [ "$status" -ne 0 ]; then
