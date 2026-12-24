@@ -36,6 +36,19 @@ error () {
 	exit 1
 }
 
+# Usage: cleanup
+# Stops MrBayes, if it is running, and removes the temporary directory.
+# MrBayes catches INT and TERM during an analysis, and then asks whether to
+# stop, so HUP is used instead.
+cleanup () {
+	trap '' HUP INT TERM
+	if [ -n "$pid" ]; then
+		kill -HUP "$pid"
+		wait "$pid"
+	fi 2>/dev/null
+	rm -rf "$tmpdir"
+}
+
 case "@TESTS_USE_MPI@" in
 	yes)
 		set -- mpirun -np 2 -H localhost:2 "@abs_top_builddir@/src/mb"
@@ -50,18 +63,24 @@ esac
 
 tmpdir=$(mktemp -d ./${nex_file##*/}.XXXXXXXX)
 
+pid=	# process ID of MrBayes, or mpirun, while running
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
 t=$(( t + 1 )); m='Setup'
 if	cp "@top_srcdir@/examples/primates.nex" "$tmpdir" && 
 	cp "$nex_file" "$tmpdir"
 then ok; else error 'Could not copy needed files...'; fi
 
-trap 'rm -rf "$tmpdir"' EXIT TERM INT
-
 pathname=${nex_file##*/}
 
 t=$(( t + 1 )); m='Ran MrBayes'
-if	(cd "$tmpdir" && "$@" "$pathname") >"$tmpdir/$pathname.out"
+# Run in the background, since signals are not handled until a command in the
+# foreground has ended.
+(cd "$tmpdir" && exec "$@" "$pathname") >"$tmpdir/$pathname.out" & pid=$!
+if	wait "$pid"
 then ok; else error 'Could not create output...'; fi
+pid=
 
 t=$(( t + 1 )); m='Analysis completed'
 # Analysis completed in any elapsed-time format printed by MrBayes
