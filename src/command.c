@@ -8266,7 +8266,7 @@ int DoTreeParm (char *parmName, char *tkn)
             treeIndex = i;
             if (treeIndex < numUserTrees)
                 {
-                MrBayesPrint ("%s   Overwriting tree '%s'.\n", spacer, userTree[treeIndex]);
+                MrBayesPrint ("%s   Overwriting tree '%s'.\n", spacer, userTree[treeIndex]->name);
                 FreePolyTree (userTree[treeIndex]);
                 }
             if (treeIndex > MAX_NUM_USERTREES)
