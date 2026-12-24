@@ -70,8 +70,8 @@ The code in the MrBayes Git repository comes with a standard GNU
 "configure" script.  On any Unix system, these are the steps required to
 compile and optionally install MrBayes:
 
-* Run "configure" in the top-level directory to create "Makefile" (see
-  "./configure --help" for how to enable and disable features of
+* Run "configure" in the top-level directory to create "Makefile"
+  (see "./configure --help" for how to enable and disable features of
   MrBayes, how to install in non-standard locations etc., and also
   section 4):
 
@@ -82,8 +82,8 @@ compile and optionally install MrBayes:
     make
 
   Note that if "pdflatex" or "bibtex" could not be found by the
-  "configure" script, the PDF documentation in doc/manual will not
-  be rebuilt, even if the PDF documents are outdated or missing.
+  "configure" script, the PDF documentation in doc/manual will not be
+  rebuilt, even if the PDF documents are outdated or missing.
 
 * Test the program (optional):
 
@@ -113,7 +113,8 @@ compile and optionally install MrBayes:
 4. Options when building MrBayes
 ------------------------------------------------------------------------
 
-These are options to the "configure" script.  Use "./configure --help" to
+These are options to the "configure" script that lets you select the
+features built-into the "mb" executable.  Use "./configure --help" to
 see all of them.
 
 
@@ -134,8 +135,8 @@ of telling the "configure" script how to find it:
   else.
 
 * Use the flag "--with-beagle" without a path and set "PKG_CONFIG_PATH"
-  to the directory that Beagle installed its "hmsbeagle-1.pc" file into.
-  This is the "lib/pkg-config" (with a dash) or "lib/pkgconfig"
+  to the directory that Beagle installed its "hmsbeagle-1.pc" file
+  into.  This is the "lib/pkg-config" (with a dash) or "lib/pkgconfig"
   directory of the Beagle installation.  For example,
 
     ./configure --with-beagle PKG_CONFIG_PATH=$HOME/local/lib/pkg-config
@@ -228,9 +229,9 @@ A ready-made package of the Beagle library, if there is one for your
 system, saves you the work of installing the prerequisites for OpenCL
 etc.  On Ubuntu Linux, the package is called "libhmsbeagle-dev".
 
-To build the library yourself on a Unix system, you will need Git,
-CMake and a C++ compiler.  This installs it in the default location,
-under "/usr/local".  MrBayes does not need the Beagle Java library.
+To build the library yourself on a Unix system, you will need Git, CMake
+and a C++ compiler.  This installs it in the default location, under
+"/usr/local".  MrBayes does not need the Beagle Java library.
 
     git clone --branch=v4.2.0 --depth=1 \
         'https://github.com/beagle-dev/beagle-lib.git'
@@ -240,11 +241,11 @@ under "/usr/local".  MrBayes does not need the Beagle Java library.
     cmake --build build
     sudo cmake --install build
 
-Leave out "-D BUILD_CUDA=OFF" or "-D BUILD_OPENCL=OFF" to use a GPU.  Add
-"-D CMAKE_INSTALL_PREFIX=PATH" to the first "cmake" command to install
-Beagle under another path than "/usr/local".  Beagle is built for the
-processor of the computer that it is built on, and may not work on other
-computers.
+Leave out "-D BUILD_CUDA=OFF" or "-D BUILD_OPENCL=OFF" to use a GPU.
+Add "-D CMAKE_INSTALL_PREFIX=PATH" to the first "cmake" command to
+install Beagle under another path than "/usr/local".  Beagle is built
+for the processor of the computer that it is built on, and may not work
+on other computers.
 
 See also the "INSTALL" document supplied with the Beagle library's
 source distribution.
