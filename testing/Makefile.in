@@ -458,7 +458,9 @@ AM_TESTS_ENVIRONMENT = \
 
 TESTS = filenames.sh \
 	test1.nex \
-	test2.nex
+	test2.nex \
+	test3.nex \
+	test4.nex
 
 EXTRA_DIST = \
 	$(TESTS) \
