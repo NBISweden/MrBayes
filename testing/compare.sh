@@ -81,14 +81,29 @@ for file do
 	[ -f "$file" ] || error "No such case: $file"
 done
 
+# Usage: cleanup
+# Stops the programs, if they are running, and removes the temporary
+# directory.  MrBayes catches INT and TERM during an analysis, and then asks
+# whether to stop, so HUP is used instead.
+cleanup () {
+	trap '' HUP INT TERM
+	if [ -n "$pids" ]; then
+		# pids is unquoted on purpose; there may be two
+		kill -HUP $pids
+		wait
+	fi 2>/dev/null
+	[ -n "$KEEP" ] || rm -rf "$tmpdir"
+}
+
+pids=	# process IDs of the programs running
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/compare.XXXXXXXX") || exit 2
-trap '[ -n "$KEEP" ] || rm -rf "$tmpdir"' EXIT
+trap cleanup EXIT
 trap 'exit 2' HUP INT TERM
 
-# Usage: run program directory case
-# Runs the program in a new directory.  The files are left in "files" and the
-# text on the screen, without version and times, in "messages".
-run () {
+# Usage: start program directory case
+# Starts the program in the background, in a new directory.  The files are
+# left in "files" and the text on the screen in "screen".
+start () {
 	mkdir -p "$2/files" || return 1
 	cp "$testing"/../examples/*.nex "$testing"/compare/*.nex "$2/files" || return 1
 	(
@@ -97,9 +112,16 @@ run () {
 		ulimit -t "${CPU_LIMIT:-60}"
 		ulimit -f 200000
 		# MPIRUN is unquoted on purpose; it may contain arguments
-		$MPIRUN "$1" >../screen 2>&1
-		echo "$?" >../files/exit-status
-	) <"$3" || return 1
+		exec $MPIRUN "$1" >../screen 2>&1
+	) <"$3" &
+}
+
+# Usage: finish pid directory
+# Waits for a program to end.  Saves its exit status in "files/exit-status",
+# and the text on the screen, without version and times, in "messages".
+finish () {
+	wait "$1"
+	echo "$?" >"$2/files/exit-status"
 	sed	-e 's/^\( *MrBayes \)[0-9].*/\1(version)/' \
 		-e 's/commref_mb[0-9][[:alnum:]._-]*\.txt/commref_mb(version).txt/g' \
 		-e 's/ -- [0-9]*:[0-9][0-9]:[0-9][0-9]$/ -- (time)/' \
@@ -163,10 +185,12 @@ for file do
 	old=$dir/old
 	new=$dir/new
 
-	run "$old_mb" "$old" "$file" & pid=$!
-	run "$new_mb" "$new" "$file"; status=$?
-	wait "$pid" && [ "$status" -eq 0 ] ||
+	start "$old_mb" "$old" "$file" && old_pid=$! && pids=$old_pid &&
+		start "$new_mb" "$new" "$file" && new_pid=$! &&
+		pids="$old_pid $new_pid" &&
+		finish "$old_pid" "$old" && finish "$new_pid" "$new" ||
 		error "Could not run case: $name"
+	pids=
 
 	# See to it that the old program did what the case is meant to test
 	: >"$tmpdir/details"
