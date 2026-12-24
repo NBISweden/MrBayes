@@ -22,6 +22,8 @@ v3.2.11 (unreleased)
     * Do not cut quoted names containing spaces at the first space in
       mcmc, sump, sumss, and sumt.
     * Show the reason when a file can't be opened.
+  * Leave out the compiler flags for AVX and FMA when configuring with
+    --disable-sse, and the flag for FMA with --disable-avx.
 
 v3.2.10 (Nov 23 2026)
   * Support CPP relaxed clock model under the FBD prior;
