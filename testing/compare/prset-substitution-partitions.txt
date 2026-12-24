@@ -1,0 +1,102 @@
+[Priors for substitution models, several partitions.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute primates.nex
+partition halves = 2: 1-400, 401-.
+set partition=halves
+lset applyto=(all) nst=6 rates=invgamma
+unlink shape=(all) pinvar=(all) revmat=(all) statefreq=(all) switchrates=(all) tratio=(all)
+prset applyto=(2) shapepr=uniform(0.1,50)
+showmodel
+prset applyto=(1) shapepr=exponential(3)
+showmodel
+prset applyto=(all) shapepr=uniform(0.1,50)
+prset applyto=(2) shapepr=exponential(3)
+showmodel
+prset applyto=(1) shapepr=exponential(3)
+showmodel
+prset applyto=(all) shapepr=exponential(3)
+prset applyto=(2) shapepr=fixed(0.7)
+showmodel
+prset applyto=(1) shapepr=exponential(3)
+showmodel
+prset applyto=(all) shapepr=fixed(0.7)
+showmodel
+prset applyto=(2) pinvarpr=uniform(0,0.5)
+showmodel
+prset applyto=(1) pinvarpr=fixed(0.3)
+showmodel
+prset applyto=(all) pinvarpr=uniform(0,0.5)
+prset applyto=(2) pinvarpr=fixed(0.3)
+showmodel
+prset applyto=(1) pinvarpr=fixed(0.3)
+showmodel
+prset applyto=(all) pinvarpr=fixed(0.3)
+showmodel
+lset applyto=(all) covarion=yes
+prset applyto=(2) covswitchpr=uniform(0,50)
+showmodel
+prset applyto=(1) covswitchpr=exponential(3)
+showmodel
+prset applyto=(all) covswitchpr=uniform(0,50)
+prset applyto=(2) covswitchpr=exponential(3)
+showmodel
+prset applyto=(1) covswitchpr=exponential(3)
+showmodel
+prset applyto=(all) covswitchpr=exponential(3)
+prset applyto=(2) covswitchpr=fixed(1,2)
+showmodel
+prset applyto=(1) covswitchpr=exponential(3)
+showmodel
+prset applyto=(all) covswitchpr=fixed(1,2)
+showmodel
+prset applyto=(2) ratepr=variable
+showmodel
+prset applyto=(1) ratepr=fixed
+showmodel
+prset applyto=(all) ratepr=variable
+prset applyto=(2) ratepr=fixed
+showmodel
+prset applyto=(1) ratepr=fixed
+showmodel
+prset applyto=(all) ratepr=fixed
+prset applyto=(2) ratepr=dirichlet(2,3)
+showmodel
+prset applyto=(1) ratepr=fixed
+showmodel
+prset applyto=(all) ratepr=dirichlet(2,3)
+showmodel
+prset applyto=(2) statefreqpr=dirichlet(1,2,3,4)
+showmodel
+prset applyto=(1) statefreqpr=fixed(equal)
+showmodel
+prset applyto=(all) statefreqpr=dirichlet(1,2,3,4)
+prset applyto=(2) statefreqpr=fixed(equal)
+showmodel
+prset applyto=(1) statefreqpr=fixed(equal)
+showmodel
+prset applyto=(all) statefreqpr=fixed(equal)
+showmodel
+lset applyto=(all) nst=2
+prset applyto=(2) tratiopr=beta(2,3)
+showmodel
+prset applyto=(1) tratiopr=fixed(2)
+showmodel
+prset applyto=(all) tratiopr=beta(2,3)
+prset applyto=(2) tratiopr=fixed(2)
+showmodel
+prset applyto=(1) tratiopr=fixed(2)
+showmodel
+prset applyto=(all) tratiopr=fixed(2)
+showmodel
+lset applyto=(all) covarion=no rates=adgamma
+prset applyto=(2) ratecorrpr=uniform(-0.5,0.5)
+showmodel
+prset applyto=(1) ratecorrpr=fixed(0.2)
+showmodel
+prset applyto=(all) ratecorrpr=uniform(-0.5,0.5)
+prset applyto=(2) ratecorrpr=fixed(0.2)
+showmodel
+prset applyto=(1) ratecorrpr=fixed(0.2)
+showmodel
+prset applyto=(all) ratecorrpr=fixed(0.2)
+showmodel

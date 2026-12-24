@@ -1,0 +1,28 @@
+[All fixed amino-acid models]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute avian_ovomucoids.nex
+mcmcp runidseed=1
+prset aamodelpr=fixed(poisson)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=poisson
+prset aamodelpr=fixed(jones)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=jones
+prset aamodelpr=fixed(dayhoff)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=dayhoff
+prset aamodelpr=fixed(mtrev)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=mtrev
+prset aamodelpr=fixed(mtmam)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=mtmam
+prset aamodelpr=fixed(wag)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=wag
+prset aamodelpr=fixed(rtrev)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=rtrev
+prset aamodelpr=fixed(cprev)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=cprev
+prset aamodelpr=fixed(vt)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=vt
+prset aamodelpr=fixed(blosum)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=blosum
+prset aamodelpr=fixed(lg)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=lg
+prset aamodelpr=fixed(equalin)
+mcmc nruns=2 nchains=2 ngen=20 samplefreq=1 printfreq=2 diagnfreq=10 filename=equalin

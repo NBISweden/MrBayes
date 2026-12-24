@@ -1,0 +1,16 @@
+[Formats of reported parameters]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+mcmcp runidseed=1
+partition halves = 2: 1-400, 401-.
+set partition=halves
+lset nst=2
+report tratio=dirichlet ratemult=dirichlet tree=topology
+prset ratepr=variable
+mcmc nruns=2 nchains=2 ngen=500 samplefreq=25 printfreq=50 diagnfreq=250
+sump
+lset nst=6
+report revmat=ratio ratemult=ratio tree=brlens
+mcmc nruns=2 nchains=2 ngen=500 samplefreq=25 printfreq=50 diagnfreq=250 filename=ratio
+sump
+sumt

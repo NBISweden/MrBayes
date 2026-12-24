@@ -1,0 +1,137 @@
+[Priors for trees.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute primates.nex
+prset brlenspr=clock:birthdeath
+prset speciationpr=uniform(0.01,2.5)
+showmodel
+prset speciationpr=exponential(3)
+showmodel
+prset speciationpr=fixed(0.7)
+showmodel
+prset speciationpr=uniform(2,1)
+prset speciationpr=uniform(1,1)
+prset speciationpr=fixed(-1)
+prset speciationpr=fixed(0)
+prset speciationpr=fixed(1000000000)
+prset speciationpr=exponential(0)
+prset speciationpr=exponential(-1)
+prset speciationpr=gamma(1,1)
+prset speciationpr=(1)
+prset speciationpr=uniform(1)
+showmodel
+prset extinctionpr=uniform(0.01,2.5)
+showmodel
+prset extinctionpr=exponential(3)
+showmodel
+prset extinctionpr=fixed(0.7)
+showmodel
+prset extinctionpr=uniform(2,1)
+prset extinctionpr=uniform(1,1)
+prset extinctionpr=fixed(-1)
+prset extinctionpr=fixed(0)
+prset extinctionpr=fixed(1000000000)
+prset extinctionpr=exponential(0)
+prset extinctionpr=exponential(-1)
+prset extinctionpr=gamma(1,1)
+prset extinctionpr=(1)
+prset extinctionpr=uniform(1)
+showmodel
+prset extinctionpr=beta(2,3)
+showmodel
+prset extinctionpr=beta(0,3)
+prset extinctionpr=beta(2,-3)
+prset extinctionpr=fixed(1)
+showmodel
+prset brlenspr=clock:fossilization
+prset fossilizationpr=beta(2,3)
+showmodel
+prset fossilizationpr=exponential(2)
+showmodel
+prset fossilizationpr=fixed(0.3)
+prset fossilizationpr=fixed(1)
+prset fossilizationpr=fixed(0)
+prset fossilizationpr=beta(0,3)
+prset fossilizationpr=exponential(0)
+prset fossilizationpr=uniform(1,2)
+showmodel
+prset sampleprob=0.5
+prset sampleprob=2
+prset sampleprob=0
+showmodel
+prset samplestrat=random
+showmodel
+prset samplestrat=diversity
+showmodel
+prset samplestrat=fossiltip
+prset samplestrat=foo
+showmodel
+prset brlenspr=clock:coalescence
+prset growthpr=uniform(0.01,2.5)
+showmodel
+prset growthpr=exponential(3)
+showmodel
+prset growthpr=fixed(0.7)
+showmodel
+prset growthpr=uniform(2,1)
+prset growthpr=uniform(1,1)
+prset growthpr=fixed(-1)
+prset growthpr=fixed(0)
+prset growthpr=fixed(1000000000)
+prset growthpr=exponential(0)
+prset growthpr=exponential(-1)
+prset growthpr=gamma(1,1)
+prset growthpr=(1)
+prset growthpr=uniform(1)
+showmodel
+prset growthpr=normal(1,2)
+showmodel
+prset growthpr=normal(1,-2)
+showmodel
+prset popsizepr=uniform(1,20)
+showmodel
+prset popsizepr=gamma(2,3)
+showmodel
+prset popsizepr=lognormal(1,2)
+showmodel
+prset popsizepr=normal(5,1)
+showmodel
+prset popsizepr=fixed(3)
+showmodel
+prset popsizepr=fixed(-1)
+prset popsizepr=uniform(3,1)
+prset popsizepr=gamma(-1,2)
+showmodel
+prset treeagepr=fixed(9)
+showmodel
+prset treeagepr=uniform(5,9)
+showmodel
+prset treeagepr=offsetexponential(5,9)
+showmodel
+prset treeagepr=truncatednormal(1,2,3)
+showmodel
+prset treeagepr=lognormal(5,2)
+showmodel
+prset treeagepr=offsetlognormal(1,5,2)
+showmodel
+prset treeagepr=gamma(5,2)
+showmodel
+prset treeagepr=offsetgamma(1,5,2)
+showmodel
+prset treeagepr=uniform(9,5)
+prset treeagepr=fixed(-1)
+prset treeagepr=gamma(5,-2)
+showmodel
+prset brlenspr=unconstrained:exponential(5)
+showmodel
+prset brlenspr=unconstrained:uniform(0,2)
+showmodel
+prset brlenspr=unconstrained:gammadirichlet(1,0.1,1,1)
+showmodel
+prset brlenspr=unconstrained:invgammadirichlet(3,0.1,1,1)
+showmodel
+prset brlenspr=unconstrained:twoexponential(100,10)
+showmodel
+prset brlenspr=unconstrained:uniform(2,1)
+prset brlenspr=unconstrained:exponential(-1)
+prset brlenspr=clock:foo
+showmodel

@@ -1,0 +1,115 @@
+[Priors for rates of clock models, several partitions.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute primates.nex
+partition halves = 2: 1-400, 401-.
+set partition=halves
+unlink topology=(all) brlens=(all) tk02var=(all) wnvar=(all) igrvar=(all) ilnvar=(all) mixedvar=(all) cpprate=(all) cppmultdev=(all)
+prset brlenspr=clock:uniform
+prset clockvarpr=tk02
+prset applyto=(2) tk02varpr=uniform(0.01,2.5)
+showmodel
+prset applyto=(1) tk02varpr=exponential(3)
+showmodel
+prset applyto=(all) tk02varpr=uniform(0.01,2.5)
+prset applyto=(2) tk02varpr=exponential(3)
+showmodel
+prset applyto=(1) tk02varpr=exponential(3)
+showmodel
+prset applyto=(all) tk02varpr=exponential(3)
+prset applyto=(2) tk02varpr=fixed(0.7)
+showmodel
+prset applyto=(1) tk02varpr=exponential(3)
+showmodel
+prset applyto=(all) tk02varpr=fixed(0.7)
+showmodel
+prset clockvarpr=wn
+prset applyto=(2) wnvarpr=uniform(0.01,2.5)
+showmodel
+prset applyto=(1) wnvarpr=exponential(3)
+showmodel
+prset applyto=(all) wnvarpr=uniform(0.01,2.5)
+prset applyto=(2) wnvarpr=exponential(3)
+showmodel
+prset applyto=(1) wnvarpr=exponential(3)
+showmodel
+prset applyto=(all) wnvarpr=exponential(3)
+prset applyto=(2) wnvarpr=fixed(0.7)
+showmodel
+prset applyto=(1) wnvarpr=exponential(3)
+showmodel
+prset applyto=(all) wnvarpr=fixed(0.7)
+showmodel
+prset clockvarpr=igr
+prset applyto=(2) igrvarpr=uniform(0.01,2.5)
+showmodel
+prset applyto=(1) igrvarpr=exponential(3)
+showmodel
+prset applyto=(all) igrvarpr=uniform(0.01,2.5)
+prset applyto=(2) igrvarpr=exponential(3)
+showmodel
+prset applyto=(1) igrvarpr=exponential(3)
+showmodel
+prset applyto=(all) igrvarpr=exponential(3)
+prset applyto=(2) igrvarpr=fixed(0.7)
+showmodel
+prset applyto=(1) igrvarpr=exponential(3)
+showmodel
+prset applyto=(all) igrvarpr=fixed(0.7)
+showmodel
+prset clockvarpr=iln
+prset applyto=(2) ilnvarpr=uniform(0.01,2.5)
+showmodel
+prset applyto=(1) ilnvarpr=exponential(3)
+showmodel
+prset applyto=(all) ilnvarpr=uniform(0.01,2.5)
+prset applyto=(2) ilnvarpr=exponential(3)
+showmodel
+prset applyto=(1) ilnvarpr=exponential(3)
+showmodel
+prset applyto=(all) ilnvarpr=exponential(3)
+prset applyto=(2) ilnvarpr=fixed(0.7)
+showmodel
+prset applyto=(1) ilnvarpr=exponential(3)
+showmodel
+prset applyto=(all) ilnvarpr=fixed(0.7)
+showmodel
+prset clockvarpr=mixed
+prset applyto=(2) mixedvarpr=uniform(0.01,2.5)
+showmodel
+prset applyto=(1) mixedvarpr=exponential(3)
+showmodel
+prset applyto=(all) mixedvarpr=uniform(0.01,2.5)
+prset applyto=(2) mixedvarpr=exponential(3)
+showmodel
+prset applyto=(1) mixedvarpr=exponential(3)
+showmodel
+prset applyto=(all) mixedvarpr=exponential(3)
+prset applyto=(2) mixedvarpr=fixed(0.7)
+showmodel
+prset applyto=(1) mixedvarpr=exponential(3)
+showmodel
+prset applyto=(all) mixedvarpr=fixed(0.7)
+showmodel
+prset clockvarpr=cpp
+prset applyto=(2) cppratepr=exponential(3)
+showmodel
+prset applyto=(1) cppratepr=fixed(0.7)
+showmodel
+prset applyto=(all) cppratepr=exponential(3)
+prset applyto=(2) cppratepr=fixed(0.7)
+showmodel
+prset applyto=(1) cppratepr=fixed(0.7)
+showmodel
+prset applyto=(all) cppratepr=fixed(0.7)
+showmodel
+prset applyto=(2) cppmultdevpr=fixed(0.3)
+showmodel
+prset applyto=(1) cppmultdevpr=fixed(0.7)
+showmodel
+prset applyto=(all) cppmultdevpr=fixed(0.3)
+prset applyto=(2) cppmultdevpr=fixed(0.7)
+showmodel
+prset applyto=(1) cppmultdevpr=fixed(0.7)
+showmodel
+prset applyto=(all) cppmultdevpr=fixed(0.7)
+showmodel

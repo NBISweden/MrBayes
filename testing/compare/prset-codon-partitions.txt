@@ -1,0 +1,69 @@
+[Priors for codon models, several partitions.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute replicase.nex
+partition two = 2: 1-300, 301-.
+set partition=two
+lset applyto=(all) nucmodel=codon omegavar=ny98
+unlink omega=(all)
+prset applyto=(2) ny98omega1pr=beta(2,3)
+showmodel
+prset applyto=(1) ny98omega1pr=fixed(0.3)
+showmodel
+prset applyto=(all) ny98omega1pr=beta(2,3)
+prset applyto=(2) ny98omega1pr=fixed(0.3)
+showmodel
+prset applyto=(1) ny98omega1pr=fixed(0.3)
+showmodel
+prset applyto=(all) ny98omega1pr=fixed(0.3)
+showmodel
+prset applyto=(2) ny98omega3pr=uniform(1,5)
+showmodel
+prset applyto=(1) ny98omega3pr=exponential(2)
+showmodel
+prset applyto=(all) ny98omega3pr=uniform(1,5)
+prset applyto=(2) ny98omega3pr=exponential(2)
+showmodel
+prset applyto=(1) ny98omega3pr=exponential(2)
+showmodel
+prset applyto=(all) ny98omega3pr=exponential(2)
+prset applyto=(2) ny98omega3pr=fixed(3)
+showmodel
+prset applyto=(1) ny98omega3pr=exponential(2)
+showmodel
+prset applyto=(all) ny98omega3pr=fixed(3)
+showmodel
+prset applyto=(2) codoncatfreqs=dirichlet(1,2,3)
+showmodel
+prset applyto=(1) codoncatfreqs=fixed(0.2,0.3,0.5)
+showmodel
+prset applyto=(all) codoncatfreqs=dirichlet(1,2,3)
+prset applyto=(2) codoncatfreqs=fixed(0.2,0.3,0.5)
+showmodel
+prset applyto=(1) codoncatfreqs=fixed(0.2,0.3,0.5)
+showmodel
+prset applyto=(all) codoncatfreqs=fixed(0.2,0.3,0.5)
+showmodel
+lset applyto=(all) omegavar=m3
+prset applyto=(2) m3omegapr=exponential
+showmodel
+prset applyto=(1) m3omegapr=fixed(0.1,0.2,0.3)
+showmodel
+prset applyto=(all) m3omegapr=exponential
+prset applyto=(2) m3omegapr=fixed(0.1,0.2,0.3)
+showmodel
+prset applyto=(1) m3omegapr=fixed(0.1,0.2,0.3)
+showmodel
+prset applyto=(all) m3omegapr=fixed(0.1,0.2,0.3)
+showmodel
+lset applyto=(all) omegavar=equal
+prset applyto=(2) omegapr=dirichlet(2,3)
+showmodel
+prset applyto=(1) omegapr=fixed(0.5)
+showmodel
+prset applyto=(all) omegapr=dirichlet(2,3)
+prset applyto=(2) omegapr=fixed(0.5)
+showmodel
+prset applyto=(1) omegapr=fixed(0.5)
+showmodel
+prset applyto=(all) omegapr=fixed(0.5)
+showmodel

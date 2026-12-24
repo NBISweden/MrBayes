@@ -1,0 +1,12 @@
+[Moves for clock trees that are not used by default]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+set userlevel=developer
+constraint apes = 3-7
+prset topologypr=constraints(apes)
+prset brlenspr=clock:birthdeath clockvarpr=tk02
+propset ExtSsClock(Tau,V)$prob=10 Multiplier(Net_speciation)$prob=5
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=3000 samplefreq=150 printfreq=300 diagnfreq=1500
+sump
+sumt

@@ -1,0 +1,17 @@
+[Growing population in the coalescence model, all ploidies]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+mcmcp runidseed=1
+prset brlenspr=clock:coalescence growthpr=exponential(1)
+lset ploidy=haploid
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=haploid
+sump
+sumt
+lset ploidy=diploid
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=diploid
+sump
+sumt
+lset ploidy=zlinked
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=zlinked
+sump
+sumt

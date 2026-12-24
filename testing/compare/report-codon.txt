@@ -1,0 +1,16 @@
+[Ancestral states for codon models]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute replicase.nex
+mcmcp runidseed=1
+lset nucmodel=codon omegavar=ny98
+constraint some = 1-3
+prset topologypr=constraints(some)
+report ancstates=yes possel=yes siteomega=yes
+mcmc nruns=2 nchains=2 ngen=60 samplefreq=3 printfreq=6 diagnfreq=30
+sump
+sumt
+lset omegavar=equal
+report possel=no siteomega=no
+mcmc nruns=2 nchains=2 ngen=60 samplefreq=3 printfreq=6 diagnfreq=30 filename=equal
+sump
+sumt

@@ -1,0 +1,41 @@
+[Priors for amino-acid models.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute avian_ovomucoids.nex
+prset aamodelpr=fixed(poisson)
+showmodel
+prset aamodelpr=fixed(jones)
+showmodel
+prset aamodelpr=fixed(dayhoff)
+showmodel
+prset aamodelpr=fixed(mtrev)
+showmodel
+prset aamodelpr=fixed(mtmam)
+showmodel
+prset aamodelpr=fixed(wag)
+showmodel
+prset aamodelpr=fixed(rtrev)
+showmodel
+prset aamodelpr=fixed(cprev)
+showmodel
+prset aamodelpr=fixed(vt)
+showmodel
+prset aamodelpr=fixed(blosum)
+showmodel
+prset aamodelpr=fixed(lg)
+showmodel
+prset aamodelpr=fixed(equalin)
+showmodel
+prset aamodelpr=fixed(gtr)
+showmodel
+prset aamodelpr=fixed(foo)
+prset aamodelpr=mixed
+prset aamodelpr=mixed(jones=1.0,wag=2.0)
+prset aamodelpr=foo
+showmodel
+prset aamodelpr=fixed(gtr)
+prset aarevmatpr=dirichlet(2.0)
+showmodel
+prset aarevmatpr=dirichlet(1,2)
+prset aarevmatpr=fixed(-1)
+prset aarevmatpr=dirichlet(0)
+showmodel

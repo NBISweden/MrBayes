@@ -1,0 +1,11 @@
+[Start from parsimony trees, and all kinds of summaries]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+lset nst=2 rates=gamma
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=2000 samplefreq=50 printfreq=500 diagnfreq=500 starttree=parsimony nperts=2
+sump burninfrac=0.1
+sumt contype=allcompat conformat=simple
+comparetree filename1=primates.nex.run1.t filename2=primates.nex.run2.t
+plot filename=primates.nex.run1.p parameter=kappa
+showmoves

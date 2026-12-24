@@ -1,0 +1,10 @@
+[Move for omega that is not used by default]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute replicase.nex
+set userlevel=developer
+lset nucmodel=codon
+propset Multiplier(Omega)$prob=20
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=300 samplefreq=15 printfreq=30 diagnfreq=150
+sump
+sumt

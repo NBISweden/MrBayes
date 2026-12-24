@@ -1,0 +1,14 @@
+[Doublet, DNA, protein and standard data together]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute kim.nex
+partition kinds = 5: stems, loops, EF1a CO1, CO1aa EF1aa, Morpho
+set partition=kinds
+lset applyto=(1) nucmodel=doublet
+lset applyto=(1,2,3) nst=6
+prset applyto=(4) aamodelpr=mixed
+prset applyto=(all) ratepr=variable
+unlink statefreq=(all) revmat=(all)
+mcmcp runidseed=1
+mcmc nruns=2 nchains=2 ngen=300 samplefreq=15 printfreq=30 diagnfreq=150
+sump
+sumt

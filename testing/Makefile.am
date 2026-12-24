@@ -23,4 +23,6 @@ TESTS=	filenames.sh \
 
 EXTRA_DIST=	\
 	$(TESTS) \
-	runtests.sh
+	runtests.sh \
+	compare.sh \
+	compare

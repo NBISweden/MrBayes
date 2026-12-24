@@ -1,0 +1,28 @@
+[Priors for standard data.  Errors are expected]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1
+execute cynmix.nex
+set partition=favored
+prset symdirihyperpr=uniform(1,5)
+showmodel
+prset symdirihyperpr=exponential(2)
+showmodel
+prset symdirihyperpr=fixed(2)
+showmodel
+prset symdirihyperpr=fixed(infinity)
+prset symdirihyperpr=fixed(-1)
+prset symdirihyperpr=uniform(5,1)
+prset symdirihyperpr=exponential(-1)
+showmodel
+prset topologypr=uniform
+prset topologypr=constraints(foo)
+prset topologypr=speciestree
+showmodel
+prset generatepr=variable
+showmodel
+prset generatepr=fixed
+showmodel
+prset popvarpr=variable
+showmodel
+prset popvarpr=equal
+prset popvarpr=foo
+showmodel

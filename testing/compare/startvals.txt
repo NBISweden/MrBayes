@@ -1,0 +1,14 @@
+[Start from given trees and values]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+mcmcp runidseed=1
+execute trees.nex
+showusertrees
+lset nst=2 rates=gamma
+startvals tau=start
+startvals v=start
+startvals alpha=(0.5) tratio=(3.0) pi=(0.3,0.3,0.1,0.3)
+showparams
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 startparams=current
+sump
+sumt

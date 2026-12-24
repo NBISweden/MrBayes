@@ -1,0 +1,13 @@
+[Stopping rule, diagnostics and other settings of the MCMC]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute primates.nex
+mcmcp runidseed=1
+lset nst=2 rates=gamma ngammacat=8
+mcmc nruns=2 nchains=2 ngen=2000 samplefreq=100 printfreq=200 diagnfreq=1000 diagnstat=maxstddev stoprule=yes stopval=0.2 minpartfreq=0.2 allchains=yes
+sump
+sumt
+mcmc nruns=2 nchains=2 ngen=2000 samplefreq=100 printfreq=200 diagnfreq=1000 filename=second stoprule=no allchains=no allcomps=yes relburnin=no burnin=5 nswaps=2 swapfreq=3 temp=0.3 ordertaxa=yes savetrees=yes printall=no autotune=no
+sump
+sumt
+mcmc nruns=2 nchains=2 ngen=1000 samplefreq=50 printfreq=100 diagnfreq=500 filename=prior data=no reweight=(10,10)
+sump

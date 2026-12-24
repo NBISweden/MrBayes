@@ -1,0 +1,13 @@
+[Directional and mixed models of state frequencies]
+set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
+execute binary.nex
+mcmcp runidseed=1
+prset brlenspr=clock:uniform
+lset statefrmod=directional
+mcmc nruns=2 nchains=2 ngen=2000 samplefreq=100 printfreq=200 diagnfreq=1000 filename=directional
+sump
+sumt
+lset statefrmod=mixed
+mcmc nruns=2 nchains=2 ngen=2000 samplefreq=100 printfreq=200 diagnfreq=1000 filename=mixed
+sump
+sumt
