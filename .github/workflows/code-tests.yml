@@ -70,6 +70,10 @@ jobs:
       - name: Build project
         run: make -j "$(nproc)"
 
-      - name: Run test (not with Beagle for now)
-        if: ${{ matrix.beagle != '--with-beagle' }}
+      # MrBayes does the calculations itself if Beagle finds no processor
+      - name: Check that Beagle can be used
+        if: ${{ matrix.beagle == '--with-beagle' }}
+        run: echo showbeagle | src/mb | grep PROCESSOR_CPU
+
+      - name: Run tests
         run: make check
