@@ -1,45 +1,36 @@
 ## Download MrBayes
 
-MrBayes may be downloaded as a pre-compiled executable or in source form
-(recommended).
+MrBayes may be downloaded as source code (recommended), or as a program that
+is ready to use.
 
-### Current release
+### Latest release
 
-The most recent release version of MrBayes is
-[3.2.8](https://github.com/NBISweden/MrBayes/tree/v3.2.8), released Sep 18,
-2026.
+The [latest release](https://github.com/NBISweden/MrBayes/releases/latest) is
+available on GitHub. It has the source code, for building MrBayes on Unix
+systems, and programs for Windows and macOS (Apple silicon).
 
-The 3.2.8 [source
-code](https://github.com/NBISweden/MrBayes/archive/v3.2.8.tar.gz) is
-available for compilation on Unix machines.
+The programs are built without support for the
+[Beagle](https://github.com/beagle-dev/beagle-lib) library and without MPI.
+They work well for smaller analyses, but if you plan to run large analyses
+using many parallel chains, you should use a version with MPI instead.
 
-Pre-compiled (provisional) executables are available for Windows
-([MrBayes-3.2.7-WIN.zip](https://github.com/NBISweden/MrBayes/releases/download/v3.2.7/MrBayes-3.2.7-WIN.zip)).
-These are, however, serial versions compiled without the
-[Beagle](https://github.com/beagle-dev/beagle-lib) library. The serial
-version works well for smaller analyses but if you plan to run large
-analyses using many parallel chains, you should use the MPI version instead.
-Refer to the [User Manual](manual.html), and the
-[INSTALL](https://github.com/NBISweden/MrBayes/blob/develop/INSTALL)
-document on GitHub for help with installation of the program.
+On macOS, Linux, and Windows Subsystem for Linux (WSL), MrBayes may also be
+installed with the [Homebrew](https://brew.sh/) package manager. That version
+supports both Beagle and MPI.
 
-MrBayes may also be installed through the Homebrew package manager on macOS,
-Linux, and Windows Subsystem for Linux (WSL). Please see the
-[INSTALL](https://github.com/NBISweden/MrBayes/blob/develop/INSTALL)
-document for instructions.
+The [INSTALL](https://github.com/NBISweden/MrBayes/blob/develop/INSTALL)
+document and the [manual](manual.html) describe how to install the program.
 
 ### Older releases
 
-You can get access to older releases (from release 3.2.0 onwards), by
-browsing the [releases directory on
-github](https://github.com/NBISweden/MrBayes/releases).
+Releases from 3.2.0 onwards are available on the [releases
+page](https://github.com/NBISweden/MrBayes/releases) on GitHub.
 
-### Developer version
+### Development version
 
-You may also download cutting edge [developer
-version](https://github.com/NBISweden/MrBayes/archive/develop.zip) of
-MrBayes from the [Git repository](https://github.com/NBISweden/MrBayes)
-hosted at GitHub. Note that you have to compile the code yourself. Read
-instructions in the
-[INSTALL](https://github.com/NBISweden/MrBayes/blob/develop/INSTALL) file in
-the source code repository for further instructions.
+You may also download the [development
+version](https://github.com/NBISweden/MrBayes/archive/develop.zip) from the
+[Git repository](https://github.com/NBISweden/MrBayes) on GitHub. You have to
+compile it yourself, as described in its
+[INSTALL](https://github.com/NBISweden/MrBayes/blob/develop/INSTALL)
+document.

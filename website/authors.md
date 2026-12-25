@@ -3,18 +3,18 @@
 The authors of MrBayes listed in alphabetical order:
 
 ![Chi Zhang](assets/chizhang.jpg) [Chi
-Zhang](https://sites.google.com/view/zhangchicool) is an Associate Professor
-at the [Institute of Vertebrate Paleontology and Paleoanthropology, Chinese
-Academy of Sciences.](http://english.ivpp.cas.cn/) His research interests is
+Zhang](https://sites.google.com/view/zhangchicool) is a Professor at the
+[Institute of Vertebrate Paleontology and Paleoanthropology, Chinese
+Academy of Sciences.](http://english.ivpp.cas.cn/) His research interests are
 applying Bayesian statistics in molecular evolution and genomics, to infer
 evolutionary histories, divergence times, and diversification patterns, and
 evaluating the properties and performance of the methods using biological
 data and simulations.
 
 ![John Huelsenbeck](assets/huelsenbeck.jpg) [John
-Huelsenbeck](http://cteg.berkeley.edu/huelsenbeck.html) is Professor the at
-the [Center for Theoretical Evolutionary Genomics, University of California,
-Berkelely.](http://cteg.berkeley.edu/) He is interested in theoretical
+Huelsenbeck](http://cteg.berkeley.edu/huelsenbeck.html) is Professor at the
+[Center for Theoretical Evolutionary Genomics, University of California,
+Berkeley.](http://cteg.berkeley.edu/) He is interested in theoretical
 phylogenetics, particularly Bayesian estimation of phylogeny, and in the
 genetics of adaptation.
 

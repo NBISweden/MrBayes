@@ -5,7 +5,7 @@ parameters.
 
 Program features include:
 
-- A common command-line interface across Macintosh, Windows, and UNIX
+- A common command-line interface across macOS, Windows, and Unix
   operating systems;
 - Extensive help available from the command line;
 - Analysis of nucleotide, amino acid, restriction site, and morphological
@@ -32,9 +32,9 @@ Program features include:
   printed to majority rule consensus trees in FigTree format;
 - Implementation of the stepping-stone method for accurate estimation of
   model likelihoods for Bayesian model choice using Bayes factors;
-- The ability to spread jobs over a cluster of computers using MPI (for
-  Macintosh (OS X) and UNIX environments only);
-- Support for the BEAGLE library, resulting in dramatic speedups for codon
-  and amino acid models on compatible hardware (NVIDIA graphics cards);
-- Check pointing across all models, allowing the user to seamlessly extend
-  a previous analysis or recover from a system crash;
+- The ability to spread jobs over a cluster of computers using MPI (on
+  macOS and other Unix systems only);
+- Support for the BEAGLE library, which can speed up the calculations a
+  lot, especially for codon and amino acid models on graphics cards;
+- Checkpointing across all models, allowing the user to seamlessly extend
+  a previous analysis or recover from a system crash.
