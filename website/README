@@ -1,0 +1,23 @@
+The MrBayes web site, https://nbisweden.github.io/MrBayes/
+
+The pages are written in Markdown (*.md).  Pandoc turns them into HTML,
+using "template.html" for the heading, menu and logos.
+
+To generate the web site in the directory "build":
+
+    $ cd website
+    $ make
+
+Open "build/index.html" in a web browser to look at the result.
+
+To publish the web site, commit the changes and run
+
+    $ ./publish.sh
+
+This generates the pages from the current commit, and shows what will
+change.  It asks before it pushes the pages to the "gh-pages" branch.
+They are live after a short delay.  Do not edit files on "gh-pages",
+since the next run of the script replaces everything there.
+
+To add a page, write the Markdown file, and add its name to PAGES in
+"Makefile" and to the menu in "template.html".

@@ -5,6 +5,7 @@ on:
   push:
     paths-ignore:
       - 'doc/**'
+      - 'website/**'
 
 jobs:
   without-mpi:

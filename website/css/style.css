@@ -1,0 +1,95 @@
+:root {
+	--text: #222;
+	--muted: #666;
+	--line: #ddd;
+	--accent: #1f5f3f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	color: var(--text);
+	background: white;
+	font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+header, main, footer {
+	max-width: 48rem;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+
+a { color: var(--accent); }
+
+header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 1.25rem;
+	padding-top: 1.5rem;
+	border-bottom: 1px solid var(--line);
+}
+header img { width: 4rem; height: auto; }
+header h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+header h1 span {
+	display: block;
+	color: var(--muted);
+	font-size: 1rem;
+	font-weight: normal;
+}
+
+nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
+	width: 100%;
+	margin-top: 1rem;
+}
+nav a {
+	padding: 0.5rem 0;
+	color: var(--text);
+	text-decoration: none;
+	border-bottom: 3px solid transparent;
+}
+nav a:hover { border-color: var(--line); }
+nav a.selected { border-color: var(--accent); font-weight: 600; }
+
+main { padding-top: 1rem; padding-bottom: 2rem; }
+h2 { margin: 1.5rem 0 0.75rem; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 2rem 0 0.5rem; font-size: 1.125rem; }
+p, ul { margin: 0 0 1rem; }
+ul { padding-left: 1.25rem; }
+li { margin-bottom: 0.35rem; }
+code {
+	padding: 0.1em 0.3em;
+	background: #f3f3f3;
+	border-radius: 3px;
+	font-size: 0.9em;
+}
+
+#authors p + p { display: flow-root; margin-bottom: 1.5rem; }
+#authors img { float: left; width: 6.5rem; margin: 0.35rem 1.25rem 0 0; }
+
+/* Text continues below the photos on narrow screens only */
+@media (min-width: 30rem) {
+	#authors p + p { padding-left: 7.75rem; }
+	#authors img { margin-left: -7.75rem; }
+}
+
+footer {
+	text-align: center;
+	padding-top: 1.5rem;
+	padding-bottom: 2rem;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+footer div {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 1.25rem 2.5rem;
+}
+footer img { display: block; height: 3rem; width: auto; }
