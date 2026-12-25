@@ -2,32 +2,30 @@
 
 name: Run code build tests
 
-# Runs for pull requests, and for what is merged or pushed to the main
-# branches.  Pushing to other branches does not start it.  To test such a
-# branch before there is a pull request, use "Run workflow" on GitHub.
+# Runs for pull requests only.  What is merged to "develop" is tested by
+# portability-tests.yml instead.  To test a branch before there is a pull
+# request, use "Run workflow" on GitHub.
 on:
   pull_request:
-    paths-ignore: &not-code
+    paths-ignore:
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/dependabot.yml'
       - '.github/workflows/doc-tests.yml'
+      - '.github/workflows/portability-tests.yml'
       - 'COPYING'
       - 'INSTALL'
       - 'NEWS'
       - 'README'
       - 'doc/**'
+      - 'testing/compare-versions.sh'
+      - 'testing/compare/**'
       - 'website/**'
-  push:
-    branches:
-      - develop
-      - master
-    paths-ignore: *not-code
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Stop earlier runs for the same branch or pull request
+# Stop earlier runs for the same pull request or branch
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
