@@ -24,5 +24,5 @@ TESTS=	filenames.sh \
 EXTRA_DIST=	\
 	$(TESTS) \
 	runtests.sh \
-	compare.sh \
+	compare-versions.sh \
 	compare
