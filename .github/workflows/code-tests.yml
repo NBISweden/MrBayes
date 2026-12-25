@@ -1,77 +1,74 @@
 ---
 
 name: Run code build tests
+
+# Runs for pull requests, and for what is merged or pushed to the main
+# branches.  Pushing to other branches does not start it.  To test such a
+# branch before there is a pull request, use "Run workflow" on GitHub.
 on:
-  push:
-    paths-ignore:
+  pull_request:
+    paths-ignore: &not-code
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.github/workflows/doc-tests.yml'
+      - 'COPYING'
+      - 'INSTALL'
+      - 'NEWS'
+      - 'README'
       - 'doc/**'
       - 'website/**'
+  push:
+    branches:
+      - develop
+      - master
+    paths-ignore: *not-code
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Stop earlier runs for the same branch or pull request
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  without-mpi:
-    name: Tests without MPI
+  build:
+    name: Tests (${{ matrix.mpi }}, ${{ matrix.beagle }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       matrix:
-        beagle: [--with-beagle, --without-beagle]
+        mpi: [--without-mpi, --with-mpi]
+        beagle: [--without-beagle, --with-beagle]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
-      - name: Install Readline
+      - name: Install prerequisites
         run: |
+          set -- libreadline-dev
+          if [ "${{ matrix.mpi }}" = --with-mpi ]; then
+            set -- "$@" libopenmpi-dev
+          fi
+          if [ "${{ matrix.beagle }}" = --with-beagle ]; then
+            set -- "$@" libhmsbeagle-dev
+          fi
           sudo apt-get update
-          sudo apt-get install libreadline-dev
-
-      - name: Install Beagle if needed
-        if: ${{ matrix.beagle == '--with-beagle' }}
-        run: |
-          sudo apt-get update
-          sudo apt-get install libhmsbeagle-dev
+          sudo apt-get install "$@"
 
       - name: Configure project
-        run: ./configure --disable-doc --without-mpi ${{ matrix.beagle }} CC=clang
+        run: |
+          set -- --disable-doc ${{ matrix.mpi }} ${{ matrix.beagle }} CC=clang
+          if [ "${{ matrix.mpi }}" = --with-mpi ]; then
+            set -- "$@" CFLAGS="$(mpicc --showme:compile)" \
+              LDFLAGS="$(mpicc --showme:link)"
+          fi
+          ./configure "$@"
 
       - name: Build project
-        run: make -j 2
-
-      - name: Run test (not with Beagle for now)
-        if: ${{ matrix.beagle != '--with-beagle' }}
-        run: make check
-
-  with-mpi:
-    name: Tests with MPI
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        beagle: [--with-beagle, --without-beagle]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-
-      - name: Install Readline
-        run: |
-          sudo apt-get update
-          sudo apt-get install libreadline-dev
-
-      - name: Install Beagle if needed
-        if: ${{ matrix.beagle == '--with-beagle' }}
-        run: |
-          sudo apt-get update
-          sudo apt-get install libhmsbeagle-dev
-
-      - name: Install MPI if needed
-        run: |
-          sudo apt-get update
-          sudo apt-get install libopenmpi-dev
-
-      - name: Configure project
-        run: ./configure --disable-doc --with-mpi ${{ matrix.beagle }} CC=clang CFLAGS="$( mpicc --showme:compile )" LDFLAGS="$( mpicc --showme:link )"
-
-      - name: Build project
-        run: make -j 2
+        run: make -j "$(nproc)"
 
       - name: Run test (not with Beagle for now)
         if: ${{ matrix.beagle != '--with-beagle' }}
