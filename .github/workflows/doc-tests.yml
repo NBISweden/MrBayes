@@ -2,20 +2,14 @@
 
 name: Run documentation build tests
 
-# Runs only when a change may affect the PDF documents, see code-tests.yml
-# for pull requests and branches.
+# Runs only for pull requests that may affect the PDF documents.
 on:
   pull_request:
-    paths: &doc
+    paths:
       - '.github/workflows/doc-tests.yml'
       - 'Makefile.*'
       - 'configure*'
       - 'doc/**'
-  push:
-    branches:
-      - develop
-      - master
-    paths: *doc
   workflow_dispatch:
 
 permissions:

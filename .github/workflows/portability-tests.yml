@@ -1,0 +1,70 @@
+---
+
+name: Run portability tests
+
+# Builds and tests on other systems than code-tests.yml, and from a release
+# archive.  Nothing that is built is kept.  Runs only for what is merged or
+# pushed to "develop", so that problems are found well before a release.  To
+# test another branch, use "Run workflow" on GitHub.
+on:
+  push:
+    branches:
+      - develop
+    paths-ignore:
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.github/workflows/code-tests.yml'
+      - '.github/workflows/doc-tests.yml'
+      - 'COPYING'
+      - 'INSTALL'
+      - 'NEWS'
+      - 'README'
+      - 'testing/compare-versions.sh'
+      - 'testing/compare/**'
+      - 'website/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Stop earlier runs for the same branch
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      # Show the results for all systems, also if one fails
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-latest
+            target: check
+          - name: Linux on ARM
+            os: ubuntu-26.04-arm
+            target: check
+          - name: Release archive
+            os: ubuntu-latest
+            target: distcheck
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Readline
+        if: ${{ runner.os == 'Linux' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install libreadline-dev
+
+      - name: Configure project
+        run: ./configure
+
+      # This also builds the project
+      - name: Run make ${{ matrix.target }}
+        run: make ${{ matrix.target }}
