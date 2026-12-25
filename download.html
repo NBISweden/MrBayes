@@ -4,86 +4,64 @@
   <meta charset="UTF-8">
   <title>MrBayes | download</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/handheld.css" media=
-  "only screen and (min-device-width:320px) and (max-device-width:568px)">
-  <meta name="viewport" content=
-  "width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
   <header>
-    <h1>MrBayes: Bayesian Inference of Phylogeny</h1>
-
+    <img src="./img/bayes.jpg" alt="">
+    <h1>MrBayes <span>Bayesian Inference of Phylogeny</span></h1>
     <nav>
-      <a href="./index.html">Home</a> <a href="./download.html" class=
-      "selected">Download</a> <a href="./manual.html">Manual</a>
-      <a href="./issues.html">Bug Report</a> <a href=
-      "./authors.html">Authors</a> <a href="./links.html">Links</a>
+      <a href="./index.html">Home</a>
+      <a href="./download.html" class="selected">Download</a>
+      <a href="./manual.html">Manual</a>
+      <a href="./issues.html">Bug Report</a>
+      <a href="./authors.html">Authors</a>
+      <a href="./links.html">Links</a>
     </nav>
-
-    <aside>
-      <a href="http://www.vr.se/"><img src="./img/vr.png" alt=
-      "Vetenskapsradet"></a> <a href="http://www.nrm.se/"><img src=
-      "./img/nrm.gif" alt="Naturhistoriska Riksmuseet"></a> <a href=
-      "http://nbis.se/"><img src="./img/nbis.svg" alt=
-      "National Bioinformatics Infrastructure Sweden (NBIS)"></a>
-      <a href="http://www.nih.gov/"><img src="./img/nih.gif" alt=
-      "National Institutes of Health"></a> <a href=
-      "http://www.nsf.gov/"><img src="./img/nsf.gif" alt=
-      "National Science Foundation"></a>
-    </aside>
   </header>
-
   <main id="download">
-    <h2>Download MrBayes</h2>
-
-    <p>MrBayes may be downloaded as a pre-compiled executable or in
-    source form (recommended).</p>
-
-    <h3>Current release</h3>
-
-    <p>The most recent release version of MrBayes is <a href=
-    "https://github.com/NBISweden/MrBayes/tree/v3.2.8">3.2.8</a>,
-    released Sep 18, 2026.</p>
-
-    <p>The 3.2.8 <a href=
-    "https://github.com/NBISweden/MrBayes/archive/v3.2.8.tar.gz">source
-    code</a> is available for compilation on Unix machines.</p>
-
-    <p>Pre-compiled (provisional) executables are available for Windows
-    (<a href=
-    "https://github.com/NBISweden/MrBayes/releases/download/v3.2.7/MrBayes-3.2.7-WIN.zip">MrBayes-3.2.7-WIN.zip</a>).
-    These are, however, serial versions compiled without the <a href=
-    "https://github.com/beagle-dev/beagle-lib">Beagle</a> library. The
-    serial version works well for smaller analyses but if you plan to
-    run large analyses using many parallel chains, you should use the
-    MPI version instead. Refer to the <a href="manual.html">User
-    Manual</a>, and the <a href=
-    "https://github.com/NBISweden/MrBayes/blob/develop/INSTALL">INSTALL</a>
-    document on GitHub for help with installation of the program.</p>
-
-    <p>MrBayes may also be installed through the Homebrew package
-    manager on macOS, Linux, and Windows Subsystem for Linux (WSL).
-    Please see the <a href=
-    "https://github.com/NBISweden/MrBayes/blob/develop/INSTALL">INSTALL</a>
-    document for instructions.</p>
-
-    <h3>Older releases</h3>
-
-    <p>You can get access to older releases (from release 3.2.0
-    onwards), by browsing the <a href=
-    "https://github.com/NBISweden/MrBayes/releases">releases directory
-    on github</a>.</p>
-
-    <h3>Developer version</h3>
-
-    <p>You may also download cutting edge <a href=
-    "https://github.com/NBISweden/MrBayes/archive/develop.zip">developer
-    version</a> of MrBayes from the <a href=
-    "https://github.com/NBISweden/MrBayes">Git repository</a> hosted at
-    GitHub. Note that you have to compile the code yourself. Read
-    instructions in the <a href=
-    "https://github.com/NBISweden/MrBayes/blob/develop/INSTALL">INSTALL</a>
-    file in the source code repository for further instructions.</p>
+<h2>Download MrBayes</h2>
+<p>MrBayes may be downloaded as source code (recommended), or as a
+program that is ready to use.</p>
+<h3>Latest release</h3>
+<p>The <a
+href="https://github.com/NBISweden/MrBayes/releases/latest">latest
+release</a> is available on GitHub. It has the source code, for building
+MrBayes on Unix systems, and programs for Windows and macOS (Apple
+silicon).</p>
+<p>The programs are built without support for the <a
+href="https://github.com/beagle-dev/beagle-lib">Beagle</a> library and
+without MPI. They work well for smaller analyses, but if you plan to run
+large analyses using many parallel chains, you should use a version with
+MPI instead.</p>
+<p>On macOS, Linux, and Windows Subsystem for Linux (WSL), MrBayes may
+also be installed with the <a href="https://brew.sh/">Homebrew</a>
+package manager. That version supports both Beagle and MPI.</p>
+<p>The <a
+href="https://github.com/NBISweden/MrBayes/blob/master/INSTALL">INSTALL</a>
+document and the <a href="manual.html">manual</a> describe how to
+install the program.</p>
+<h3>Older releases</h3>
+<p>Releases from 3.2.0 onwards are available on the <a
+href="https://github.com/NBISweden/MrBayes/releases">releases page</a>
+on GitHub.</p>
+<h3>Development version</h3>
+<p>You may also download the <a
+href="https://github.com/NBISweden/MrBayes/archive/develop.zip">development
+version</a> (Zip archive) from the <a
+href="https://github.com/NBISweden/MrBayes">Git repository</a> on
+GitHub. You have to compile it yourself, as described in its <a
+href="https://github.com/NBISweden/MrBayes/blob/develop/INSTALL">INSTALL</a>
+document.</p>
   </main>
+  <footer>
+    <div>
+      <a href="http://www.vr.se/"><img src="./img/vr.png" alt="Vetenskapsradet"></a>
+      <a href="http://www.nrm.se/"><img src="./img/nrm.gif" alt="Naturhistoriska Riksmuseet"></a>
+      <a href="http://nbis.se/"><img src="./img/nbis.svg" alt="National Bioinformatics Infrastructure Sweden (NBIS)"></a>
+      <a href="http://www.nih.gov/"><img src="./img/nih.gif" alt="National Institutes of Health"></a>
+      <a href="http://www.nsf.gov/"><img src="./img/nsf.gif" alt="National Science Foundation"></a>
+    </div>
+  </footer>
 </body>
 </html>
