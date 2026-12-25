@@ -1,0 +1,10 @@
+---
+
+# Opens a pull request when there is a new version of an action used in the
+# workflows.  There is nothing else in the project for Dependabot to update.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
