@@ -12,23 +12,24 @@ evaluating the properties and performance of the methods using biological
 data and simulations.
 
 ![John Huelsenbeck](assets/huelsenbeck.jpg) [John
-Huelsenbeck](http://cteg.berkeley.edu/huelsenbeck.html) is Professor at the
-[Center for Theoretical Evolutionary Genomics, University of California,
-Berkeley.](http://cteg.berkeley.edu/) He is interested in theoretical
-phylogenetics, particularly Bayesian estimation of phylogeny, and in the
-genetics of adaptation.
+Huelsenbeck](https://ib.berkeley.edu/people/directory/detail/5485/) is
+Professor of Integrative Biology at the University of California, Berkeley,
+and belongs to its [Center for Theoretical & Evolutionary
+Genomics](https://sites.google.com/berkeley.edu/cteg/home). He is
+interested in theoretical phylogenetics, particularly Bayesian estimation of
+phylogeny, and in the genetics of adaptation.
 
 ![Paul van der Mark](assets/vandermark.jpg) [Paul van der
-Mark](https://rcc.fsu.edu/staff/paul-van-der-mark) is the director of the
-[FSU Research Computing Center](https://rcc.fsu.edu/) at [Florida State
+Mark](https://its.fsu.edu/node/13021) is the director of the [FSU Research
+Computing Center](https://its.fsu.edu/research) at [Florida State
 University](https://www.fsu.edu/). He is interested in computational biology
 and parallel computing.
 
 ![Fredrik Ronquist](assets/ronquist.png) [Fredrik
-Ronquist](https://www.nrm.se/english/researchandcollections/bioinformaticsandgenetics/staffandcontact/fredrikronquist.9003433.html)
-is a Professor in the Dept. of Bioinformatics and Genetics at the [Swedish
-Museum of Natural History](https://www.nrm.se/). His research interests
-include computational Bayesian phylogenetics, hymenopteran systematics and
+Ronquist](https://ronquistlab.github.io/people.html) is a Professor in
+the Dept. of Bioinformatics and Genetics at the [Swedish Museum of Natural
+History](https://www.nrm.se/). His research interests include
+computational Bayesian phylogenetics, hymenopteran systematics and
 evolution, and biodiversity informatics. In addition to the MrBayes project,
 Fredrik is also involved in the [MorphBank](http://www.morphbank.net/)
 project, the [Swedish Taxonomy
