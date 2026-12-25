@@ -5,7 +5,7 @@
 #
 # Usage:
 #
-#	testing/compare.sh path-to-old-mb path-to-new-mb [case ...]
+#	testing/compare-versions.sh path-to-old-mb path-to-new-mb [case ...]
 #
 # Without named cases, all files testing/compare/*.txt are used.
 #
@@ -29,7 +29,7 @@
 #	git worktree add ../release v3.2.10
 #	(cd ../release && ./configure --without-beagle && make)
 #	./configure --without-beagle && make
-#	testing/compare.sh ../release/src/mb src/mb
+#	testing/compare-versions.sh ../release/src/mb src/mb
 #
 # The likelihoods are calculated by different code depending on the
 # options.  To test all of it, repeat the comparison with both programs
