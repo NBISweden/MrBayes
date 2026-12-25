@@ -64,8 +64,9 @@ Current repository directory layout:
     │   └── SMME_paper : Book chapter about MrBayes from 2005
     ├── examples       : Example input data sets
     ├── src            : C source code
-    └── testing        : Tests run by "make check", and a script that
-                         compares the results of two versions of MrBayes
+    ├── testing        : Tests run by "make check", and a script that
+    │                    compares the results of two versions of MrBayes
+    └── website        : Source of the web site
 
 Releases are tagged with "v3.2.0" (etc.) from release 3.2.0 onwards.
 
@@ -77,7 +78,8 @@ development happens on feature branches off the 'develop' branch, which
 are merged back into 'develop' when finished.  This more or less follows
 the "git-flow" branching model.
 
-The 'gh-pages' branch contains the web site (only).
+The 'gh-pages' branch contains the web site as generated from the
+'website' directory (only).
 
 
 MrBayes is no longer actively developed.  Since 2016, after release
