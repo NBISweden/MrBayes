@@ -1,19 +1,38 @@
 ---
 
 name: Run documentation build tests
+
+# Runs only when a change may affect the PDF documents, see code-tests.yml
+# for pull requests and branches.
 on:
+  pull_request:
+    paths: &doc
+      - '.github/workflows/doc-tests.yml'
+      - 'Makefile.*'
+      - 'configure*'
+      - 'doc/**'
   push:
-    paths-ignore:
-      - 'src/**'
-      - 'website/**'
+    branches:
+      - develop
+      - master
+    paths: *doc
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-doc:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
       - name: Install documentation prerequisites
         run: |
@@ -24,4 +43,8 @@ jobs:
         run: ./configure
 
       - name: Build project
-        run: make pdf
+        # The PDF files are in the repository, and are only built if older
+        # than their source.  All files are new here, so remove them first.
+        run: |
+          rm doc/*/*.pdf
+          make pdf
