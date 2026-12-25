@@ -18,7 +18,7 @@ On macOS, Linux, and Windows Subsystem for Linux (WSL), MrBayes may also be
 installed with the [Homebrew](https://brew.sh/) package manager. That version
 supports both Beagle and MPI.
 
-The [INSTALL](https://github.com/NBISweden/MrBayes/blob/develop/INSTALL)
+The [INSTALL](https://github.com/NBISweden/MrBayes/blob/master/INSTALL)
 document and the [manual](manual.html) describe how to install the program.
 
 ### Older releases
@@ -29,8 +29,8 @@ page](https://github.com/NBISweden/MrBayes/releases) on GitHub.
 ### Development version
 
 You may also download the [development
-version](https://github.com/NBISweden/MrBayes/archive/develop.zip) from the
-[Git repository](https://github.com/NBISweden/MrBayes) on GitHub. You have to
-compile it yourself, as described in its
+version](https://github.com/NBISweden/MrBayes/archive/develop.zip) (Zip
+archive) from the [Git repository](https://github.com/NBISweden/MrBayes) on
+GitHub. You have to compile it yourself, as described in its
 [INSTALL](https://github.com/NBISweden/MrBayes/blob/develop/INSTALL)
 document.

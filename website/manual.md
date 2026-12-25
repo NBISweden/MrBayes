@@ -8,8 +8,9 @@ including a quick-start version, discussions of all the models implemented
 in the program, answers to some frequently asked questions, and a list of
 the differences between versions 2 and 3 of the program. In an appendix,
 there is a diagrammatic summary of all the models implemented in the program
-and most of the proposal mechanisms. You can download the manual (pdf)
-[here](https://github.com/NBISweden/MrBayes/blob/develop/doc/manual/Manual_MrBayes_v3.2.pdf).
+and most of the proposal mechanisms. You can download the
+[manual](https://github.com/NBISweden/MrBayes/blob/master/doc/manual/Manual_MrBayes_v3.2.pdf)
+(PDF document).
 
 ### Online Help
 
