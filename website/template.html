@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <title>$pagetitle$</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/handheld.css" media="only screen and (min-device-width:320px) and (max-device-width:568px)">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
   <header>
-    <h1>MrBayes: Bayesian Inference of Phylogeny</h1>
+    <img src="./img/bayes.jpg" alt="">
+    <h1>MrBayes <span>Bayesian Inference of Phylogeny</span></h1>
     <nav>
       <a href="./index.html"$if(index)$ class="selected"$endif$>Home</a>
       <a href="./download.html"$if(download)$ class="selected"$endif$>Download</a>
@@ -18,16 +18,18 @@
       <a href="./authors.html"$if(authors)$ class="selected"$endif$>Authors</a>
       <a href="./links.html"$if(links)$ class="selected"$endif$>Links</a>
     </nav>
-    <aside>
+  </header>
+  <main id="$page$">
+$body$
+  </main>
+  <footer>
+    <div>
       <a href="http://www.vr.se/"><img src="./img/vr.png" alt="Vetenskapsradet"></a>
       <a href="http://www.nrm.se/"><img src="./img/nrm.gif" alt="Naturhistoriska Riksmuseet"></a>
       <a href="http://nbis.se/"><img src="./img/nbis.svg" alt="National Bioinformatics Infrastructure Sweden (NBIS)"></a>
       <a href="http://www.nih.gov/"><img src="./img/nih.gif" alt="National Institutes of Health"></a>
       <a href="http://www.nsf.gov/"><img src="./img/nsf.gif" alt="National Science Foundation"></a>
-    </aside>
-  </header>
-  <main id="$page$">
-$body$
-  </main>
+    </div>
+  </footer>
 </body>
 </html>
