@@ -1,6 +1,16 @@
 Release Note
 
 v3.2.11 (unreleased)
+  * Likelihoods:
+    * Fix wrong likelihoods in builds using SSE (the default), for
+      covarion models for nucleotides and doublet models, and for DNA
+      and protein data when reporting ancestral states or site rates,
+      also for only some of the partitions. The results of such analyses
+      with earlier versions should not be trusted (#347).
+  * Checkpoints:
+    * Continue an analysis with append=yes also when the topology is
+      fixed. This needs a checkpoint file written by this version
+      (#364).
   * Beagle library detection:
     * Test that Beagle can be used before accepting it in "configure".
     * Use the Beagle library pointed out by PKG_CONFIG_PATH in favour of
@@ -22,20 +32,14 @@ v3.2.11 (unreleased)
     * Do not cut quoted names containing spaces at the first space in
       mcmc, sump, sumss, and sumt.
     * Show the reason when a file can't be opened.
-  * Leave out the compiler flags for AVX and FMA when configuring with
-    --disable-sse, and the flag for FMA with --disable-avx.
-  * Fix wrong likelihoods in builds using SSE (the default), for
-    covarion models for nucleotides and doublet models, and for DNA and
-    protein data when reporting ancestral states or site rates, also for
-    only some of the partitions. The results of such analyses with
-    earlier versions should not be trusted (#347).
-  * Add missing arguments when printing some error messages and a warning.
-    Printing them could crash the program.
-  * Show all three values when setting Codoncatfreqs for one of several
-    partitions.
-  * Continue an analysis with append=yes also when the topology is fixed.
-    The checkpoint file had a starting value for the topology, which was
-    refused when reading the file (#364).
+  * Compiler flags:
+    * Leave out the compiler flags for AVX and FMA when configuring with
+      --disable-sse, and the flag for FMA with --disable-avx.
+  * Messages:
+    * Add missing arguments when printing some error messages and a
+      warning. Printing them could crash the program.
+    * Show all three values when setting Codoncatfreqs for one of
+      several partitions.
 
 v3.2.10 (Nov 23 2026)
   * Support CPP relaxed clock model under the FBD prior;
