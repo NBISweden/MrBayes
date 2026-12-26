@@ -33,6 +33,9 @@ v3.2.11 (unreleased)
     Printing them could crash the program.
   * Show all three values when setting Codoncatfreqs for one of several
     partitions.
+  * Continue an analysis with append=yes also when the topology is fixed.
+    The checkpoint file had a starting value for the topology, which was
+    refused when reading the file (#364).
 
 v3.2.10 (Nov 23 2026)
   * Support CPP relaxed clock model under the FBD prior;

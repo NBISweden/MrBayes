@@ -11818,11 +11818,12 @@ if (proc_id == 0)
     MrBayesPrintf (fp,"begin mrbayes;\n");
     MrBayesPrintf (fp, "\tstartvals\n");
 
-    /* first print topology values */
+    /* first print topology values, but not those that are fixed, since the
+       startvals command refuses to set them (see DoStartvalsParm) */
     for (i=0; i<numParams; i++)
         {
         p = &params[i];
-        if (p->paramType == P_TOPOLOGY)
+        if (p->paramType == P_TOPOLOGY && !(p->printParam == NO && strcmp(modelParams[p->relParts[0]].topologyPr,"Fixed") == 0))
             {
             for (j=0; j<numLocalChains; j++)
                 {
