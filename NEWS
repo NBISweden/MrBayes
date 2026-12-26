@@ -11,6 +11,10 @@ v3.2.11 (unreleased)
     * Continue an analysis with append=yes also when the topology is
       fixed. This needs a checkpoint file written by this version
       (#364).
+  * Seeds:
+    * Refuse values of seed and swapseed above 2147483646. They were
+      changed into other numbers, often negative ones, which could crash
+      the program (#332).
   * Beagle library detection:
     * Test that Beagle can be used before accepting it in "configure".
     * Use the Beagle library pointed out by PKG_CONFIG_PATH in favour of
