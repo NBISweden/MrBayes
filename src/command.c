@@ -6270,6 +6270,7 @@ int DoSetParm (char *parmName, char *tkn)
     char        tempStr[100];
     int         tempI;
     RandLong    tempSeed;
+    char        *tempEnd;
 
     if (expecting == Expecting(PARAMETER))
         {
@@ -6600,10 +6601,10 @@ int DoSetParm (char *parmName, char *tkn)
                 expecting = Expecting(NUMBER);
             else if (expecting == Expecting(NUMBER))
                 {
-                tempSeed = strtol (tkn, NULL, 10);
-                if (tempSeed < 1 || tempSeed > 2147483646)
+                tempSeed = strtol (tkn, &tempEnd, 10);
+                if (*tempEnd != '\0' || tempSeed < 1 || tempSeed > MAX_SEED)
                     {
-                    MrBayesPrint ("%s   Error: Seed must be a number between 1 and 2147483646\n", spacer);
+                    MrBayesPrint ("%s   Error: Seed must be a whole number between 1 and %d\n", spacer, MAX_SEED);
                     return (ERROR);
                     }
                 globalSeed = tempSeed;
@@ -6620,10 +6621,10 @@ int DoSetParm (char *parmName, char *tkn)
                 expecting = Expecting(NUMBER);
             else if (expecting == Expecting(NUMBER))
                 {
-                tempSeed = strtol (tkn, NULL, 10);
-                if (tempSeed < 1 || tempSeed > 2147483646)
+                tempSeed = strtol (tkn, &tempEnd, 10);
+                if (*tempEnd != '\0' || tempSeed < 1 || tempSeed > MAX_SEED)
                     {
-                    MrBayesPrint ("%s   Error: Swapseed must be a number between 1 and 2147483646\n", spacer);
+                    MrBayesPrint ("%s   Error: Swapseed must be a whole number between 1 and %d\n", spacer, MAX_SEED);
                     return (ERROR);
                     }
                 swapSeed = tempSeed;

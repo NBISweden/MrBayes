@@ -49,6 +49,11 @@ for seed in seed swapseed; do
 	for value in 0 2147483647 2147483649 4294967297 99999999999999999999; do
 		check "$seed" "$value" 'Error when setting parameter'
 	done
+
+	# These must not be cut to 1 and 2.
+	for value in 1.5 2e9; do
+		check "$seed" "$value" 'Error when setting parameter'
+	done
 done
 
 echo "1..$t"
