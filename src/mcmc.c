@@ -16215,9 +16215,10 @@ void ResetFlips (int chain)
             continue;
         
 #if defined (BEAGLE_ENABLED)
-        if (m->useBeagle == NO ||
-            beagleScalingScheme == MB_BEAGLE_SCALE_ALWAYS ||
-            m->rescaleBeagleAll == YES)
+        if (m->dataType != CONTINUOUS &&
+            (m->useBeagle == NO ||
+             beagleScalingScheme == MB_BEAGLE_SCALE_ALWAYS ||
+             m->rescaleBeagleAll == YES))
             {
             FlipSiteScalerSpace (m, chain);
             if (m->useBeagle == YES && m->rescaleBeagleAll == YES)
@@ -16245,9 +16246,10 @@ void ResetFlips (int chain)
                     {
                     FlipCondLikeSpace (m, chain, p->index);
 #if defined (BEAGLE_ENABLED)
-                    if (m->useBeagle == NO ||
-                        beagleScalingScheme == MB_BEAGLE_SCALE_ALWAYS ||
-                        (m->rescaleBeagleAll == YES && isScalerNode[p->index] == YES))
+                    if (m->dataType != CONTINUOUS &&
+                        (m->useBeagle == NO ||
+                         beagleScalingScheme == MB_BEAGLE_SCALE_ALWAYS ||
+                         (m->rescaleBeagleAll == YES && isScalerNode[p->index] == YES)))
                         FlipNodeScalerSpace (m, chain, p->index);
 #else
                     if (m->dataType != CONTINUOUS)
