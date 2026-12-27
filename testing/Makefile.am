@@ -10,7 +10,7 @@ SH_LOG_DRIVER=	$(NEX_LOG_DRIVER)
 
 SH_LOG_COMPILER=	$(SHELL)
 
-# Used by checkpoints.sh, continuous.sh, filenames.sh and seeds.sh
+# Used by functions.sh
 AM_TESTS_ENVIRONMENT=	\
 	MB='$(abs_top_builddir)/src/mb$(EXEEXT)'; export MB; \
 	TESTS_USE_MPI='$(TESTS_USE_MPI)'; export TESTS_USE_MPI;
@@ -26,6 +26,7 @@ TESTS=	checkpoints.sh \
 
 EXTRA_DIST=	\
 	$(TESTS) \
+	functions.sh \
 	runtests.sh \
 	compare-versions.sh \
 	compare

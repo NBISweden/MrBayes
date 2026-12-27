@@ -2,52 +2,8 @@
 
 # Tests of what values are accepted for the seeds of the random number
 # generators.  See issue 332.
-#
-# Environment variables (set by "make check"):
-#
-#	MB		absolute path of the MrBayes executable
-#	TESTS_USE_MPI	"yes" if MrBayes needs to be run using mpirun
 
-if [ ! -x "$MB" ]; then
-	echo 'Bail out! MB is not set to the path of the MrBayes executable'
-	exit 1
-fi
-
-tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/seeds.XXXXXXXX") || exit 1
-trap 'rm -rf "$tmpdir"' EXIT
-trap 'exit 1' HUP INT TERM
-cd "$tmpdir" || exit 1
-
-t=0	# current test number
-
-# Usage: mb_commands command [command ...]
-# Runs MrBayes on a file containing the given commands, saving its output in the
-# file "output".
-mb_commands () {
-	{
-		printf '#NEXUS\nbegin mrbayes;\n'
-		printf '%s;\n' "$@"
-		printf 'end;\n'
-	} >commands.nex
-
-	if [ "$TESTS_USE_MPI" = yes ]; then
-		mpirun -np 2 -H localhost:2 "$MB" commands.nex
-	else
-		"$MB" commands.nex
-	fi >output 2>&1 </dev/null
-}
-
-# Usage: report status description
-# Prints the result of a test, with the output of MrBayes if it failed.
-report () {
-	t=$(( t + 1 ))
-	if [ "$1" -eq 0 ]; then
-		printf 'ok %d - %s\n' "$t" "$2"
-	else
-		printf 'not ok %d - %s\n' "$t" "$2"
-		sed 's/^/# /' output
-	fi
-}
+. "$(dirname "$0")/functions.sh"
 
 # Usage: check seed value string
 # Sets the seed to the value.  The test succeeds if the output has the string.
