@@ -4515,6 +4515,19 @@ void FreeChainMemory (void)
             m->scalers = NULL;
             }
 
+        if (m->invCondLikes)
+            {
+#   if defined (SSE_ENABLED)
+            if (m->useVec != VEC_NONE)
+                ALIGNEDSAFEFREE (m->invCondLikes);
+            else
+                free (m->invCondLikes);
+#   else
+            free (m->invCondLikes);
+#   endif
+            m->invCondLikes = NULL;
+            }
+
         if (m->clP)
             {
             free (m->clP);
@@ -6871,6 +6884,8 @@ int InitInvCondLikes (void)
                 m->invCondLikes = (CLFlt *) AlignedMalloc (c1 * sizeof(CLFlt), 32);
             else
                 m->invCondLikes = (CLFlt *) AlignedMalloc (c1 * sizeof(CLFlt), 16);
+            if (!m->invCondLikes)
+                return (ERROR);
             for (i=0; i<c1; i++)
                 m->invCondLikes[i] = 0.0f;
             }

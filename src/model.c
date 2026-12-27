@@ -18598,6 +18598,7 @@ int SetModelInfo (void)
         m->condLikes = NULL;
         m->tiProbs = NULL;
         m->scalers = NULL;
+        m->invCondLikes = NULL;
         m->numCondLikes = 0;
         m->numTiProbs = 0;
         m->numScalers = 0;
