@@ -201,9 +201,9 @@ void * AlignedMalloc (size_t size, size_t alignment)
 void *AlignedSafeFree (void *ptr)
 {
 
-#if defined ICC_VEC             /* icc compiler */
+#if defined ICC_SIMD            /* icc compiler */
     _mm_free (ptr);
-#elif defined MS_VCPP_VEC       /* ms visual */
+#elif defined MS_VCPP_SIMD      /* ms visual */
     _aligned_free (ptr);
 #else
     free (ptr);
