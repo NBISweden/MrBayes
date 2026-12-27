@@ -9414,22 +9414,23 @@ int GetNumPartDivisions (int n)
         if (partitionId[i][n] > maxDiv)
             maxDiv = partitionId[i][n];
 
-    divFound = (int *) SafeCalloc (maxDiv, sizeof(int));
+    /* divisions are numbered from 1 to maxDiv */
+    divFound = (int *) SafeCalloc ((size_t)maxDiv + 1, sizeof(int));
     
-    for (i=0; i<maxDiv; i++)
+    for (i=0; i<=maxDiv; i++)
         divFound[i] = NO;
     
     for (i=0; i<numChar; i++)
         divFound[partitionId[i][n]] = YES;
         
     numDivs = 0;
-    for (i=0; i<maxDiv; i++)
+    for (i=1; i<=maxDiv; i++)
         if (divFound[i] == YES)
             numDivs++;
     
     free (divFound);
 
-    return (numDivs + 1);
+    return (numDivs);
 }
 
 
