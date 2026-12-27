@@ -180,8 +180,9 @@ Start the program with, for example,
 
     mpirun -np 4 mb
 
-The number of processes (4 in the example) can't be larger than the
-total number of chains in the analysis.
+The total number of chains in the analysis must be a multiple of the
+number of processes (4 in the example).  It is eight by default, in two
+runs with four chains each.
 
 
 Using the GNU Readline library

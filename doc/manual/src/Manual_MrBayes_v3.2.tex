@@ -4532,14 +4532,14 @@ code. It is not difficult, if you are willing to run a few commands from a conso
 chapter \ref{advancedTopics} for detailed instructions.
 
 The MPI version of MrBayes farms out each chain to a different core or processor on your computer
-or computer cluster. To use MPI efficiently, you should make sure that the number of chains in your
-analysis is a multiple of the number of cores or processors on your system. For instance, assume
-you are running four runs with four chains each, giving a total of 16 chains. Compared to the
-serial version of MrBayes, which uses just a single processor or core for this analysis, the MPI
-version can run the analysis almost twice as fast if it has access to two cores, almost four times
-as fast if it has access to four cores, and almost 16 times as fast if it has access to 16 cores.
-This is the maximum speedup; you will not be able to run the analysis on more cores than there are
-chains in the analysis.
+or computer cluster. The total number of chains in your analysis must be a multiple of the number
+of MPI processes that you start, or MrBayes will refuse to run. For instance, assume you are
+running four runs with four chains each, giving a total of 16 chains. Compared to the serial
+version of MrBayes, which uses just a single processor or core for this analysis, the MPI version
+can run the analysis almost twice as fast if it has access to two cores, almost four times as fast
+if it has access to four cores, and almost 16 times as fast if it has access to 16 cores. This is
+the maximum speedup; you will not be able to run the analysis on more cores than there are chains
+in the analysis.
 
 The MPI version of MrBayes can use the BEAGLE library. However, modern computers almost always have
 more cores than GPUs. This means that BEAGLE may not help much in an MPI setting unless you are
@@ -4566,8 +4566,9 @@ eight chains, which the MPI version will farm out to different processors. The s
 linear with the number of processors. Assume, for instance, that you want to run an analysis with
 four runs and four chains for a total of 16 chains. Compared to the serial version, this analysis
 will run almost twice as fast on two processors, almost four times as fast on four processors, and
-almost sixteen times as fast on sixteen processors. MrBayes will refuse to use more processors than
-the total number of chains, as there is no additional speedup beyond this point.
+almost sixteen times as fast on sixteen processors. MrBayes will refuse to run unless the total
+number of chains is a multiple of the number of processors. The largest possible speedup is
+therefore reached with one processor for each chain.
 
 The MPI version will run both on clusters and on single machines with multicore CPUs, provided that
 the system supports MPI. The dominant current implementation of MPI is Open MPI, which runs on most
