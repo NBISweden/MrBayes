@@ -152,7 +152,7 @@ MrBFlt      tempStateFreqs[200], tempAaModelPrs[10];
 char        colonPr[100], clockPr[30];
 
 /* parser flags and variables shared with command.c */
-extern int  fromI, toJ, foundDash, foundExp, foundEqual, isNegative;
+extern int  fromI, foundDash, foundExp, foundEqual, isNegative;
 
 /* other local variables (this file) */
 MrBFlt          empiricalFreqs[200];         /* empirical base frequencies for partition                 */
@@ -2877,7 +2877,7 @@ int DoLink (void)
 
 int DoLinkParm (char *parmName, char *tkn)
 {
-    int         i, j, tempInt;
+    int         i, j;
 
     if (defMatrix == NO)
         {
@@ -2901,19 +2901,8 @@ int DoLinkParm (char *parmName, char *tkn)
         {
         expecting = Expecting(LEFTPAR);
         }
-    else if (expecting == Expecting(LEFTPAR))
-        {
-        /* initialize tempLinkUnlinkVec to no */
-        for (i=0; i<numCurrentDivisions; i++)
-            tempLinkUnlinkVec[i] = NO;
-        fromI = toJ = -1;
-        foundDash = NO;
-        expecting = Expecting(NUMBER) | Expecting(ALPHA);
-        }
     else if (expecting == Expecting(RIGHTPAR))
         {
-        if (fromI != -1)
-            tempLinkUnlinkVec[fromI-1] = YES;
         /* now copy tempLinkUnlinkVec to appropriate row of tempLinkUnlink */
         if (!strcmp(parmName, "Tratio"))
             {
@@ -3077,56 +3066,7 @@ int DoLinkParm (char *parmName, char *tkn)
         
         expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
         }
-    else if (expecting == Expecting(COMMA))
-        {
-        foundComma = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else if (expecting == Expecting(ALPHA))
-        {
-        if (IsSame ("All", tkn) == DIFFERENT)
-            {
-            MrBayesPrint ("%s   Do not understand delimiter \"%s\"\n", spacer, tkn);
-            return (ERROR);
-            }
-        for (i=0; i<numCurrentDivisions; i++)
-            tempLinkUnlinkVec[i] = YES;
-        expecting  = Expecting(RIGHTPAR);
-        }
-    else if (expecting == Expecting(NUMBER))
-        {
-        sscanf (tkn, "%d", &tempInt);
-        if (tempInt > numCurrentDivisions)
-            {
-            MrBayesPrint ("%s   Partition delimiter is too large\n", spacer);
-            return (ERROR);
-            }
-        if (fromI == -1)
-            fromI = tempInt;
-        else if (fromI != -1 && toJ == -1 && foundDash == YES && foundComma == NO)
-            {
-            toJ = tempInt;
-            for (i=fromI-1; i<toJ; i++)
-                tempLinkUnlinkVec[i] = YES;
-            fromI = toJ = -1;
-            foundDash = NO;
-            }
-        else if (fromI != -1 && toJ == -1 && foundDash == NO && foundComma == YES)
-            {
-            tempLinkUnlinkVec[fromI-1] = YES;
-            fromI = tempInt;
-            foundComma = NO;
-            }
-        expecting  = Expecting(COMMA);
-        expecting |= Expecting(DASH);
-        expecting |= Expecting(RIGHTPAR);
-        }
-    else if (expecting == Expecting(DASH))
-        {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
+    else if (ReadListToken (tkn, tempLinkUnlinkVec, numCurrentDivisions) == ERROR)
         return (ERROR);
 
     return (NO_ERROR);
@@ -7430,11 +7370,8 @@ int DoPrsetParm (char *parmName, char *tkn)
                 }
             else if (expecting == Expecting(LEFTPAR))
                 {
-                for (i=0; i<numDefinedConstraints; i++)
-                    tempActiveConstraints[i] = NO;
-                fromI = toJ = -1;
-                foundDash = foundComma = NO;
-                expecting = Expecting(NUMBER) | Expecting(ALPHA);
+                if (ReadListToken (tkn, tempActiveConstraints, numDefinedConstraints) == ERROR)
+                    return (ERROR);
                 }
             else if (expecting == Expecting(NUMBER))
                 {
@@ -7451,40 +7388,8 @@ int DoPrsetParm (char *parmName, char *tkn)
                         MrBayesPrint ("%s   No constraints have been defined\n", spacer);
                         return (ERROR);
                         }
-                    sscanf (tkn, "%d", &tempInt);
-                    if (tempInt > numDefinedConstraints)
-                        {
-                        MrBayesPrint ("%s   Constraint number is too large\n", spacer);
+                    if (ReadListToken (tkn, tempActiveConstraints, numDefinedConstraints) == ERROR)
                         return (ERROR);
-                        }
-                    if (fromI == -1)
-                        {
-                        if (foundDash == YES)
-                            {
-                            MrBayesPrint ("%s   Unexpected dash\n", spacer);
-                            return (ERROR);
-                            }
-                        fromI = tempInt;
-                        tempActiveConstraints[fromI-1] = YES;
-                        }
-                    else if (fromI != -1 && toJ == -1 && foundDash == YES && foundComma == NO)
-                        {
-                        toJ = tempInt;
-                        //for (i=fromI-1; i<toJ; i++)
-                        for (i=fromI; i<toJ; i++)
-                            tempActiveConstraints[i] = YES;
-                        fromI = toJ = -1;
-                        foundDash = NO;
-                        }
-                    else if (fromI != -1 && toJ == -1 && foundDash == NO && foundComma == YES)
-                        {
-                        fromI = tempInt;
-                        tempActiveConstraints[fromI-1] = YES;
-                        foundComma = NO;
-                        }
-                    expecting  = Expecting(COMMA);
-                    expecting |= Expecting(DASH);
-                    expecting |= Expecting(RIGHTPAR);
                     }
                 else /* if (!strcmp(modelParams[i].topologyPr,"Fixed")) */
                     {
@@ -7509,14 +7414,11 @@ int DoPrsetParm (char *parmName, char *tkn)
                     }
                 }
             else if (expecting == Expecting(COMMA))
-                {
-                foundComma = YES;
                 expecting = Expecting(NUMBER) | Expecting(ALPHA);
-                }
             else if (expecting == Expecting(DASH))
                 {
-                foundDash = YES;
-                expecting = Expecting(NUMBER);
+                if (ReadListToken (tkn, tempActiveConstraints, numDefinedConstraints) == ERROR)
+                    return (ERROR);
                 }
             else if (expecting == Expecting(RIGHTPAR))
                 {
