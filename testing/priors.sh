@@ -369,6 +369,42 @@ analyse 'Birth-death model' data 200000 \
 check_mean 'Birth-death model: mean speciation rate' net_speciation 0.43 0.73
 check_mean 'Birth-death model: mean extinction rate' relative_extinction 0.64 0.77
 
+# The taxon "c" is a fossil, and should be an ancestor of "a" in 0.393 of the
+# trees, and next to it in the rest.
+
+analyse 'Fossilized birth-death model, fixed rates' data 200000 \
+	'delete d e f' \
+	'lset nst=1' \
+	'calibrate c=fixed(0.8)' \
+	'constraint group = a c' \
+	'prset brlenspr=clock:fossilization treeagepr=fixed(1)' \
+	'prset statefreqpr=fixed(equal) topologypr=constraints(group)' \
+	'prset nodeagepr=calibrated speciationpr=fixed(1)' \
+	'prset extinctionpr=fixed(0.9) fossilizationpr=fixed(0.1)'
+check_mean 'Fossilized birth-death model, fixed rates: proportion of ancestors' pr_fossil_ancestor 0.34 0.45
+
+# Without fixed rates, their means should be 0.31, 0.69 and 0.31, for the same
+# reason as above.  The fossil should be an ancestor of "a" or "b" in 0.717 of
+# the trees.  In 0.193 of them, "a" and "b" should be closest to each other, and
+# in 0.403, "a" and the fossil.
+
+analyse 'Fossilized birth-death model' data 400000 \
+	'delete d e f' \
+	'lset nst=1' \
+	'calibrate c=fixed(0.5)' \
+	'prset brlenspr=clock:fossilization treeagepr=fixed(1)' \
+	'prset statefreqpr=fixed(equal) nodeagepr=calibrated' \
+	'prset speciationpr=exponential(1) extinctionpr=beta(3,1)' \
+	'prset fossilizationpr=beta(1,3)' \
+	'propset Slider(Net_speciation)$prob=50 Slider(Relative_extinction)$prob=50' \
+	'propset Slider(Relative_fossilization)$prob=50'
+check_mean 'Fossilized birth-death model: mean speciation rate' net_speciation 0.2 0.43
+check_mean 'Fossilized birth-death model: mean extinction rate' relative_extinction 0.61 0.77
+check_mean 'Fossilized birth-death model: mean fossilization rate' relative_fossilization 0.22 0.4
+check_mean 'Fossilized birth-death model: proportion of ancestors' pr_fossil_ancestor 0.66 0.78
+check_group 'Fossilized birth-death model: proportion of trees with "a" and "b" together' '**.' 0.193
+check_group 'Fossilized birth-death model: proportion of trees with "a" and fossil together' '*.*' 0.403
+
 # The mean age of a coalescent tree with n taxa is 4 N (1 - 1 / n), so it should
 # be 3.33 here.
 
