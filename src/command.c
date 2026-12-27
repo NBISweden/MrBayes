@@ -6269,6 +6269,8 @@ int DoSetParm (char *parmName, char *tkn)
     int         index;
     char        tempStr[100];
     int         tempI;
+    RandLong    tempSeed;
+    char        *tempEnd;
 
     if (expecting == Expecting(PARAMETER))
         {
@@ -6599,13 +6601,13 @@ int DoSetParm (char *parmName, char *tkn)
                 expecting = Expecting(NUMBER);
             else if (expecting == Expecting(NUMBER))
                 {
-                sscanf (tkn, "%d", &tempI);
-                if (tempI == 0 || tempI == 2147483647)
+                tempSeed = strtol (tkn, &tempEnd, 10);
+                if (*tempEnd != '\0' || tempSeed < 1 || tempSeed > MAX_SEED)
                     {
-                    MrBayesPrint ("%s   Error: Seed can be any natural number except 0 and 2147483647\n", spacer);
+                    MrBayesPrint ("%s   Error: Seed must be a whole number between 1 and %d\n", spacer, MAX_SEED);
                     return (ERROR);
                     }
-                globalSeed = tempI;
+                globalSeed = tempSeed;
                 MrBayesPrint ("%s   Setting seed to %ld\n", spacer, globalSeed);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
@@ -6619,13 +6621,13 @@ int DoSetParm (char *parmName, char *tkn)
                 expecting = Expecting(NUMBER);
             else if (expecting == Expecting(NUMBER))
                 {
-                sscanf (tkn, "%d", &tempI);
-                if (tempI == 0 || tempI == 2147483647)
+                tempSeed = strtol (tkn, &tempEnd, 10);
+                if (*tempEnd != '\0' || tempSeed < 1 || tempSeed > MAX_SEED)
                     {
-                    MrBayesPrint ("%s   Error: Swapseed can be any natural number except 0 and 2147483647\n", spacer);
+                    MrBayesPrint ("%s   Error: Swapseed must be a whole number between 1 and %d\n", spacer, MAX_SEED);
                     return (ERROR);
                     }
-                swapSeed = tempI;
+                swapSeed = tempSeed;
                 MrBayesPrint ("%s   Setting swapseed to %ld\n", spacer, swapSeed);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }

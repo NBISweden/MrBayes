@@ -474,6 +474,7 @@ typedef float CLFlt;        /* single-precision float used for cond likes (CLFlt
 #define MAX_NUM_USERTREES       200     /* maximum number of user trees MrBayes will read */
 #define MAX_CHAINS              256     /* maximum number of chains you can run actually only half of it because of m->lnLike[MAX_CHAINS] */
 #define MAX_STD_STATES          24      // 0-9 A-N
+#define MAX_SEED                2147483646 /* largest seed that RandomNumber() can use */
 
 // #define PARAM_NAME_SIZE      400
 

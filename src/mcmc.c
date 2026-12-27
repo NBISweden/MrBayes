@@ -2343,6 +2343,10 @@ int DoMcmc (void)
     seed = globalSeed + (proc_id + 1);
     if (seed < 0)
         seed = -seed;
+    /* continue from 1 after the largest seed (RandomNumber() returns 1.0 every time
+       if the seed is one larger than that) */
+    if (seed > MAX_SEED)
+        seed -= MAX_SEED;
 #   else
     seed = globalSeed;
 #   endif
