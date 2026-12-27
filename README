@@ -43,8 +43,9 @@ Refer to the document called "INSTALL" for further information.
 Using MrBayes:
 
 Start the program with "mb" and type "help" for a list of its commands.
-The manual is in "doc/manual", and there are example data sets in
-"examples".
+On a Unix system, "man mb" describes how to run the program and the
+files that it creates.  The manual is in "doc/manual", and there are
+example data sets in "examples".
 
 The command "citations" shows what to cite if you publish results
 obtained using MrBayes.
@@ -63,7 +64,7 @@ Current repository directory layout:
     │   ├── manual     : The manual
     │   └── SMME_paper : Book chapter about MrBayes from 2005
     ├── examples       : Example input data sets
-    ├── src            : C source code
+    ├── src            : C source code, and the Unix manual for "mb"
     ├── testing        : Tests run by "make check", and a script that
     │                    compares the results of two versions of MrBayes
     └── website        : Source of the web site
