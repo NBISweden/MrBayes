@@ -5,7 +5,8 @@
 #	. "$(dirname "$0")/functions.sh"
 #
 # This also creates a temporary directory and makes it the current directory.
-# The directory is removed when the script ends.
+# The directory is removed when the script ends.  The variable "examples" has
+# the path of the directory with example data.
 #
 # Environment variables (set by "make check"):
 #
@@ -33,6 +34,7 @@ cleanup () {
 pid=	# process ID of MrBayes, or mpirun, while running
 t=0	# current test number
 
+examples=$(cd "$(dirname "$0")/../examples" && pwd) || exit 1
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/$(basename "$0" .sh).XXXXXXXX") || exit 1
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
