@@ -1,5 +1,7 @@
 bin_PROGRAMS=	mb
 
+dist_man_MANS=	mb.1
+
 mb_SOURCES=	\
 	bayes.c \
 	bayes.h \

@@ -1,0 +1,240 @@
+.Dd December 27, 2026
+.Dt MB 1
+.Os
+.Sh NAME
+.Nm mb
+.Nd Bayesian inference of phylogeny
+.Sh SYNOPSIS
+.Nm mb
+.Op Fl i
+.Op Ar
+.Nm mb
+.Fl h | v
+.Sh DESCRIPTION
+MrBayes estimates phylogenetic trees and the parameters of evolutionary
+models from aligned sequences and other types of characters.
+It uses Markov chain Monte Carlo (MCMC) methods to sample from the
+posterior probability distribution of the trees and parameters.
+.Pp
+The
+.Nm
+utility executes each
+.Ar file
+in the order given.
+The files are in NEXUS format.
+A
+.Ic data
+block contains the characters, and a
+.Ic mrbayes
+block contains commands, each ending with a semicolon.
+These blocks may be in the same file or in different files.
+.Pp
+If any files are given,
+.Nm
+exits after executing the last one, or at the first error.
+It does not ask any questions, and overwrites the results of earlier
+analyses if the names of the files are the same.
+.Pp
+If no files are given, or if the
+.Fl i
+option is used,
+.Nm
+is interactive.
+After executing any files, it reads commands from the standard input, one
+on each line, until the
+.Ic quit
+command or the end of the input.
+It continues after errors, and asks before overwriting results.
+At the end of an analysis, it asks whether to continue the analysis for
+more generations.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl h
+Show a summary of the options and exit.
+.It Fl i
+Be interactive also when files are given.
+.It Fl v
+Show the version of MrBayes and what optional features it was built with,
+such as MPI and the Beagle library, and exit.
+.El
+.Pp
+The most common commands are listed below, in the order they are usually
+needed.
+Names of commands and parameters are not case-sensitive, and may be
+shortened if they are still unique.
+.Bl -tag -width Ds
+.It Ic execute Ar file
+Read data and execute commands from
+.Ar file .
+.It Ic lset Ar parameter Ns = Ns Ar value ...
+Set the type of evolutionary model.
+.It Ic prset Ar parameter Ns = Ns Ar value ...
+Set the prior probability distributions of the parameters of the model.
+.It Ic mcmc Op Ar parameter Ns = Ns Ar value ...
+Run the analysis.
+The
+.Cm ngen
+parameter is the number of generations.
+.It Ic sump
+Summarize the sampled values of the parameters of the model.
+.It Ic sumt
+Summarize the sampled trees, and construct a consensus tree.
+.It Ic help Op Ar command
+List all commands, or describe
+.Ar command
+and show the current values of its parameters.
+.It Ic citations
+List papers to cite when publishing results.
+.It Ic quit
+Exit.
+.El
+.Sh FILES
+The names of files with results start with the name of the data file,
+including any directory, or with the name given by the
+.Cm filename
+parameter of the
+.Ic mcmc
+command.
+The most important files are:
+.Pp
+.Bl -tag -width "name.con.treXX" -compact
+.It Ar name Ns Pa .run Ns Ar N Ns Pa .p
+Parameters sampled by run number
+.Ar N .
+There are two runs by default.
+With only one run, the name is
+.Ar name Ns Pa .p .
+.It Ar name Ns Pa .run Ns Ar N Ns Pa .t
+Trees sampled by run number
+.Ar N ,
+named as above.
+.It Ar name Ns Pa .mcmc
+Acceptance rates and convergence diagnostics.
+.It Ar name Ns Pa .ckp
+Checkpoint, needed for continuing the analysis later with
+.Ql mcmc append=yes .
+.It Ar name Ns Pa .lstat
+Estimated marginal likelihoods, from
+.Ic sump .
+.It Ar name Ns Pa .pstat
+Summary of the parameters, from
+.Ic sump .
+.It Ar name Ns Pa .con.tre
+Consensus tree, from
+.Ic sumt .
+.It Ar name Ns Pa .trprobs
+Sampled trees and their posterior probabilities, from
+.Ic sumt .
+.It Ar name Ns Pa .parts
+Key to the numbers of the taxon bipartitions in the following two files,
+from
+.Ic sumt .
+.It Ar name Ns Pa .tstat
+Posterior probabilities of the bipartitions, from
+.Ic sumt .
+.It Ar name Ns Pa .vstat
+Summary of branch lengths and other branch and node parameters, from
+.Ic sumt .
+.El
+.Sh EXIT STATUS
+.Ex -std mb
+.Pp
+When interactive, errors in commands do not affect the exit status, unless
+.Ql set quitonerror=yes
+is used.
+.Nm
+then exits at the first error.
+.Sh EXAMPLES
+Analyze
+.Pa primates.nex ,
+one of the example files distributed with MrBayes, using the GTR model
+with gamma-distributed rates across sites:
+.Bd -literal -offset indent
+$ mb -i primates.nex
+MrBayes > lset nst=6 rates=gamma
+MrBayes > mcmc ngen=20000
+MrBayes > sump
+MrBayes > sumt
+MrBayes > quit
+.Ed
+.Pp
+To do the same without interaction, write the commands in another file,
+here called
+.Pa batch.nex :
+.Bd -literal -offset indent
+#NEXUS
+begin mrbayes;
+    execute primates.nex;
+    lset nst=6 rates=gamma;
+    mcmc ngen=20000;
+    sump;
+    sumt;
+end;
+.Ed
+.Pp
+Run it in the background, and save the output in
+.Pa log.txt :
+.Pp
+.Dl $ mb batch.nex >log.txt &
+.Pp
+Do this using four processes, if
+.Nm
+was built with MPI:
+.Pp
+.Dl $ mpirun -np 4 mb batch.nex >log.txt &
+.Pp
+The total number of chains in the analysis must be a multiple of the
+number of processes.
+It is eight by default, in two runs with four chains each.
+.Pp
+To later continue the analysis up to 50000 generations, change the
+.Ic mcmc
+command in
+.Pa batch.nex
+and run it again:
+.Pp
+.Dl mcmc ngen=50000 append=yes;
+.Sh SEE ALSO
+The manual,
+.Pa Manual_MrBayes_v3.2.pdf ,
+is distributed with MrBayes and has tutorials and descriptions of the
+models.
+It is also available at
+.Lk http://mrbayes.net/ .
+.Rs
+.%A David R. Maddison
+.%A David L. Swofford
+.%A Wayne P. Maddison
+.%T "NEXUS: An Extensible File Format for Systematic Information"
+.%J Systematic Biology
+.%V 46
+.%P pp. 590\(en621
+.%D 1997
+.Re
+.Sh HISTORY
+John Huelsenbeck wrote the first version of MrBayes in 2000.
+The work on version 3 started in 2002.
+Since 2016, MrBayes has been maintained by National Bioinformatics
+Infrastructure Sweden (NBIS).
+.Sh AUTHORS
+.An -nosplit
+.An John P. Huelsenbeck ,
+.An Fredrik Ronquist ,
+.An Paul van der Mark ,
+.An Maxim Teslenko ,
+and
+.An Chi Zhang .
+.Sh CAVEATS
+If
+.Nm
+was built without MPI,
+.Ql mpirun
+starts several copies of the same analysis, which overwrite each other's
+files.
+Use
+.Ql mb -v
+to see whether MPI is among the features.
+.Sh BUGS
+Report bugs at
+.Lk https://github.com/NBISweden/MrBayes/issues .

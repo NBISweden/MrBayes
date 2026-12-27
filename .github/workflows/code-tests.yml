@@ -19,6 +19,7 @@ on:
       - 'NEWS'
       - 'README'
       - 'doc/**'
+      - 'src/mb.1'
       - 'testing/compare-versions.sh'
       - 'testing/compare/**'
       - 'website/**'

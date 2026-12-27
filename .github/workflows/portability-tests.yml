@@ -21,6 +21,7 @@ on:
       - 'INSTALL'
       - 'NEWS'
       - 'README'
+      - 'src/mb.1'
       - 'testing/compare-versions.sh'
       - 'testing/compare/**'
       - 'website/**'
