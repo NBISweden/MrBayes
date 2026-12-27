@@ -12,7 +12,9 @@ on:
       - develop
     paths-ignore:
       - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE/**'
       - '.github/dependabot.yml'
+      - '.github/pull_request_template.md'
       - '.github/workflows/code-tests.yml'
       - '.github/workflows/doc-tests.yml'
       - 'COPYING'
