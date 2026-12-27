@@ -1,0 +1,91 @@
+---
+
+name: Bug report
+description: Report a bug that you have come across when using or installing MrBayes
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please report only bugs that occur in the [latest release](https://github.com/NBISweden/MrBayes/releases/latest) or in newer development code.
+
+        Give the issue a title that says what goes wrong, such as "`sumt` crashes when a taxon is deleted".
+
+  - type: checkboxes
+    id: ai
+    attributes:
+      label: Use of AI
+      description: If you can't tick this box, use [the form for AI-generated bug reports](https://github.com/NBISweden/MrBayes/issues/new?template=2-ai-generated-bug-report.yml) instead. Using AI only to translate or correct your own text is fine.
+      options:
+        - label: No AI tool was used to find this bug or to write this report.
+          required: true
+
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happens?
+      description: Include the exact error message or output, if there is any.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the bug?
+      description: |
+        List all commands, in order, including how you start MrBayes. If the bug doesn't occur every time, set `seed` and `swapseed` to values that show it.
+
+        If MrBayes can't be installed or compiled, list the commands that you used for that instead.
+      placeholder: |
+        1. mpirun -np 4 mb
+        2. set seed=1 swapseed=1
+        3. execute mydata.nex
+        4. mcmc ngen=10000
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Input files
+      description: |
+        Attach the data and command files needed to reproduce the bug, as small as you can make them. We can rarely fix a bug that we can't reproduce.
+
+        GitHub doesn't accept files named `.nex`. Add `.txt` to the name, or make a Zip archive. Anyone can read what you attach, so don't include data that you can't share.
+
+  - type: textarea
+    id: version
+    attributes:
+      label: Version of MrBayes
+      description: Paste the output of the command `version` in MrBayes, or of `mb -v`. If MrBayes doesn't start, write the version number.
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      placeholder: Ubuntu 26.04 on x86-64
+    validations:
+      required: true
+
+  - type: input
+    id: installation
+    attributes:
+      label: How did you install MrBayes?
+      placeholder: Compiled from source, program from the releases page, Homebrew, Conda, ...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: testing
+    attributes:
+      label: Testing
+      options:
+        - label: I can compile MrBayes from source code to test a fix.

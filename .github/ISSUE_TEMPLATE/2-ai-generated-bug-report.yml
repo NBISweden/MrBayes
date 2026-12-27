@@ -1,0 +1,120 @@
+---
+
+name: AI-generated bug report
+description: You must use this form if an AI tool found the bug or wrote any part of the report. The requirements are much higher.
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## The standard is much higher for AI-generated reports
+
+        An AI tool can write a convincing report in a minute, whether or not the bug is real. Checking it can take us hours. We therefore expect you to have done that checking before you submit the report.
+
+        **We close reports that don't meet every requirement below, without investigating them.**
+
+  - type: checkboxes
+    id: requirements
+    attributes:
+      label: Requirements
+      options:
+        - label: I have run MrBayes myself and seen this bug occur, with the current code on the `develop` branch.
+          required: true
+        - label: All output in this report is copied from those runs. None of it is written, shortened or changed by an AI tool.
+          required: true
+        - label: I understand the bug, and will answer questions about it myself, in my own words.
+          required: true
+        - label: I have searched the open and closed issues, and the bug has not been reported before.
+          required: true
+        - label: This report is about one bug only, and I have no other AI-generated report open.
+          required: true
+
+  - type: textarea
+    id: ai
+    attributes:
+      label: Use of AI
+      description: Which tools did you use, and for what? For example, for finding the bug, for writing the input file or for writing parts of this report.
+    validations:
+      required: true
+
+  - type: textarea
+    id: observed
+    attributes:
+      label: The bug, in your own words
+      description: Say what happens and what should happen instead. Write this yourself, in a few sentences. Do not paste text from an AI tool.
+    validations:
+      required: true
+
+  - type: textarea
+    id: effect
+    attributes:
+      label: Effect on real analyses
+      description: |
+        Describe a realistic analysis that crashes or gives wrong results because of this bug.
+
+        If you only know that the bug occurs with input made to trigger it, or only see it with a tool such as AddressSanitizer, say so.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the bug?
+      description: List every command, in order, from `configure` to the one that shows the bug. Set `seed` and `swapseed` if the analysis uses random numbers.
+      placeholder: |
+        1. ./configure --without-beagle
+        2. make
+        3. src/mb example.nex
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Input files
+      description: |
+        Attach the smallest input that shows the bug. Remove every command, taxon and character that isn't needed.
+
+        GitHub doesn't accept files named `.nex`. Add `.txt` to the name, or make a Zip archive. If no input file is needed, say so.
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Complete output
+      description: Paste everything that MrBayes prints when you follow the steps above, from start to end.
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Git commit
+      description: The commit on the `develop` branch that you tested, from `git rev-parse HEAD`.
+    validations:
+      required: true
+
+  - type: textarea
+    id: version
+    attributes:
+      label: Version of MrBayes
+      description: Paste the output of `mb -v` for the program that you tested.
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      placeholder: Ubuntu 26.04 on x86-64
+    validations:
+      required: true
+
+  - type: textarea
+    id: cause
+    attributes:
+      label: Cause in the source code
+      description: Optional. Only include an explanation or a suggested fix that you have tested, and say how you tested it.
