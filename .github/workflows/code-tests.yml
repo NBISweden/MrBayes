@@ -9,7 +9,9 @@ on:
   pull_request:
     paths-ignore:
       - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE/**'
       - '.github/dependabot.yml'
+      - '.github/pull_request_template.md'
       - '.github/workflows/doc-tests.yml'
       - '.github/workflows/portability-tests.yml'
       - 'COPYING'
