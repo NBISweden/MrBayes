@@ -173,6 +173,30 @@ end;
 END_TREE
 cp restriction.tre standard.tre
 
+sed 's/datatype=restriction/datatype=standard/' restriction.nex >binary.nex
+cp restriction.tre binary.tre
+
+cp restriction.nex directional.nex
+cat >directional.tre <<'END_TREE'
+#NEXUS
+begin trees;
+	tree given = [&R] (((a:0.1,b:0.2):0.3,c:0.4):0.2,(d:0.5,e:0.6):0.7);
+end;
+END_TREE
+
+check_likelihood 'DNA, Jukes-Cantor model' -5796.3562 replicase \
+	'lset nst=1 rates=gamma' \
+	'prset statefreqpr=fixed(equal) shapepr=fixed(0.5)'
+
+check_likelihood 'DNA, F81 model' -6039.8654 replicase \
+	'lset nst=1 rates=gamma' \
+	'prset statefreqpr=fixed(0.1,0.2,0.3,0.4) shapepr=fixed(0.5)'
+
+check_likelihood 'DNA, HKY model' -6024.6565 replicase \
+	'lset nst=2 rates=gamma' \
+	'prset tratiopr=fixed(4) statefreqpr=fixed(0.1,0.2,0.3,0.4)' \
+	'prset shapepr=fixed(0.5)'
+
 check_likelihood 'DNA, GTR model with invariable sites' -6268.0018 replicase \
 	'lset nst=6 rates=invgamma' \
 	'prset revmatpr=fixed(1,2,3,4,5,6) statefreqpr=fixed(0.1,0.2,0.3,0.4)' \
@@ -195,16 +219,119 @@ check_likelihood 'DNA, codon model' -5636.6783 replicase \
 	'lset nucmodel=codon nst=2 omegavar=equal' \
 	'prset tratiopr=fixed(4) omegapr=fixed(0.3) statefreqpr=fixed(equal)'
 
+check_likelihood 'DNA, codon model with positive selection (Ny98)' -5578.8970 replicase \
+	'lset nucmodel=codon nst=2 omegavar=ny98' \
+	'prset ny98omega1pr=fixed(0.1) ny98omega3pr=fixed(3)' \
+	'prset codoncatfreqs=fixed(0.5,0.3,0.2)' \
+	'prset tratiopr=fixed(4) statefreqpr=fixed(equal)'
+
+check_likelihood 'DNA, codon model with three classes (M3)' -5501.0054 replicase \
+	'lset nucmodel=codon nst=2 omegavar=m3' \
+	'prset m3omegapr=fixed(0.1,0.5,2) codoncatfreqs=fixed(0.5,0.3,0.2)' \
+	'prset tratiopr=fixed(4) statefreqpr=fixed(equal)'
+
 check_likelihood 'Protein, WAG model' -2823.8382 replicase \
 	'lset nucmodel=protein rates=gamma' \
 	'prset aamodelpr=fixed(wag) shapepr=fixed(0.5)'
 
-check_likelihood 'Restriction data' -27.9556 restriction \
+check_likelihood 'Protein, WAG covarion model' -2883.5259 replicase \
+	'lset nucmodel=protein rates=gamma covarion=yes' \
+	'prset aamodelpr=fixed(wag) shapepr=fixed(0.5) covswitchpr=fixed(0.5,1.5)'
+
+# Usage: shares n
+# Prints n numbers with the sum 1, that are proportional to 1, 2, 3, and so on.
+shares () {
+	awk -v n="$1" '
+	BEGIN {
+		for (i = 1; i <= n; i++)
+			printf "%s%.9f", (i > 1 ? "," : ""), i / (n * (n + 1) / 2)
+	}'
+}
+
+check_likelihood 'Protein, GTR model' -3386.3293 replicase \
+	'lset nucmodel=protein rates=gamma' \
+	"prset aamodelpr=fixed(gtr) aarevmatpr=fixed($(shares 190))" \
+	"prset statefreqpr=fixed($(shares 20)) shapepr=fixed(0.5)"
+
+check_likelihood 'Restriction data, variable characters' -27.9556 restriction \
 	'lset coding=variable rates=gamma' \
 	'prset shapepr=fixed(0.5) statefreqpr=fixed(0.4,0.6)'
 
+check_likelihood 'Restriction data, no characters with only zeros' -32.0756 restriction \
+	'lset coding=noabsencesites rates=gamma' \
+	'prset shapepr=fixed(0.5) statefreqpr=fixed(0.4,0.6)'
+
+check_likelihood 'Restriction data, informative characters' -15.6096 restriction \
+	'lset coding=informative rates=gamma' \
+	'prset shapepr=fixed(0.5) statefreqpr=fixed(0.4,0.6)'
+
+# The likelihood is wrong if the Beagle library is used for this model.
+
+check_likelihood 'Restriction data, directional model' -29.6134 directional \
+	'set usebeagle=no' \
+	'lset coding=noabsencesites rates=gamma statefrmod=directional' \
+	'prset shapepr=fixed(0.5)' \
+	'startvals pi=(0.4,0.6,0.9,0.1)'
+
 check_likelihood 'Standard data' -46.1076 standard \
 	'ctype ordered: 4 5' \
+	'lset coding=all rates=gamma' \
+	'prset shapepr=fixed(0.5)'
+
+check_likelihood 'Standard data, unequal state frequencies' -29.0973 binary \
+	'lset coding=variable rates=gamma nbetacat=5' \
+	'prset symdirihyperpr=fixed(1) shapepr=fixed(0.5)'
+
+# With many taxa, the likelihood of a single site is smaller than the smallest
+# number that MrBayes can store in single precision, so the likelihoods have to
+# be scaled.  Different types of data have their own functions for this.
+
+# Usage: many_taxa datatype states
+# Writes a data file for 100 taxa, using the three given states.
+many_taxa () {
+	awk -v type="$1" -v states="$2" '
+	BEGIN {
+		printf "#NEXUS\nbegin data;\n\tdimensions ntax=100 nchar=24;\n"
+		printf "\tformat datatype=%s;\n\tmatrix\n", type
+		for (i = 1; i <= 100; i++) {
+			printf "\t\tt%d ", i
+			for (j = 1; j <= 24; j++)
+				printf "%s", substr(states, i * j % 3 + 1, 1)
+			printf "\n"
+		}
+		printf "\t;\nend;\n"
+	}'
+}
+
+many_taxa dna ACG >many-dna.nex
+many_taxa standard 012 >many-standard.nex
+
+awk '
+BEGIN {
+	tree = "t1:0.1"
+	for (i = 2; i <= 98; i++)
+		tree = "(" tree ",t" i ":0.1):0.1"
+	printf "#NEXUS\nbegin trees;\n"
+	printf "\ttree given = [&U] (%s,t99:0.1,t100:0.1);\nend;\n", tree
+}' >many-dna.tre
+cp many-dna.tre many-standard.tre
+
+check_likelihood 'DNA, 100 taxa, GTR model' -3578.3266 many-dna \
+	'lset nst=6 rates=invgamma' \
+	'prset revmatpr=fixed(1,2,3,4,5,6) statefreqpr=fixed(0.1,0.2,0.3,0.4)' \
+	'prset shapepr=fixed(0.5) pinvarpr=fixed(0.2)'
+
+check_likelihood 'DNA, 100 taxa, codon model with positive selection (Ny98)' -2996.9270 many-dna \
+	'lset nucmodel=codon nst=2 omegavar=ny98' \
+	'prset ny98omega1pr=fixed(0.1) ny98omega3pr=fixed(3)' \
+	'prset codoncatfreqs=fixed(0.5,0.3,0.2)' \
+	'prset tratiopr=fixed(4) statefreqpr=fixed(equal)'
+
+check_likelihood 'Protein, 100 taxa, WAG model' -2011.1077 many-dna \
+	'lset nucmodel=protein rates=gamma' \
+	'prset aamodelpr=fixed(wag) shapepr=fixed(0.5)'
+
+check_likelihood 'Standard data, 100 taxa' -2275.2165 many-standard \
 	'lset coding=all rates=gamma' \
 	'prset shapepr=fixed(0.5)'
 
