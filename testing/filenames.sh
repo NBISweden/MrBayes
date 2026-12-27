@@ -4,57 +4,16 @@
 #
 # These tests use a tiny data set and very short runs.  They look at what files
 # are read and written, never at the results of the analyses.
-#
-# Environment variables (set by "make check"):
-#
-#	MB		absolute path of the MrBayes executable
-#	TESTS_USE_MPI	"yes" if MrBayes needs to be run using mpirun
 
-if [ ! -x "$MB" ]; then
-	echo 'Bail out! MB is not set to the path of the MrBayes executable'
-	exit 1
-fi
-
-tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/filenames.XXXXXXXX") || exit 1
-trap 'rm -rf "$tmpdir"' EXIT
-trap 'exit 1' HUP INT TERM
-cd "$tmpdir" || exit 1
-
-t=0	# current test number
+. "$(dirname "$0")/functions.sh"
 
 # Usage: check description command [argument ...]
 # The test succeeds if the command does.
 check () {
-	t=$(( t + 1 ))
 	description=$1
 	shift
-	if "$@"; then
-		printf 'ok %d - %s\n' "$t" "$description"
-	else
-		printf 'not ok %d - %s\n' "$t" "$description"
-		sed 's/^/# /' "$tmpdir/output"
-	fi
-}
-
-# Usage: mb [argument ...]
-# Runs MrBayes, saving its output in the file "output".
-mb () {
-	if [ "$TESTS_USE_MPI" = yes ]; then
-		mpirun -np 2 -H localhost:2 "$MB" "$@"
-	else
-		"$MB" "$@"
-	fi >"$tmpdir/output" 2>&1 </dev/null
-}
-
-# Usage: mb_commands command [command ...]
-# Runs MrBayes on a file containing the given commands.
-mb_commands () {
-	{
-		printf '#NEXUS\nbegin mrbayes;\n'
-		printf '%s;\n' "$@"
-		printf 'end;\n'
-	} >commands.nex
-	mb commands.nex
+	"$@"
+	report "$?" "$description"
 }
 
 # Usage: fails command [argument ...]

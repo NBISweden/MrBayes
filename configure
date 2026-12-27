@@ -9272,8 +9272,6 @@ fi
 
 ac_config_files="$ac_config_files Makefile doc/Makefile doc/SMME_paper/Makefile doc/manual/Makefile examples/Makefile src/Makefile testing/Makefile"
 
-ac_config_files="$ac_config_files testing/runtests.sh"
-
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
 # tests run on this system so they can be shared between configure
@@ -10034,7 +10032,6 @@ do
     "examples/Makefile") CONFIG_FILES="$CONFIG_FILES examples/Makefile" ;;
     "src/Makefile") CONFIG_FILES="$CONFIG_FILES src/Makefile" ;;
     "testing/Makefile") CONFIG_FILES="$CONFIG_FILES testing/Makefile" ;;
-    "testing/runtests.sh") CONFIG_FILES="$CONFIG_FILES testing/runtests.sh" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;
   esac
@@ -10726,7 +10723,6 @@ See 'config.log' for more details" "$LINENO" 5; }
   rm -f conftest-deps.mk
 }
  ;;
-    "testing/runtests.sh":F) chmod +x testing/runtests.sh ;;
 
   esac
 done # for ac_tag

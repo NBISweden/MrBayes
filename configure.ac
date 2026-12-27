@@ -367,5 +367,4 @@ AC_CONFIG_FILES([Makefile
                  src/Makefile
                  testing/Makefile
 ])
-AC_CONFIG_FILES([testing/runtests.sh], [chmod +x testing/runtests.sh])
 AC_OUTPUT

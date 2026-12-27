@@ -5,40 +5,8 @@
 # These tests use a tiny data set and very short runs.  Each analysis is run
 # twice, the second time with "append=yes".  The second run must start with the
 # likelihoods that the first one ended with.
-#
-# Environment variables (set by "make check"):
-#
-#	MB		absolute path of the MrBayes executable
-#	TESTS_USE_MPI	"yes" if MrBayes needs to be run using mpirun
 
-if [ ! -x "$MB" ]; then
-	echo 'Bail out! MB is not set to the path of the MrBayes executable'
-	exit 1
-fi
-
-tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/checkpoints.XXXXXXXX") || exit 1
-trap 'rm -rf "$tmpdir"' EXIT
-trap 'exit 1' HUP INT TERM
-cd "$tmpdir" || exit 1
-
-t=0	# current test number
-
-# Usage: mb_commands command [command ...]
-# Runs MrBayes on a file containing the given commands, saving its output in the
-# file "output".
-mb_commands () {
-	{
-		printf '#NEXUS\nbegin mrbayes;\n'
-		printf '%s;\n' "$@"
-		printf 'end;\n'
-	} >commands.nex
-
-	if [ "$TESTS_USE_MPI" = yes ]; then
-		mpirun -np 2 -H localhost:2 "$MB" commands.nex
-	else
-		"$MB" commands.nex
-	fi >output 2>&1 </dev/null
-}
+. "$(dirname "$0")/functions.sh"
 
 # Usage: same_likelihood run
 # Compares the likelihood of the cold chain at the end of the first analysis
@@ -72,21 +40,15 @@ same_likelihood () {
 # Runs an analysis using the given commands for setting up the model, and then
 # continues it.  MrBayes is started anew for the second part.
 check_continue () {
-	t=$(( t + 1 ))
 	description=$1
 	shift
 
 	rm -f data.nex.*
-	if	mb_commands 'set seed=1 swapseed=1' 'execute data.nex' "$@" "$mcmc ngen=100" &&
-		mb_commands 'execute data.nex' "$@" "$mcmc ngen=200 append=yes" &&
-		same_likelihood 1 &&
-		{ [ "$TESTS_USE_MPI" = yes ] || same_likelihood 2; }
-	then
-		printf 'ok %d - %s\n' "$t" "$description"
-	else
-		printf 'not ok %d - %s\n' "$t" "$description"
-		sed 's/^/# /' output
-	fi
+	mb_commands 'set seed=1 swapseed=1' 'execute data.nex' "$@" "$mcmc ngen=100" &&
+	mb_commands 'execute data.nex' "$@" "$mcmc ngen=200 append=yes" &&
+	same_likelihood 1 &&
+	{ [ "$TESTS_USE_MPI" = yes ] || same_likelihood 2; }
+	report "$?" "$description"
 }
 
 mcmc='mcmc nruns=2 nchains=2 samplefreq=10 printfreq=100 diagnfreq=100 checkpoint=yes checkfreq=100'
