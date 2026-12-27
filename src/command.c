@@ -9416,13 +9416,19 @@ int GetNumPartDivisions (int n)
         if (partitionId[i][n] > maxDiv)
             maxDiv = partitionId[i][n];
 
+    /* Divisions are numbered from 1, and each of them has at least
+       one character (see DoPartition), so there are always maxDiv of
+       them, and the divFound array is not actually needed at present.
+       It would still be needed if divisions without characters were
+       allowed, or if divisions with only excluded characters should not
+       count. */
     divFound = (int *) SafeCalloc (maxDiv, sizeof(int));
     
     for (i=0; i<maxDiv; i++)
         divFound[i] = NO;
     
     for (i=0; i<numChar; i++)
-        divFound[partitionId[i][n]] = YES;
+        divFound[partitionId[i][n] - 1] = YES;
         
     numDivs = 0;
     for (i=0; i<maxDiv; i++)
@@ -9431,7 +9437,7 @@ int GetNumPartDivisions (int n)
     
     free (divFound);
 
-    return (numDivs + 1);
+    return (numDivs);
 }
 
 
