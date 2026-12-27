@@ -10,12 +10,13 @@ SH_LOG_DRIVER=	$(NEX_LOG_DRIVER)
 
 SH_LOG_COMPILER=	$(SHELL)
 
-# Used by checkpoints.sh, filenames.sh and seeds.sh
+# Used by checkpoints.sh, continuous.sh, filenames.sh and seeds.sh
 AM_TESTS_ENVIRONMENT=	\
 	MB='$(abs_top_builddir)/src/mb$(EXEEXT)'; export MB; \
 	TESTS_USE_MPI='$(TESTS_USE_MPI)'; export TESTS_USE_MPI;
 
 TESTS=	checkpoints.sh \
+	continuous.sh \
 	filenames.sh \
 	seeds.sh \
 	test1.nex \
