@@ -465,6 +465,73 @@ int AddToSet (int i, int j, int k, int id)
 }
 
 
+/* ReadListToken: Read one token of a list of numbers, such as (1-3,5,7-8), or (all).
+      The list ends with a right parenthesis, which the calling function handles.
+      list[i] is set to YES if the number i+1 is in the list, and otherwise to NO. */
+int ReadListToken (char *tkn, int *list, int length)
+{
+    int     i, number;
+
+    if (expecting == Expecting(LEFTPAR))
+        {
+        for (i=0; i<length; i++)
+            list[i] = NO;
+        foundDash = NO;
+        expecting = Expecting(NUMBER) | Expecting(ALPHA);
+        }
+    else if (expecting == Expecting(ALPHA))
+        {
+        if (IsSame ("All", tkn) == DIFFERENT)
+            {
+            MrBayesPrint ("%s   Do not understand delimiter \"%s\"\n", spacer, tkn);
+            return (ERROR);
+            }
+        for (i=0; i<length; i++)
+            list[i] = YES;
+        expecting = Expecting(RIGHTPAR);
+        }
+    else if (expecting == Expecting(NUMBER))
+        {
+        sscanf (tkn, "%d", &number);
+        if (number < 1 || number > length)
+            {
+            MrBayesPrint ("%s   Number %d is out of range (should be between %d and %d)\n", spacer, number, 1, length);
+            return (ERROR);
+            }
+        expecting = Expecting(COMMA) | Expecting(RIGHTPAR);
+        if (foundDash == YES)
+            {
+            /* this is the end of a range starting with fromI, which is already in the list */
+            if (number < fromI)
+                {
+                MrBayesPrint ("%s   The range %d-%d is not in increasing order\n", spacer, fromI, number);
+                return (ERROR);
+                }
+            for (i=fromI; i<number; i++)
+                list[i] = YES;
+            foundDash = NO;
+            }
+        else
+            {
+            list[number-1] = YES;
+            fromI = number;
+            expecting |= Expecting(DASH);
+            }
+        }
+    else if (expecting == Expecting(COMMA))
+        expecting = Expecting(NUMBER);
+    else if (expecting == Expecting(DASH))
+        {
+        foundDash = YES;
+        expecting = Expecting(NUMBER);
+        }
+    else
+        return (ERROR);
+
+    return (NO_ERROR);
+}
+
+
 /* AddNameSet: Push a name set onto the end of a list of name sets, with reallocation
       of list to hold the extra element. The calling function needs to keep track of
       the counter holding the length of the list. */

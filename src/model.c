@@ -3215,71 +3215,9 @@ int DoLsetParm (char *parmName, char *tkn)
             {
             if (expecting == Expecting(EQUALSIGN))
                 expecting = Expecting(LEFTPAR);
-            else if (expecting == Expecting(LEFTPAR))
-                {
-                for (i=0; i<numCurrentDivisions; i++)
-                    activeParts[i] = NO;
-                fromI = toJ = -1;
-                foundDash = NO;
-                expecting = Expecting(NUMBER) | Expecting(ALPHA);
-                }
             else if (expecting == Expecting(RIGHTPAR))
-                {
-                if (fromI != -1)
-                    activeParts[fromI-1] = YES;
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
-                }
-            else if (expecting == Expecting(COMMA))
-                {
-                foundComma = YES;
-                expecting = Expecting(NUMBER);
-                }
-            else if (expecting == Expecting(ALPHA))
-                {
-                if (IsSame ("All", tkn) == DIFFERENT)
-                    {
-                    MrBayesPrint ("%s   Do not understand delimiter \"%s\"\n", spacer, tkn);
-                    return (ERROR);
-                    }
-                for (i=0; i<numCurrentDivisions; i++)
-                    activeParts[i] = YES;
-                expecting  = Expecting(RIGHTPAR);
-                }
-            else if (expecting == Expecting(NUMBER))
-                {
-                sscanf (tkn, "%d", &tempInt);
-                if (tempInt > numCurrentDivisions)
-                    {
-                    MrBayesPrint ("%s   Partition delimiter is too large\n", spacer);
-                    return (ERROR);
-                    }
-                if (fromI == -1)
-                    fromI = tempInt;
-                else if (fromI != -1 && toJ == -1 && foundDash == YES && foundComma == NO)
-                    {
-                    toJ = tempInt;
-                    for (i=fromI-1; i<toJ; i++)
-                        activeParts[i] = YES;
-                    fromI = toJ = -1;
-                    foundDash = NO;
-                    }
-                else if (fromI != -1 && toJ == -1 && foundDash == NO && foundComma == YES)
-                    {
-                    activeParts[fromI-1] = YES;
-                    fromI = tempInt;
-                    foundComma = NO;
-                    }
-                    
-                expecting  = Expecting(COMMA);
-                expecting |= Expecting(DASH);
-                expecting |= Expecting(RIGHTPAR);
-                }
-            else if (expecting == Expecting(DASH))
-                {
-                foundDash = YES;
-                expecting = Expecting(NUMBER);
-                }
-            else
+            else if (ReadListToken (tkn, activeParts, numCurrentDivisions) == ERROR)
                 return (ERROR);
             }
         /* set Nucmodel (nucModel) ************************************************************/
@@ -4738,76 +4676,9 @@ int DoPrsetParm (char *parmName, char *tkn)
             {
             if (expecting == Expecting(EQUALSIGN))
                 expecting = Expecting(LEFTPAR);
-            else if (expecting == Expecting(LEFTPAR))
-                {
-                for (i=0; i<numCurrentDivisions; i++)
-                    activeParts[i] = NO;
-                fromI = toJ = -1;
-                foundDash = NO;
-                expecting = Expecting(NUMBER) | Expecting(ALPHA);
-                }
             else if (expecting == Expecting(RIGHTPAR))
-                {
-                if (fromI != -1)
-                    activeParts[fromI-1] = YES;
-#               if 0
-                for (i=0; i<numCurrentDivisions; i++)
-                    MrBayesPrint ("%d ", activeParts[i]);
-                MrBayesPrint ("\n");
-#               endif
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
-                }
-            else if (expecting == Expecting(COMMA))
-                {
-                foundComma = YES;
-                expecting = Expecting(NUMBER);
-                }
-            else if (expecting == Expecting(ALPHA))
-                {
-                if (IsSame ("All", tkn) == DIFFERENT)
-                    {
-                    MrBayesPrint ("%s   Do not understand delimiter \"%s\"\n", spacer, tkn);
-                    return (ERROR);
-                    }
-                for (i=0; i<numCurrentDivisions; i++)
-                    activeParts[i] = YES;
-                expecting  = Expecting(RIGHTPAR);
-                }
-            else if (expecting == Expecting(NUMBER))
-                {
-                sscanf (tkn, "%d", &tempInt);
-                if (tempInt > numCurrentDivisions)
-                    {
-                    MrBayesPrint ("%s   Partition delimiter is too large\n", spacer);
-                    return (ERROR);
-                    }
-                if (fromI == -1)
-                    fromI = tempInt;
-                else if (fromI != -1 && toJ == -1 && foundDash == YES && foundComma == NO)
-                    {
-                    toJ = tempInt;
-                    for (i=fromI-1; i<toJ; i++)
-                        activeParts[i] = YES;
-                    fromI = toJ = -1;
-                    foundDash = NO;
-                    }
-                else if (fromI != -1 && toJ == -1 && foundDash == NO && foundComma == YES)
-                    {
-                    activeParts[fromI-1] = YES;
-                    fromI = tempInt;
-                    foundComma = NO;
-                    }
-                    
-                expecting  = Expecting(COMMA);
-                expecting |= Expecting(DASH);
-                expecting |= Expecting(RIGHTPAR);
-                }
-            else if (expecting == Expecting(DASH))
-                {
-                foundDash = YES;
-                expecting = Expecting(NUMBER);
-                }
-            else
+            else if (ReadListToken (tkn, activeParts, numCurrentDivisions) == ERROR)
                 return (ERROR);
             }
         /* set Tratiopr (tRatioPr) *********************************************************/
@@ -10165,7 +10036,7 @@ int DoReport (void)
 
 int DoReportParm (char *parmName, char *tkn)
 {
-    int         i, tempInt, nApplied;
+    int         i, nApplied;
     char        tempStr[100];
 
     if (defMatrix == NO)
@@ -10191,71 +10062,9 @@ int DoReportParm (char *parmName, char *tkn)
             {
             if (expecting == Expecting(EQUALSIGN))
                 expecting = Expecting(LEFTPAR);
-            else if (expecting == Expecting(LEFTPAR))
-                {
-                for (i=0; i<numCurrentDivisions; i++)
-                    activeParts[i] = NO;
-                fromI = toJ = -1;
-                foundDash = NO;
-                expecting = Expecting(NUMBER) | Expecting(ALPHA);
-                }
             else if (expecting == Expecting(RIGHTPAR))
-                {
-                if (fromI != -1)
-                    activeParts[fromI-1] = YES;
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
-                }
-            else if (expecting == Expecting(COMMA))
-                {
-                foundComma = YES;
-                expecting = Expecting(NUMBER);
-                }
-            else if (expecting == Expecting(ALPHA))
-                {
-                if (IsSame ("All", tkn) == DIFFERENT)
-                    {
-                    MrBayesPrint ("%s   Do not understand delimiter \"%s\"\n", spacer, tkn);
-                    return (ERROR);
-                    }
-                for (i=0; i<numCurrentDivisions; i++)
-                    activeParts[i] = YES;
-                expecting  = Expecting(RIGHTPAR);
-                }
-            else if (expecting == Expecting(NUMBER))
-                {
-                sscanf (tkn, "%d", &tempInt);
-                if (tempInt > numCurrentDivisions)
-                    {
-                    MrBayesPrint ("%s   Partition delimiter is too large\n", spacer);
-                    return (ERROR);
-                    }
-                if (fromI == -1)
-                    fromI = tempInt;
-                else if (fromI != -1 && toJ == -1 && foundDash == YES && foundComma == NO)
-                    {
-                    toJ = tempInt;
-                    for (i=fromI-1; i<toJ; i++)
-                        activeParts[i] = YES;
-                    fromI = toJ = -1;
-                    foundDash = NO;
-                    }
-                else if (fromI != -1 && toJ == -1 && foundDash == NO && foundComma == YES)
-                    {
-                    activeParts[fromI-1] = YES;
-                    fromI = tempInt;
-                    foundComma = NO;
-                    }
-                    
-                expecting  = Expecting(COMMA);
-                expecting |= Expecting(DASH);
-                expecting |= Expecting(RIGHTPAR);
-                }
-            else if (expecting == Expecting(DASH))
-                {
-                foundDash = YES;
-                expecting = Expecting(NUMBER);
-                }
-            else
+            else if (ReadListToken (tkn, activeParts, numCurrentDivisions) == ERROR)
                 return (ERROR);
             }
         /* set report format of tratio ***************************************************/
@@ -10268,7 +10077,6 @@ int DoReportParm (char *parmName, char *tkn)
                 if (IsArgValid(tkn, tempStr) == NO_ERROR)
                     {
                     nApplied = NumActiveParts ();
-                    tempInt = NO;
                     for (i=0; i<numCurrentDivisions; i++)
                         {
                         /* check that data type is correct; we do not know yet if the user will specify
@@ -10303,7 +10111,6 @@ int DoReportParm (char *parmName, char *tkn)
                 if (IsArgValid(tkn, tempStr) == NO_ERROR)
                     {
                     nApplied = NumActiveParts ();
-                    tempInt = NO;
                     for (i=0; i<numCurrentDivisions; i++)
                         {
                         /* check that data type is correct; we do not know yet if the user will specify
@@ -10338,7 +10145,6 @@ int DoReportParm (char *parmName, char *tkn)
                 if (IsArgValid(tkn, tempStr) == NO_ERROR)
                     {
                     nApplied = NumActiveParts ();
-                    tempInt = NO;
                     for (i=0; i<numCurrentDivisions; i++)
                         {
                         /* we do not know yet if the user will specify variable rates across partitions 
@@ -10373,7 +10179,6 @@ int DoReportParm (char *parmName, char *tkn)
                 if (IsArgValid(tkn, tempStr) == NO_ERROR)
                     {
                     nApplied = NumActiveParts ();
-                    tempInt = NO;
                     for (i=0; i<numCurrentDivisions; i++)
                         {
                         strcpy(modelParams[i].treeFormat, tempStr);
