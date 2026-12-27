@@ -11,6 +11,12 @@ v3.2.11 (unreleased)
     * Continue an analysis with append=yes also when the topology is
       fixed. This needs a checkpoint file written by this version
       (#364).
+  * Lists of partitions and constraints:
+    * Read all of a list with several ranges, such as (1-3,5-8), in
+      lset, prset, report, link and unlink. The second range was cut to
+      its first number, and anything after it was lost, without any
+      message. Such analyses used another model than intended (#55).
+    * Refuse lists that make no sense, such as (5-3) and (0).
   * Beagle library detection:
     * Test that Beagle can be used before accepting it in "configure".
     * Use the Beagle library pointed out by PKG_CONFIG_PATH in favour of
