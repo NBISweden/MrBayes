@@ -1,59 +1,19 @@
 Release Note
 
 v3.2.11 (unreleased)
-  * Likelihoods:
-    * Fix wrong likelihoods in builds using SSE (the default), for
-      covarion models for nucleotides and doublet models, and for DNA
-      and protein data when reporting ancestral states or site rates,
-      also for only some of the partitions. The results of such analyses
-      with earlier versions should not be trusted (#347).
-  * Checkpoints:
-    * Continue an analysis with append=yes also when the topology is
-      fixed. This needs a checkpoint file written by this version
-      (#364).
-  * Lists of partitions and constraints:
-    * Read all of a list with several ranges, such as (1-3,5-8), in
-      lset, prset, report, link and unlink. The second range was cut to
-      its first number, and anything after it was lost, without any
-      message. Such analyses used another model than intended (#55).
-    * Refuse lists that make no sense, such as (5-3) and (0).
-  * Lists of characters and taxa:
-    * Keep numbers directly before a name, as in "exclude 1-3 myset", in
-      charset, ctype, exclude, include, taxset, delete, restore, and
-      constraint. They were lost without any message, so such analyses
-      used other characters, taxa, or constraints than intended (#396).
-    * Accept them also in partition and speciespartition, which stopped
-      with an error.
-    * Refuse ranges that make no sense, such as 5-3 and 1-3-5.
-  * Beagle library detection:
-    * Test that Beagle can be used before accepting it in "configure".
-    * Use the Beagle library pointed out by PKG_CONFIG_PATH in favour of
-      one in /usr/local or /usr, also if it was unpacked under another
-      prefix than the one it was configured for.
-    * Find Beagle with --with-beagle=PATH also on systems where there is
-      no libhmsbeagle.so link, like OpenBSD.
-    * Let Beagle find its plugins on Linux also when it's not installed
-      in one of the default library directories.
-  * Remove limits on filenames:
-    * Remove limits on the length of names of files and
-      directories. Long names were refused, caused crashes, or led to
-      misnamed output files (#137, #304).
-    * Find results from earlier runs also when their names are long, so
-      that they are not overwritten without asking.
-    * Use names of files given on the command line as they are. They may
-      contain spaces and any other characters, and are no longer to be
-      quoted twice, as in '"my file.nex"' (#237).
-    * Do not cut quoted names containing spaces at the first space in
-      mcmc, sump, sumss, and sumt.
-    * Show the reason when a file can't be opened.
-  * Compiler flags:
-    * Leave out the compiler flags for AVX and FMA when configuring with
-      --disable-sse, and the flag for FMA with --disable-avx.
-  * Messages:
-    * Add missing arguments when printing some error messages and a
-      warning. Printing them could crash the program.
-    * Show all three values when setting Codoncatfreqs for one of
-      several partitions.
+  * Fix wrong likelihoods in builds using SSE (the default), for
+    covarion and doublet models, and when reporting ancestral states or
+    site rates. Do not trust such results from earlier versions.
+  * Read all of lists such as (1-3,5-8) in lset, prset, report, link and
+    unlink. Parts of them were silently lost.
+  * Keep numbers directly before a name, as in "exclude 1-3 myset", in
+    lists of characters and taxa. They were silently lost.
+  * Continue analyses with a fixed topology with append=yes.
+  * Remove limits on the length of filenames, and allow spaces in them.
+    Names on the command line are no longer to be quoted twice.
+  * Better detection of the Beagle library in "configure".
+  * Leave out the compiler flags for AVX and FMA with --disable-sse, and
+    the flag for FMA with --disable-avx.
 
 v3.2.10 (Nov 23 2026)
   * Support CPP relaxed clock model under the FBD prior;
