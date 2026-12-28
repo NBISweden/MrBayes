@@ -1,0 +1,63 @@
+# GitHub shows this as "Cite this repository".  See
+# https://citation-file-format.github.io/ for the format.
+#
+# There is no version or release date here, so that nothing needs to be
+# updated for a release.  The format requires a list of authors of the
+# program, but GitHub shows the paper under "preferred-citation".
+
+cff-version: 1.2.0
+message: >-
+  If you publish results obtained using MrBayes, please cite the paper
+  below.  The command "citations" in the program lists other papers that
+  may be relevant.
+title: MrBayes
+type: software
+url: "https://nbisweden.github.io/MrBayes/"
+repository-code: "https://github.com/NBISweden/MrBayes"
+authors:
+  - given-names: John P.
+    family-names: Huelsenbeck
+  - given-names: Fredrik
+    family-names: Ronquist
+  - given-names: Paul
+    name-particle: van der
+    family-names: Mark
+  - given-names: Maxim
+    family-names: Teslenko
+  - given-names: Chi
+    family-names: Zhang
+preferred-citation:
+  type: article
+  title: >-
+    MrBayes 3.2: Efficient Bayesian phylogenetic inference and model
+    choice across a large model space
+  authors:
+    - given-names: Fredrik
+      family-names: Ronquist
+    - given-names: Maxim
+      family-names: Teslenko
+    - given-names: Paul
+      name-particle: van der
+      family-names: Mark
+    - given-names: Daniel L.
+      family-names: Ayres
+    - given-names: Aaron
+      family-names: Darling
+    - given-names: Sebastian
+      family-names: Höhna
+    - given-names: Bret
+      family-names: Larget
+    - given-names: Liang
+      family-names: Liu
+    - given-names: Marc A.
+      family-names: Suchard
+    - given-names: John P.
+      family-names: Huelsenbeck
+  journal: Systematic Biology
+  volume: 61
+  issue: 3
+  start: 539
+  end: 542
+  year: 2012
+  month: 5
+  doi: 10.1093/sysbio/sys029
