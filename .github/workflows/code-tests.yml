@@ -7,22 +7,19 @@ name: Run code build tests
 # request, use "Run workflow" on GitHub.
 on:
   pull_request:
-    paths-ignore:
-      - '.github/ISSUE_TEMPLATE/**'
-      - '.github/PULL_REQUEST_TEMPLATE/**'
-      - '.github/dependabot.yml'
-      - '.github/pull_request_template.md'
-      - '.github/workflows/doc-tests.yml'
-      - '.github/workflows/portability-tests.yml'
-      - 'COPYING'
-      - 'INSTALL'
-      - 'NEWS'
-      - 'README'
-      - 'doc/**'
-      - 'src/mb.1'
-      - 'testing/compare-versions.sh'
-      - 'testing/compare/**'
-      - 'website/**'
+    paths:
+      - '.github/workflows/code-tests.yml'
+      - 'Makefile.*'
+      - 'aclocal.m4'
+      - 'autotools/**'
+      - 'configure*'
+      - 'examples/**'
+      - 'src/**'
+      - 'testing/**'
+      # Not used by the tests
+      - '!src/mb.1'
+      - '!testing/compare-versions.sh'
+      - '!testing/compare/**'
   workflow_dispatch:
 
 permissions:
