@@ -264,37 +264,40 @@ END_CASES
 without_steps='1 3-5 8 9 .=1 3 4 5 8 9 10
 2 8-.=2 8 9 10
 five 1-3 8-.=1 2 3 5 8 9 10
-last five 1=1 5 8 9 10'
+last five 1=1 5 8 9 10
+1-3 five last=1 2 3 5 8 9 10
+1 3 five 7 last=1 3 5 7 8 9 10'
 
 with_steps="$without_steps
 1-7\3 8 9 .=1 4 7 8 9 10
-five 2-.\4 8-9=2 5 6 8 9 10"
-
-# Numbers directly before a name.
-before_names='1-3 five last=1 2 3 5 8 9 10
-1 3 five 7 last=1 3 5 7 8 9 10
-1-7\3 last=1 4 7 8 9 10'
+five 2-.\4 8-9=2 5 6 8 9 10
+1-7\3 last=1 4 7 8 9 10"
 
 with_all='1-3 all=1 2 3 4 5 6 7 8 9 10'
+taxon='1-2 t5 7-.=1 2 5 7 8 9 10'
 
+check_sets "$with_steps" ' Excluded ' 'exclude' 'charstat'
 check_sets "$with_steps
-$before_names" ' Excluded ' 'exclude' 'charstat'
-check_sets "$with_steps
-$before_names
 $with_all" ' Included ' 'exclude 1-7; include' 'charstat'
+check_sets "$with_steps" ' Excluded ' 'charset x =' 'exclude x; charstat'
 check_sets "$with_steps
-$before_names" ' Excluded ' 'charset x =' 'exclude x; charstat'
-check_sets "$with_steps
-$before_names
 $with_all" ' Ord ' 'ctype ordered:' 'charstat'
 
-check_sets "$without_steps" ' Deleted ' 'delete' 'taxastat'
-check_sets "$without_steps" ' Included ' 'delete 1-7; restore' 'taxastat'
-check_sets "$with_steps" ' Deleted ' 'taxset x =' 'delete x; taxastat'
-check_sets "$with_steps" ' \* *$' 'constraint x =' 'taxastat'
-check_sets 't5 1-2=1 2 5' ' \* *$' 'constraint x exp(-1.5) =' 'taxastat'
-check_sets 't5 1-3\2: last=1 3 5' ' + *$' 'constraint x partial =' 'taxastat'
-check_sets 't10 3-7\2=3 5 7 10' ' - *$' 'constraint x partial = 1 2:' 'taxastat'
+check_sets "$without_steps
+$taxon" ' Deleted ' 'delete' 'taxastat'
+check_sets "$without_steps
+$taxon
+$with_all" ' Included ' 'delete 1-7; restore' 'taxastat'
+check_sets "$with_steps
+$taxon" ' Deleted ' 'taxset x =' 'delete x; taxastat'
+check_sets "$with_steps
+$taxon" ' \* *$' 'constraint x =' 'taxastat'
+check_sets 't5 1-2=1 2 5
+1-2 t5=1 2 5' ' \* *$' 'constraint x exp(-1.5) =' 'taxastat'
+check_sets 't5 1-3\2: last=1 3 5
+1-3\2 t5: last=1 3 5' ' + *$' 'constraint x partial =' 'taxastat'
+check_sets 't10 3-7\2=3 5 7 10
+3-7\2 t10=3 5 7 10' ' - *$' 'constraint x partial = 1 2:' 'taxastat'
 
 # Only the numbers in the first division are checked.  The commands fail if a
 # character or a taxon isn't in any division.
@@ -325,5 +328,7 @@ refuse 'exclude 5-3' 'The range 5-3 is not in increasing order'
 refuse 'exclude 1-3-5' "Instead found '-'"
 refuse 'exclude 1-8\3\2' "Instead found '\'"
 refuse 'exclude 1-8\1' 'Number 1 is out of range'
+refuse 'delete 5-3' 'The range 5-3 is not in increasing order'
+refuse 'delete 1-8\3' "Instead found '\'"
 
 echo "1..$t"
