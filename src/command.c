@@ -61,7 +61,7 @@
 
 /* Local function prototypes */
 int      AddNameSet(NameSet **nameSetList, int numNameSets, char **nameSet, int numNames);
-int      AddToSet (int i, int j, int k, int id);
+int      AddRangeToSet (int *set, int id);
 int      AllocCharacters (void);
 int      AllocMatrix (void);
 int      AllocTaxa (void);
@@ -148,6 +148,7 @@ void     PrintSettings (char *command);
 void     PrintYesNo (int yn, char s[4]);
 int      ProtID (char aa);
 int      ReadRangeToken (char *tkn, int length);
+int      ReadSetToken (char *tkn, int *set, int length, int id);
 int      SetPartition (int part);
 int      SetSpeciespartition (int part);
 int      SetTaxaFromTranslateTable (void);
@@ -394,75 +395,28 @@ TreeNode            *pPtr, *qPtr;
 enum ConstraintType constraintType; /* Used only in processing of constraint command to indicate the type of constraint */
 
 
-int AddToGivenSet (int i, int j, int k, int id, int *Set)
+/* AddRangeToSet: Add the last number or range read by ReadRangeToken to a set, unless it
+      has been added already. set[i] is set to id for each number i+1, which can only be
+      done once. This is needed before each name in a list, and at the end of the list. */
+int AddRangeToSet (int *set, int id)
 {
-    int     m, n;
-    
-    if (id <= 0)
+    int     i;
+
+    if (fromI < 0)
+        return (NO_ERROR);
+
+    for (i=fromI; i<=toJ; i+=everyK)
         {
-        MrBayesPrint ("%s   The id for a temporary set should be greater than 0\n", spacer);
-        return (ERROR);
-        }
-    
-    if (i < 0 && j < 0)
-        return (ERROR);
-    else if (i < 0 && j >= 0)
-        return (ERROR);
-    else if (i >= 0 && j < 0)
-        {
-        if (k >= 0)
+        if (set[i] != 0)
+            {
+            MrBayesPrint ("%s   Number %d defined more than once\n", spacer, i+1);
             return (ERROR);
-        else
-            {
-            if (Set[i] != 0)
-                {
-                MrBayesPrint ("%s   Character %d defined more than once\n", spacer, i+1);
-                return (ERROR);
-                }
-            Set[i] = id;
             }
+        set[i] = id;
         }
-    else if (i >= 0 && j >= 0)
-        {
-        if (k < 0)
-            {
-            for (m=i; m<=j; m++)
-                {
-                if (Set[m] != 0)
-                    {
-                    MrBayesPrint ("%s   Character %d defined more than once\n", spacer, m+1);
-                    return (ERROR);
-                    }
-                Set[m] = id;
-                }
-            }
-        else
-            {
-            n = k;
-            for (m=i; m<=j; m++)    
-                {
-                if (n % k == 0)
-                    {
-                    if (Set[m] != 0)
-                        {
-                        MrBayesPrint ("%s   Character %d defined more than once\n", spacer, m+1);
-                        return (ERROR);
-                        }
-                    Set[m] = id;
-                    }
-                n++;
-                }
-            }
-        }
+    fromI = -1;
 
     return (NO_ERROR);
-    
-}
-
-
-int AddToSet (int i, int j, int k, int id)
-{
-    return AddToGivenSet (i, j, k,id, tempSet);
 }
 
 
@@ -573,6 +527,27 @@ int ReadListToken (char *tkn, int *list, int length)
         }
     else
         return (ERROR);
+
+    return (NO_ERROR);
+}
+
+
+/* ReadSetToken: Read one token of the numbers and ranges in a list such as 1-3 5 myset 9-.\3.
+      A range isn't added to the set until the next one is read, since a step can follow it.
+      See AddRangeToSet, which the calling function has to use before names and at the end of
+      the list. It also has to add names, and what can end the list, to expecting, unless
+      foundDash or foundSlash is YES. */
+int ReadSetToken (char *tkn, int *set, int length, int id)
+{
+    if (expecting == Expecting(NUMBER) && foundDash == NO && foundSlash == NO)
+        {
+        if (AddRangeToSet (set, id) == ERROR)
+            return (ERROR);
+        }
+    if (ReadRangeToken (tkn, length) == ERROR)
+        return (ERROR);
+    if (foundDash == NO && foundSlash == NO)
+        expecting |= Expecting(NUMBER);
 
     return (NO_ERROR);
 }
@@ -1723,21 +1698,8 @@ int DoCalibrateParm (char *parmName, char *tkn)
 int DoCharset (void)
 {
     /* first add set to tempSet */
-    if (fromI >= 0 && toJ < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
+    if (AddRangeToSet (tempSet, 1) == ERROR)
+        return (ERROR);
         
     /* add name to charSetNames */
     if (AddString (&charSetNames, numCharSets, tempSetName) == ERROR)
@@ -1758,7 +1720,7 @@ int DoCharset (void)
 
 int DoCharsetParm (char *parmName, char *tkn)
 {
-    int     i, index, tempInt, allDigit;
+    int     i, index, allDigit;
     
     if (defMatrix == NO)
         {
@@ -1831,6 +1793,10 @@ int DoCharsetParm (char *parmName, char *tkn)
         }
     else if (expecting == Expecting(ALPHA))
         {
+        /* add the numbers before the name */
+        if (AddRangeToSet (tempSet, 1) == ERROR)
+            return (ERROR);
+
         /* We are defining a character set in terms of another (called tkn, here). We should be able
            to find tkn in the list of character set names. If we cannot, then we have a problem and
            return an error. */
@@ -1850,107 +1816,18 @@ int DoCharsetParm (char *parmName, char *tkn)
             if (IsBitSet(i,charSet[index]) == YES)
                 tempSet[i] = 1;
             }       
-        fromI = toJ = everyK = -1;
 
         expecting  = Expecting(ALPHA);
         expecting |= Expecting(NUMBER);
         expecting |= Expecting(SEMICOLON);
         }
-    else if (expecting == Expecting(NUMBER))
-        {
-        if (strlen(tkn) == 1 && tkn[0] == '.')
-            tempInt = numChar;
-        else
-            sscanf (tkn, "%d", &tempInt);
-        if (tempInt <= 0 || tempInt > numChar)
-            {
-            MrBayesPrint ("%s   Character number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numChar);
-            return (ERROR);
-            }
-        tempInt--;
-        if (foundDash == YES)
-            {
-            if (fromI >= 0)
-                toJ = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted charset\n", spacer);
-                return (ERROR);
-                }
-            foundDash = NO;
-            }
-        else if (foundSlash == YES)
-            {
-            tempInt++;
-            if (tempInt <= 1)
-                {
-                MrBayesPrint ("%s   Improperly formatted charset\n", spacer);
-                return (ERROR);
-                }
-            if (fromI >= 0 && toJ >= 0 && fromI < toJ)
-                everyK = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted charset\n", spacer);
-                return (ERROR);
-                }
-            foundSlash = NO;
-            }
-        else
-            {
-            if (fromI >= 0 && toJ < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                }
-            else if (fromI < 0 && toJ < 0)
-                {
-                fromI = tempInt;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted charset\n", spacer);
-                    {
-                    return (ERROR);
-                    }
-                }
-                
-            }
-
-        
-        expecting  = Expecting(ALPHA);
-        expecting |= Expecting(NUMBER);
-        expecting |= Expecting(SEMICOLON);
-        expecting |= Expecting(DASH);
-        expecting |= Expecting(BACKSLASH);
-        }
-    else if (expecting == Expecting(DASH))
-        {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else if (expecting == Expecting(BACKSLASH))
-        {
-        foundSlash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
+    else if (ReadSetToken (tkn, tempSet, numChar, 1) == ERROR)
         return (ERROR);
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting |= Expecting(ALPHA);
+        expecting |= Expecting(SEMICOLON);
+        }
 
     return (NO_ERROR);
 }
@@ -2558,21 +2435,8 @@ int DoConstraint (void)
         tset=tempSet;
 
     /* add set to tempSet */
-    if (fromI >= 0 && toJ < 0)
-        {
-        if (AddToGivenSet (fromI, toJ, everyK, 1, tset) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-        {
-        if (AddToGivenSet (fromI, toJ, everyK, 1, tset) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-        {
-        if (AddToGivenSet (fromI, toJ, everyK, 1, tset) == ERROR)
-            return (ERROR);
-        }
+    if (AddRangeToSet (tset, 1) == ERROR)
+        return (ERROR);
             
     /* check that this is not a stupid constraint */
     howMany = 0;
@@ -2702,7 +2566,7 @@ int DoConstraint (void)
 
 int DoConstraintParm (char *parmName, char *tkn)
 {
-    int         i, index, tempInt;
+    int         i, index;
     MrBFlt      tempD;
     static int  *tempSetCurrent;
     
@@ -2780,7 +2644,7 @@ int DoConstraintParm (char *parmName, char *tkn)
         foundExp = NO;
         expecting = Expecting(EQUALSIGN);
         }
-    else if (expecting == Expecting(DASH))
+    else if (expecting == Expecting(DASH) && foundEqual == NO)
         {
         if (foundExp == YES)
             isNegative = YES;
@@ -2829,6 +2693,10 @@ int DoConstraintParm (char *parmName, char *tkn)
             }
         else
             {
+            /* add the numbers before the name */
+            if (AddRangeToSet (tempSetCurrent, 1) == ERROR)
+                return (ERROR);
+
             /* We are defining a constraint in terms of a taxon set (called tkn, here) or we are referring to
                the taxon name. We should be able to find tkn in the list of taxon set names or in the list
                of taxon names. If we cannot, then we have a problem and return an error. */
@@ -2857,7 +2725,6 @@ int DoConstraintParm (char *parmName, char *tkn)
                 {
                 tempSetCurrent[index] = 1;
                 }
-            fromI = toJ = everyK = -1;
 
             expecting  = Expecting(ALPHA);
             expecting |= Expecting(NUMBER);
@@ -2867,123 +2734,27 @@ int DoConstraintParm (char *parmName, char *tkn)
                 expecting |= Expecting(COLON);
             }
         }
-    else if (expecting == Expecting(NUMBER))
+    else if (expecting == Expecting(NUMBER) && foundEqual == NO)
         {
-        if (foundFirst == YES && foundEqual == NO)
+        /* We are filling in the probability for the constraint. Specifically, we expect number. */
+        sscanf (tkn, "%lf", &tempD);
+        if (foundExp == NO && tempD < 0.0)
             {
-            /* We are filling in the probability for the constraint. Specifically, we expect number. */
-            sscanf (tkn, "%lf", &tempD);        
-            if (foundExp == NO && tempD < 0.0)
-                {
-                MrBayesPrint ("%s   The probability of a clade cannot be less than zero\n", spacer, tkn);
-                return (ERROR);
-                }
-            if (isNegative == YES || foundDash == YES)
-                tempD *= -1.0;
-            if (foundExp == YES)
-                {
-                expecting  = Expecting(RIGHTPAR);
-                }
-            else
-                {
-                expecting  = Expecting(EQUALSIGN);
-                }
-            foundFirst = NO;
-            foundDash = NO;
+            MrBayesPrint ("%s   The probability of a clade cannot be less than zero\n", spacer, tkn);
+            return (ERROR);
+            }
+        if (isNegative == YES || foundDash == YES)
+            tempD *= -1.0;
+        if (foundExp == YES)
+            {
+            expecting  = Expecting(RIGHTPAR);
             }
         else
-            {       
-            if (strlen(tkn) == 1 && !strcmp(tkn, "."))
-                {
-                tempInt = numTaxa;
-                }
-            else
-                {
-                sscanf (tkn, "%d", &tempInt);
-                if (tempInt <= 0 || tempInt > numTaxa)
-                    {
-                    MrBayesPrint ("%s   Taxon number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numTaxa);
-                    return (ERROR);
-                    }
-                }
-            tempInt--;
-            if (foundDash == YES)
-                {
-                if (fromI >= 0)
-                    toJ = tempInt;
-                else
-                    {
-                    MrBayesPrint ("%s   Improperly formatted constraint\n", spacer);
-                    return (ERROR);
-                    }
-                foundDash = NO;
-                }
-            else if (foundSlash == YES)
-                {
-                tempInt++;
-                if (tempInt <= 1)
-                    {
-                    MrBayesPrint ("%s   Improperly formatted constraint\n", spacer);
-                    return (ERROR);
-                    }
-                if (fromI >= 0 && toJ >= 0 && fromI < toJ)
-                    everyK = tempInt;
-                else
-                    {
-                    MrBayesPrint ("%s   Improperly formatted constraint\n", spacer);
-                    return (ERROR);
-                    }
-                foundSlash = NO;
-                }
-            else
-                {
-                if (fromI >= 0 && toJ < 0)
-                    {
-                    if (AddToGivenSet (fromI, toJ, everyK, 1, tempSetCurrent) == ERROR)
-                        return (ERROR);
-                    fromI = tempInt;
-                    }
-                else if (fromI < 0 && toJ < 0)
-                    {
-                    fromI = tempInt;
-                    }
-                else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                    {
-                    if (AddToGivenSet (fromI, toJ, everyK, 1, tempSetCurrent) == ERROR)
-                        return (ERROR);
-                    fromI = tempInt;
-                    toJ = everyK = -1;
-                    }
-                else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                    {
-                    if (AddToGivenSet (fromI, toJ, everyK, 1, tempSetCurrent) == ERROR)
-                        return (ERROR);
-                    fromI = tempInt;
-                    toJ = everyK = -1;
-                    }
-                else
-                    {
-                    MrBayesPrint ("%s   Improperly formatted constraint\n", spacer);
-                        {
-                        return (ERROR);
-                        }
-                    }
-                }
-
-            expecting  = Expecting(ALPHA);
-            expecting |= Expecting(NUMBER);
-            expecting |= Expecting(DASH);
-            expecting |= Expecting(BACKSLASH);
-            if (constraintType != PARTIAL || foundColon == YES)
-                expecting |= Expecting(SEMICOLON);
-            else
-                expecting |= Expecting(COLON);
+            {
+            expecting  = Expecting(EQUALSIGN);
             }
-        }
-    else if (expecting == Expecting(BACKSLASH))
-        {
-        foundSlash = YES;
-        expecting = Expecting(NUMBER);
+        foundFirst = NO;
+        foundDash = NO;
         }
     else if (expecting == Expecting(COLON))
         {
@@ -2994,31 +2765,24 @@ int DoConstraintParm (char *parmName, char *tkn)
             }
 
         /* add set to tempSet */
-        if (fromI >= 0 && toJ < 0)
-            {
-            if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                return (ERROR);
-            }
-        else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-            {
-            if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                return (ERROR);
-            }
-        else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-            {
-            if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                return (ERROR);
-            }
-        fromI = toJ = everyK = -1;
-        foundDash = foundSlash = NO;
+        if (AddRangeToSet (tempSet, 1) == ERROR)
+            return (ERROR);
 
         foundColon = YES;
         tempSetCurrent = tempSetNeg;
         expecting  = Expecting(ALPHA);
         expecting |= Expecting(NUMBER);
         }
-    else
+    else if (ReadSetToken (tkn, tempSetCurrent, numTaxa, 1) == ERROR)
         return (ERROR);
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting |= Expecting(ALPHA);
+        if (constraintType != PARTIAL || foundColon == YES)
+            expecting |= Expecting(SEMICOLON);
+        else
+            expecting |= Expecting(COLON);
+        }
 
     return (NO_ERROR);
 }
@@ -3029,21 +2793,8 @@ int DoCtype (void)
     int         i, foundIllegal, marks[5], numAppliedTo;
 
     /* add set to tempSet */
-    if (fromI >= 0 && toJ < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
+    if (AddRangeToSet (tempSet, 1) == ERROR)
+        return (ERROR);
         
     /* merge tempSet with ctype */
     numAppliedTo = 0;
@@ -3119,7 +2870,7 @@ int DoCtype (void)
 
 int DoCtypeParm (char *parmName, char *tkn)
 {
-    int     i, index, tempInt;
+    int     i, index;
     
     if (defMatrix == NO)
         {
@@ -3163,6 +2914,10 @@ int DoCtypeParm (char *parmName, char *tkn)
         }
     else if (expecting == Expecting(ALPHA))
         {
+        /* add the numbers before the name */
+        if (AddRangeToSet (tempSet, 1) == ERROR)
+            return (ERROR);
+
         /* first, check that we are not trying to put in another character ordering */
         if (IsSame ("Ordered", tkn) == SAME || IsSame ("Ordered", tkn) == CONSISTENT_WITH)
             {
@@ -3192,7 +2947,6 @@ int DoCtypeParm (char *parmName, char *tkn)
             {
             for (i=0; i<numChar; i++)
                 tempSet[i] = 1;
-            fromI = toJ = everyK = -1;
             expecting = Expecting(SEMICOLON);
             }
         else
@@ -3214,106 +2968,18 @@ int DoCtypeParm (char *parmName, char *tkn)
                 if (IsBitSet(i, charSet[index]) == YES)
                     tempSet[i] = 1;
                 }
-            fromI = toJ = everyK = -1;
             expecting  = Expecting(ALPHA);
             expecting |= Expecting(NUMBER);
             expecting |= Expecting(SEMICOLON);
             }
         }
-    else if (expecting == Expecting(NUMBER))
-        {
-        if (strlen(tkn) == 1 && tkn[0] == '.')
-            tempInt = numChar;
-        else
-            sscanf (tkn, "%d", &tempInt);
-        if (tempInt <= 0 || tempInt > numChar)
-            {
-            MrBayesPrint ("%s   Character number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numChar);
-            return (ERROR);
-            }
-        tempInt--;
-        if (foundDash == YES)
-            {
-            if (fromI >= 0)
-                toJ = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted ctype\n", spacer);
-                return (ERROR);
-                }
-            foundDash = NO;
-            }
-        else if (foundSlash == YES)
-            {
-            tempInt++;
-            if (tempInt <= 1)
-                {
-                MrBayesPrint ("%s   Improperly formatted ctype\n", spacer);
-                return (ERROR);
-                }
-            if (fromI >= 0 && toJ >= 0 && fromI < toJ)
-                everyK = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted ctype\n", spacer);
-                return (ERROR);
-                }
-            foundSlash = NO;
-            }
-        else
-            {
-            if (fromI >= 0 && toJ < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                }
-            else if (fromI < 0 && toJ < 0)
-                {
-                fromI = tempInt;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted ctype\n", spacer);
-                    {
-                    return (ERROR);
-                    }
-                }
-                
-            }
-
-        expecting  = Expecting(ALPHA);
-        expecting |= Expecting(NUMBER);
-        expecting |= Expecting(SEMICOLON);
-        expecting |= Expecting(DASH);
-        expecting |= Expecting(BACKSLASH);
-        }
-    else if (expecting == Expecting(DASH))
-        {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else if (expecting == Expecting(BACKSLASH))
-        {
-        foundSlash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
+    else if (ReadSetToken (tkn, tempSet, numChar, 1) == ERROR)
         return (ERROR);
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting |= Expecting(ALPHA);
+        expecting |= Expecting(SEMICOLON);
+        }
 
     return (NO_ERROR);
 }
@@ -3326,21 +2992,8 @@ int DoDelete (void)
     MrBayesPrint ("%s   Excluding taxa\n", spacer);
 
     /* add set to tempSet */
-    if (fromI >= 0 && toJ < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
+    if (AddRangeToSet (tempSet, 1) == ERROR)
+        return (ERROR);
         
     /* merge tempSet with taxaset */
     alreadyDone = NO;
@@ -3373,7 +3026,7 @@ int DoDelete (void)
 
 int DoDeleteParm (char *parmName, char *tkn)
 {
-    int     i, index, tempInt;
+    int     i, index;
         
     if (defMatrix == NO)
         {
@@ -3385,7 +3038,7 @@ int DoDeleteParm (char *parmName, char *tkn)
         {
         /* this is the first time in */
         fromI = toJ = everyK = -1;
-        foundDash = NO;
+        foundDash = foundSlash = NO;
         for (i=0; i<numTaxa; i++) /* clear tempSet */
             tempSet[i] = 0;
         foundFirst = YES;
@@ -3393,6 +3046,10 @@ int DoDeleteParm (char *parmName, char *tkn)
 
     if (expecting == Expecting(ALPHA))
         {
+        /* add the numbers before the name */
+        if (AddRangeToSet (tempSet, 1) == ERROR)
+            return (ERROR);
+
         if (IsSame ("All", tkn) == SAME || IsSame ("All", tkn) == CONSISTENT_WITH)
             {
             for (i=0; i<numTaxa; i++)
@@ -3423,98 +3080,22 @@ int DoDeleteParm (char *parmName, char *tkn)
             else
                 {
                 /* we found the taxon name */
-                if (fromI >= 0 && toJ < 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                        return (ERROR);
-                    }
-                else if (fromI >= 0 && toJ >= 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                        return (ERROR);
-                    }
-                    
                 tempSet[index] = 1;
                 }
             }
-        foundDash = NO;
-        fromI = toJ = everyK = -1;
-        
+
         expecting  = Expecting(ALPHA);
         expecting |= Expecting(NUMBER);
         expecting |= Expecting(SEMICOLON);
         }
-    else if (expecting == Expecting(NUMBER))
-        {
-        if (strlen(tkn) == 1 && !strcmp(tkn, "."))
-            tempInt = numTaxa;
-        else
-            {
-            sscanf (tkn, "%d", &tempInt);
-            if (tempInt <= 0 || tempInt > numTaxa)
-                {
-                MrBayesPrint ("%s   Taxon number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numTaxa);
-                return (ERROR);
-                }
-            }
-        tempInt--;
-        if (foundDash == YES)
-            {
-            if (fromI >= 0)
-                toJ = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted delete set\n", spacer);
-                return (ERROR);
-                }
-            foundDash = NO;
-            }
-        else
-            {
-            if (fromI >= 0 && toJ < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                }
-            else if (fromI < 0 && toJ < 0)
-                {
-                fromI = tempInt;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted delete set\n", spacer);
-                    {
-                    return (ERROR);
-                    }
-                }
-            }
-        expecting  = Expecting(ALPHA);
-        expecting |= Expecting(NUMBER);
-        expecting |= Expecting(SEMICOLON);
-        expecting |= Expecting(DASH);
-        }
-    else if (expecting == Expecting(DASH))
-        {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
+    else if (ReadSetToken (tkn, tempSet, numTaxa, 1) == ERROR)
         return (ERROR);
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting &= ~Expecting(BACKSLASH);     /* these lists don't have steps */
+        expecting |= Expecting(ALPHA);
+        expecting |= Expecting(SEMICOLON);
+        }
 
     return (NO_ERROR);
 }
@@ -4013,21 +3594,8 @@ int DoExclude (void)
     MrBayesPrint ("%s   Excluding character(s)\n", spacer);
 
     /* add set to tempSet */
-    if (fromI >= 0 && toJ < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
+    if (AddRangeToSet (tempSet, 1) == ERROR)
+        return (ERROR);
         
     /* merge tempSet with charset */
     alreadyDone = NO;
@@ -4056,7 +3624,7 @@ int DoExclude (void)
 
 int DoExcludeParm (char *parmName, char *tkn)
 {
-    int     i, index, tempInt;
+    int     i, index;
         
     if (defMatrix == NO)
         {
@@ -4076,6 +3644,10 @@ int DoExcludeParm (char *parmName, char *tkn)
 
     if (expecting == Expecting(ALPHA))
         {
+        /* add the numbers before the name */
+        if (AddRangeToSet (tempSet, 1) == ERROR)
+            return (ERROR);
+
         if (IsSame ("All", tkn) == SAME || IsSame ("All", tkn) == CONSISTENT_WITH)
             {
             for (i=0; i<numChar; i++)
@@ -4108,105 +3680,19 @@ int DoExcludeParm (char *parmName, char *tkn)
                 if (IsBitSet(i, charSet[index]) == YES)
                     tempSet[i] = 1;
                 }
-            fromI = toJ = everyK = -1;
             }
 
         expecting  = Expecting(ALPHA);
         expecting |= Expecting(NUMBER);
         expecting |= Expecting(SEMICOLON);
         }
-    else if (expecting == Expecting(NUMBER))
-        {
-        if (strlen(tkn) == 1 && tkn[0] == '.')
-            tempInt = numChar;
-        else
-            sscanf (tkn, "%d", &tempInt);
-        if (tempInt <= 0 || tempInt > numChar)
-            {
-            MrBayesPrint ("%s   Character number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numChar);
-            return (ERROR);
-            }
-        tempInt--;
-        if (foundDash == YES)
-            {
-            if (fromI >= 0)
-                toJ = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted exclude set\n", spacer);
-                return (ERROR);
-                }
-            foundDash = NO;
-            }
-        else if (foundSlash == YES)
-            {
-            tempInt++;
-            if (tempInt <= 1)
-                {
-                MrBayesPrint ("%s   Improperly formatted exclude set\n", spacer);
-                return (ERROR);
-                }
-            if (fromI >= 0 && toJ >= 0 && fromI < toJ)
-                everyK = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted exclude set\n", spacer);
-                return (ERROR);
-                }
-            foundSlash = NO;
-            }
-        else
-            {
-            if (fromI >= 0 && toJ < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                }
-            else if (fromI < 0 && toJ < 0)
-                {
-                fromI = tempInt;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted exclude set\n", spacer);
-                    {
-                    return (ERROR);
-                    }
-                }
-            }
-        expecting  = Expecting(ALPHA);
-        expecting |= Expecting(NUMBER);
-        expecting |= Expecting(SEMICOLON);
-        expecting |= Expecting(DASH);
-        expecting |= Expecting(BACKSLASH);
-        }
-    else if (expecting == Expecting(DASH))
-        {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else if (expecting == Expecting(BACKSLASH))
-        {
-        foundSlash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
+    else if (ReadSetToken (tkn, tempSet, numChar, 1) == ERROR)
         return (ERROR);
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting |= Expecting(ALPHA);
+        expecting |= Expecting(SEMICOLON);
+        }
 
     return (NO_ERROR);
 }
@@ -4226,7 +3712,7 @@ int DoFormat (void)
 
 int DoFormatParm (char *parmName, char *tkn)
 {
-    int         i, tempInt;
+    int         i;
     char        tempStr[100];
     
     if (inDataBlock == NO && inCharactersBlock == NO)
@@ -4343,115 +3829,11 @@ int DoFormatParm (char *parmName, char *tkn)
                 {
                 expecting = Expecting(NUMBER);
                 }
-            else if (expecting == Expecting(NUMBER))
-                {
-                if (strlen(tkn) == 1 && tkn[0] == '.')
-                    tempInt = numChar;
-                else
-                    sscanf (tkn, "%d", &tempInt);
-                if (tempInt <= 0 || tempInt > numChar)
-                    {
-                    MrBayesPrint ("%s   Character number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numChar);
-                    return (ERROR);
-                    }
-                tempInt--;
-                if (foundDash == YES)
-                    {
-                    if (fromI >= 0)
-                        toJ = tempInt;
-                    else
-                        {
-                        MrBayesPrint ("%s   Improperly formatted partition\n", spacer);
-                        return (ERROR);
-                        }
-                    foundDash = NO;
-                    }
-                else if (foundSlash == YES)
-                    {
-                    tempInt++;
-                    if (tempInt <= 1)
-                        {
-                        MrBayesPrint ("%s   Improperly formatted partition\n", spacer);
-                        return (ERROR);
-                        }
-                    if (fromI >= 0 && toJ >= 0 && fromI < toJ)
-                        everyK = tempInt;
-                    else
-                        {
-                        MrBayesPrint ("%s   Improperly formatted partition\n", spacer);
-                        return (ERROR);
-                        }
-                    foundSlash = NO;
-                    }
-                else
-                    {
-                    if (fromI >= 0 && toJ < 0)
-                        {
-                        if (AddToSet (fromI, toJ, everyK, numDivisions+1) == ERROR)
-                            return (ERROR);
-                        fromI = tempInt;
-                        }
-                    else if (fromI < 0 && toJ < 0)
-                        {
-                        fromI = tempInt;
-                        }
-                    else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                        {
-                        if (AddToSet (fromI, toJ, everyK, numDivisions+1) == ERROR)
-                            return (ERROR);
-                        fromI = tempInt;
-                        toJ = everyK = -1;
-                        }
-                    else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                        {
-                        if (AddToSet (fromI, toJ, everyK, numDivisions+1) == ERROR)
-                            return (ERROR);
-                        fromI = tempInt;
-                        toJ = everyK = -1;
-                        }
-                    else
-                        {
-                        MrBayesPrint ("%s   Improperly formatted partition\n", spacer);
-                            {
-                            return (ERROR);
-                            }
-                        }
-                        
-                    }
-                expecting  = Expecting(NUMBER);
-                expecting |= Expecting(DASH);
-                expecting |= Expecting(BACKSLASH);
-                expecting |= Expecting(COMMA);
-                expecting |= Expecting(RIGHTPAR);
-                }
-            else if (expecting == Expecting(DASH))
-                {
-                foundDash = YES;
-                expecting = Expecting(NUMBER);
-                }
-            else if (expecting == Expecting(BACKSLASH))
-                {
-                foundSlash = YES;
-                expecting = Expecting(NUMBER);
-                }
             else if (expecting == Expecting(COMMA))
                 {
                 /* add set to tempSet */
-                if (fromI >= 0 && toJ < 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, numDivisions+1) == ERROR)
-                        return (ERROR);
-                    }
-                else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, numDivisions+1) == ERROR)
-                        return (ERROR);
-                    }
-                else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, numDivisions+1) == ERROR)
-                        return (ERROR);
-                    }
+                if (AddRangeToSet (tempSet, numDivisions+1) == ERROR)
+                    return (ERROR);
                 for (i=0; i<numChar; i++)
                     {
                     if (tempSet[i] == numDivisions)
@@ -4483,21 +3865,8 @@ int DoFormatParm (char *parmName, char *tkn)
             else if (expecting == Expecting(RIGHTPAR))
                 {
                 /* add set to tempSet */
-                if (fromI >= 0 && toJ < 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, numDivisions+1) == ERROR)
-                        return (ERROR);
-                    }
-                else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, numDivisions+1) == ERROR)
-                        return (ERROR);
-                    }
-                else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, numDivisions+1) == ERROR)
-                        return (ERROR);
-                    }
+                if (AddRangeToSet (tempSet, numDivisions+1) == ERROR)
+                    return (ERROR);
                     
                 /* merge tempSet */
                 for (i=0; i<numChar; i++)
@@ -4526,8 +3895,13 @@ int DoFormatParm (char *parmName, char *tkn)
                     MrBayesPrint ("%s   There are a total of %d default data divisions\n", spacer, numDivisions);
                 expecting = Expecting(PARAMETER) | Expecting(SEMICOLON);
                 }
-            else
+            else if (ReadSetToken (tkn, tempSet, numChar, numDivisions+1) == ERROR)
                 return (ERROR);
+            else if (foundDash == NO && foundSlash == NO)
+                {
+                expecting |= Expecting(COMMA);
+                expecting |= Expecting(RIGHTPAR);
+                }
             }
         /* set Interleave (isInterleaved) *****************************************************/
         else if (!strcmp(parmName, "Interleave"))
@@ -4843,21 +4217,8 @@ int DoInclude (void)
     MrBayesPrint ("%s   Including character(s)\n", spacer);
 
     /* add set to tempSet */
-    if (fromI >= 0 && toJ < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
+    if (AddRangeToSet (tempSet, 1) == ERROR)
+        return (ERROR);
         
     /* merge tempSet with excludedChars */
     alreadyDone = NO;
@@ -4884,7 +4245,7 @@ int DoInclude (void)
 
 int DoIncludeParm (char *parmName, char *tkn)
 {
-    int     i, index, tempInt;
+    int     i, index;
         
     if (defMatrix == NO)
         {
@@ -4904,6 +4265,10 @@ int DoIncludeParm (char *parmName, char *tkn)
 
     if (expecting == Expecting(ALPHA))
         {
+        /* add the numbers before the name */
+        if (AddRangeToSet (tempSet, 1) == ERROR)
+            return (ERROR);
+
         if (IsSame ("All", tkn) == SAME || IsSame ("All", tkn) == CONSISTENT_WITH)
             {
             for (i=0; i<numChar; i++)
@@ -4936,105 +4301,19 @@ int DoIncludeParm (char *parmName, char *tkn)
                 if (IsBitSet(i, charSet[index]) == YES)
                     tempSet[i] = 1;
                 }
-            fromI = toJ = everyK = -1;
             }
 
         expecting  = Expecting(ALPHA);
         expecting |= Expecting(NUMBER);
         expecting |= Expecting(SEMICOLON);
         }
-    else if (expecting == Expecting(NUMBER))
-        {
-        if (strlen(tkn) == 1 && tkn[0] == '.')
-            tempInt = numChar;
-        else
-            sscanf (tkn, "%d", &tempInt);
-        if (tempInt <= 0 || tempInt > numChar)
-            {
-            MrBayesPrint ("%s   Character number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numChar);
-            return (ERROR);
-            }
-        tempInt--;
-        if (foundDash == YES)
-            {
-            if (fromI >= 0)
-                toJ = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted include set\n", spacer);
-                return (ERROR);
-                }
-            foundDash = NO;
-            }
-        else if (foundSlash == YES)
-            {
-            tempInt++;
-            if (tempInt <= 1)
-                {
-                MrBayesPrint ("%s   Improperly formatted include set\n", spacer);
-                return (ERROR);
-                }
-            if (fromI >= 0 && toJ >= 0 && fromI < toJ)
-                everyK = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted include set\n", spacer);
-                return (ERROR);
-                }
-            foundSlash = NO;
-            }
-        else
-            {
-            if (fromI >= 0 && toJ < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                }
-            else if (fromI < 0 && toJ < 0)
-                {
-                fromI = tempInt;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted include set\n", spacer);
-                    {
-                    return (ERROR);
-                    }
-                }
-            }
-        expecting  = Expecting(ALPHA);
-        expecting |= Expecting(NUMBER);
-        expecting |= Expecting(SEMICOLON);
-        expecting |= Expecting(DASH);
-        expecting |= Expecting(BACKSLASH);
-        }
-    else if (expecting == Expecting(DASH))
-        {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else if (expecting == Expecting(BACKSLASH))
-        {
-        foundSlash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
+    else if (ReadSetToken (tkn, tempSet, numChar, 1) == ERROR)
         return (ERROR);
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting |= Expecting(ALPHA);
+        expecting |= Expecting(SEMICOLON);
+        }
 
     return (NO_ERROR);
 }
@@ -5869,9 +5148,8 @@ int DoPartition (void)
     int     i, *partTypes;
         
     /* add set to tempSet */
-    if (fromI >= 0)
-        if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-            return (ERROR);
+    if (AddRangeToSet (tempSet, whichPartition+1) == ERROR)
+        return (ERROR);
 
     /* check that all characters are included */
     for (i=0; i<numChar; i++)
@@ -5952,7 +5230,7 @@ int DoPartition (void)
 
 int DoPartitionParm (char *parmName, char *tkn)
 {
-    int     i, index, tempInt;
+    int     i, index;
     
     if (defMatrix == NO)
         {
@@ -6012,6 +5290,10 @@ int DoPartitionParm (char *parmName, char *tkn)
         }
     else if (expecting == Expecting(ALPHA))
         {
+        /* add the numbers before the name */
+        if (AddRangeToSet (tempSet, whichPartition+1) == ERROR)
+            return (ERROR);
+
         /* We are defining a partition in terms of a character set (called tkn, here). We should be able
            to find tkn in the list of character set names. If we cannot, then we have a problem and
            return an error. */
@@ -6031,114 +5313,24 @@ int DoPartitionParm (char *parmName, char *tkn)
             if (IsBitSet (i, charSet[index]) == YES)
                 tempSet[i] = whichPartition + 1;
             }
-        fromI = toJ = everyK = -1;
 
         expecting  = Expecting(ALPHA);
         expecting |= Expecting(NUMBER);
         expecting |= Expecting(SEMICOLON);
         expecting |= Expecting(COMMA);
         }
-    else if (expecting == Expecting(NUMBER))
+    else if (expecting == Expecting(NUMBER) && foundFirst == NO)
         {
-        if (foundFirst == NO)
-            {
-            sscanf (tkn, "%d", &tempInt);
-            numDivisions = tempInt;
-            expecting  = Expecting(COLON);
-            foundFirst = YES;
-            }
-        else
-            {
-            if (strlen(tkn) == 1 && tkn[0] == '.')
-                tempInt = numChar;
-            else
-                sscanf (tkn, "%d", &tempInt);
-            if (tempInt <= 0 || tempInt > numChar)
-                {
-                MrBayesPrint ("%s   Character number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numChar);
-                return (ERROR);
-                }
-            tempInt--;
-            if (foundDash == YES)
-                {
-                if (fromI >= 0)
-                    toJ = tempInt;
-                else
-                    {
-                    MrBayesPrint ("%s   Improperly formatted partition\n", spacer);
-                    return (ERROR);
-                    }
-                foundDash = NO;
-                }
-            else if (foundSlash == YES)
-                {
-                tempInt++;
-                if (tempInt <= 1)
-                    {
-                    MrBayesPrint ("%s   Improperly formatted charset\n", spacer);
-                    return (ERROR);
-                    }
-                if (fromI >= 0 && toJ >= 0 && fromI < toJ)
-                    everyK = tempInt;
-                else
-                    {
-                    MrBayesPrint ("%s   Improperly formatted charset\n", spacer);
-                    return (ERROR);
-                    }
-                foundSlash = NO;
-                }
-            else
-                {
-                if (fromI >= 0 && toJ < 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-                        return (ERROR);
-                    fromI = tempInt;
-                    }
-                else if (fromI < 0 && toJ < 0)
-                    {
-                    fromI = tempInt;
-                    }
-                else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-                        return (ERROR);
-                    fromI = tempInt;
-                    toJ = everyK = -1;
-                    }
-                else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-                        return (ERROR);
-                    fromI = tempInt;
-                    toJ = everyK = -1;
-                    }
-                else
-                    {
-                    MrBayesPrint ("%s   Improperly formatted charset\n", spacer);
-                        {
-                        return (ERROR);
-                        }
-                    }
-                }
-            
-            expecting  = Expecting(ALPHA);
-            expecting |= Expecting(NUMBER);
-            expecting |= Expecting(SEMICOLON);
-            expecting |= Expecting(DASH);
-            expecting |= Expecting(BACKSLASH);
-            expecting |= Expecting(COMMA);
-            }
+        sscanf (tkn, "%d", &numDivisions);
+        expecting  = Expecting(COLON);
+        foundFirst = YES;
         }
     else if (expecting == Expecting(COMMA))
         {
         /* add set to tempSet */
-        if (fromI >= 0)
-            if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-                return (ERROR);
+        if (AddRangeToSet (tempSet, whichPartition+1) == ERROR)
+            return (ERROR);
 
-        fromI = toJ = everyK = -1;
-        foundDash = foundSlash = NO;
         whichPartition++;
         if (whichPartition > numDivisions)
             {
@@ -6153,18 +5345,14 @@ int DoPartitionParm (char *parmName, char *tkn)
         expecting  = Expecting(NUMBER);
         expecting |= Expecting(ALPHA);
         }
-    else if (expecting == Expecting(DASH))
-        {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else if (expecting == Expecting(BACKSLASH))
-        {
-        foundSlash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
+    else if (ReadSetToken (tkn, tempSet, numChar, whichPartition+1) == ERROR)
         return (ERROR);
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting |= Expecting(ALPHA);
+        expecting |= Expecting(SEMICOLON);
+        expecting |= Expecting(COMMA);
+        }
 
     return (NO_ERROR);
 }
@@ -6177,21 +5365,8 @@ int DoRestore (void)
     MrBayesPrint ("%s   Restore taxa\n", spacer);
 
     /* add set to tempSet */
-    if (fromI >= 0 && toJ < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
+    if (AddRangeToSet (tempSet, 1) == ERROR)
+        return (ERROR);
         
     /* merge tempSet with excludedTaxa */
     alreadyDone = NO;
@@ -6224,7 +5399,7 @@ int DoRestore (void)
 
 int DoRestoreParm (char *parmName, char *tkn)
 {
-    int     i, index, tempInt;
+    int     i, index;
         
     if (defMatrix == NO)
         {
@@ -6236,7 +5411,7 @@ int DoRestoreParm (char *parmName, char *tkn)
         {
         /* this is the first time in */
         fromI = toJ = everyK = -1;
-        foundDash = NO;
+        foundDash = foundSlash = NO;
         for (i=0; i<numTaxa; i++) /* clear tempSet */
             tempSet[i] = 0;
         foundFirst = YES;
@@ -6244,6 +5419,10 @@ int DoRestoreParm (char *parmName, char *tkn)
 
     if (expecting == Expecting(ALPHA))
         {
+        /* add the numbers before the name */
+        if (AddRangeToSet (tempSet, 1) == ERROR)
+            return (ERROR);
+
         if (IsSame ("All", tkn) == SAME || IsSame ("All", tkn) == CONSISTENT_WITH)
             {
             for (i=0; i<numTaxa; i++)
@@ -6274,98 +5453,22 @@ int DoRestoreParm (char *parmName, char *tkn)
             else
                 {
                 /* we found the taxon name */
-                if (fromI >= 0 && toJ < 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                        return (ERROR);
-                    }
-                else if (fromI >= 0 && toJ >= 0)
-                    {
-                    if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                        return (ERROR);
-                    }
                 tempSet[index] = 1;
                 }
-            fromI = toJ = everyK = -1;
             }
 
         expecting  = Expecting(ALPHA);
         expecting |= Expecting(NUMBER);
         expecting |= Expecting(SEMICOLON);
         }
-    else if (expecting == Expecting(NUMBER))
-        {
-        if (strlen(tkn) == 1 && !strcmp(tkn, "."))
-            {
-            tempInt = numTaxa;
-            }
-        else
-            {
-            sscanf (tkn, "%d", &tempInt);
-            if (tempInt <= 0 || tempInt > numTaxa)
-                {
-                MrBayesPrint ("%s   Taxon number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numTaxa);
-                return (ERROR);
-                }
-            }
-        tempInt--;
-        if (foundDash == YES)
-            {
-            if (fromI >= 0)
-                toJ = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted restore set\n", spacer);
-                return (ERROR);
-                }
-            foundDash = NO;
-            }
-        else
-            {
-            if (fromI >= 0 && toJ < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                }
-            else if (fromI < 0 && toJ < 0)
-                {
-                fromI = tempInt;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted restore set\n", spacer);
-                    {
-                    return (ERROR);
-                    }
-                }
-            }
-        expecting  = Expecting(ALPHA);
-        expecting |= Expecting(NUMBER);
-        expecting |= Expecting(SEMICOLON);
-        expecting |= Expecting(DASH);
-        }
-    else if (expecting == Expecting(DASH))
-        {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
+    else if (ReadSetToken (tkn, tempSet, numTaxa, 1) == ERROR)
         return (ERROR);
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting &= ~Expecting(BACKSLASH);     /* these lists don't have steps */
+        expecting |= Expecting(ALPHA);
+        expecting |= Expecting(SEMICOLON);
+        }
 
     return (NO_ERROR);
 }
@@ -7451,15 +6554,14 @@ int DoSpeciespartition (void)
     int     i, *partCount;
         
     /* add set to tempSet */
-    if (fromI >= 0)
-        if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-            {
-            for (i=0; i<numDivisions; i++)
-                free(tempNames[i]);
-            free (tempNames);
-            tempNames = NULL;
-            return (ERROR);
-            }
+    if (AddRangeToSet (tempSet, whichPartition+1) == ERROR)
+        {
+        for (i=0; i<=whichPartition; i++)
+            free(tempNames[i]);
+        free (tempNames);
+        tempNames = NULL;
+        return (ERROR);
+        }
 
     /* set numDivisions; not set while reading the speciespartition */
     numDivisions = whichPartition + 1;
@@ -7566,7 +6668,7 @@ int DoSpeciespartition (void)
 
 int DoSpeciespartitionParm (char *parmName, char *tkn)
 {
-    int             i, index, tempInt;
+    int             i, index;
     
     if (defTaxa == NO || numTaxa == 0)
         {
@@ -7637,6 +6739,16 @@ int DoSpeciespartitionParm (char *parmName, char *tkn)
             }
         else
             {
+            /* add the numbers before the name */
+            if (AddRangeToSet (tempSet, whichPartition+1) == ERROR)
+                {
+                for (i=0; i<=whichPartition; i++)
+                    free(tempNames[i]);
+                free (tempNames);
+                tempNames = NULL;
+                return (ERROR);
+                }
+
             /* We are defining a species partition in terms of a tip name (called tkn, here). We should be able
                to find tkn in the list of tip names. If we cannot, then we have a problem and
                return an error. */
@@ -7647,7 +6759,6 @@ int DoSpeciespartitionParm (char *parmName, char *tkn)
                 }
             /* add index of the tip named tkn to new tempSet */
             tempSet[index] = whichPartition + 1;
-            fromI = toJ = everyK = -1;
 
             expecting  = Expecting(ALPHA);
             expecting |= Expecting(NUMBER);
@@ -7655,128 +6766,19 @@ int DoSpeciespartitionParm (char *parmName, char *tkn)
             expecting |= Expecting(COMMA);
             }
         }
-    else if (expecting == Expecting(NUMBER))
+    else if (expecting == Expecting(COMMA))
         {
-        if (strlen(tkn) == 1 && tkn[0] == '.')
-            tempInt = numTaxa;
-        else
-            sscanf (tkn, "%d", &tempInt);
-        if (tempInt <= 0 || tempInt > numTaxa)
+        /* add set to tempSet */
+        if (AddRangeToSet (tempSet, whichPartition+1) == ERROR)
             {
-            MrBayesPrint ("%s   Tip number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numTaxa);
-            for (i=0; i<whichPartition; i++)
+            for (i=0; i<=whichPartition; i++)
                 free(tempNames[i]);
             free (tempNames);
             tempNames = NULL;
             return (ERROR);
             }
-        tempInt--;
-        if (foundDash == YES)
-            {
-            if (fromI >= 0)
-                toJ = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted speciespartition\n", spacer);
-                for (i=0; i<whichPartition; i++)
-                    free(tempNames[i]);
-                free (tempNames);
-                tempNames = NULL;
-                return (ERROR);
-                }
-            foundDash = NO;
-            }
-        else if (foundSlash == YES)
-            {
-            tempInt++;
-            if (tempInt <= 1)
-                {
-                MrBayesPrint ("%s   Improperly formatted speciespartition\n", spacer);
-                for (i=0; i<whichPartition; i++)
-                    free(tempNames[i]);
-                free (tempNames);
-                tempNames = NULL;
-                return (ERROR);
-                }
-            if (fromI >= 0 && toJ >= 0 && fromI < toJ)
-                everyK = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted speciespartition\n", spacer);
-                for (i=0; i<whichPartition; i++)
-                    free(tempNames[i]);
-                free (tempNames);
-                tempNames = NULL;
-                return (ERROR);
-                }
-            foundSlash = NO;
-            }
-        else
-            {
-            if (fromI >= 0 && toJ < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-                    {
-                    for (i=0; i<whichPartition; i++)
-                        free(tempNames[i]);
-                    free (tempNames);
-                    tempNames = NULL;
-                    return (ERROR);
-                    }
-                fromI = tempInt;
-                }
-            else if (fromI < 0 && toJ < 0)
-                {
-                fromI = tempInt;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted speciespartition\n", spacer);
-                    {
-                    for (i=0; i<whichPartition; i++)
-                        free(tempNames[i]);
-                    free (tempNames);
-                    tempNames = NULL;
-                    return (ERROR);
-                    }
-                }
-            }
-        expecting  = Expecting(ALPHA);
-        expecting |= Expecting(NUMBER);
-        expecting |= Expecting(SEMICOLON);
-        expecting |= Expecting(DASH);
-        expecting |= Expecting(BACKSLASH);
-        expecting |= Expecting(COMMA);
-        }
-    else if (expecting == Expecting(COMMA))
-        {
-        /* add set to tempSet */
-        if (fromI >= 0)
-            if (AddToSet (fromI, toJ, everyK, whichPartition+1) == ERROR)
-                {
-                for (i=0; i<whichPartition; i++)
-                    free(tempNames[i]);
-                free (tempNames);
-                tempNames = NULL;
-                return (ERROR);
-                }
 
-        fromI = toJ = everyK = -1;
-        foundDash = foundSlash = foundFirst = NO;
+        foundFirst = NO;
         whichPartition++;
         if (whichPartition > numTaxa)
             {
@@ -7794,23 +6796,19 @@ int DoSpeciespartitionParm (char *parmName, char *tkn)
         expecting  = Expecting(NUMBER);
         expecting |= Expecting(ALPHA);
         }
-    else if (expecting == Expecting(DASH))
+    else if (ReadSetToken (tkn, tempSet, numTaxa, whichPartition+1) == ERROR)
         {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else if (expecting == Expecting(BACKSLASH))
-        {
-        foundSlash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
-        {
-        for (i=0; i<whichPartition; i++)
+        for (i=0; i<=whichPartition; i++)
             free(tempNames[i]);
         free (tempNames);
         tempNames = NULL;
         return (ERROR);
+        }
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting |= Expecting(ALPHA);
+        expecting |= Expecting(SEMICOLON);
+        expecting |= Expecting(COMMA);
         }
 
     return (NO_ERROR);
@@ -7820,21 +6818,8 @@ int DoSpeciespartitionParm (char *parmName, char *tkn)
 int DoTaxaset (void)
 {
     /* add set to tempSet */
-    if (fromI >= 0 && toJ < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
-    else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-        {
-        if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-            return (ERROR);
-        }
+    if (AddRangeToSet (tempSet, 1) == ERROR)
+        return (ERROR);
         
     /* add name to taxaSetNames */
     if (AddString (&taxaSetNames, numTaxaSets, tempSetName) == ERROR)
@@ -7861,7 +6846,7 @@ int DoTaxaset (void)
 
 int DoTaxasetParm (char *parmName, char *tkn)
 {
-    int     i, index, tempInt;
+    int     i, index;
     
     if (defMatrix == NO)
         {
@@ -7923,6 +6908,10 @@ int DoTaxasetParm (char *parmName, char *tkn)
         }
     else if (expecting == Expecting(ALPHA))
         {
+        /* add the numbers before the name */
+        if (AddRangeToSet (tempSet, 1) == ERROR)
+            return (ERROR);
+
         /* We are defining a taxon set in terms of another (called tkn, here) or we are referring to
            the taxon name. We should be able to find tkn in the list of character set names or in the list
            of taxon names. If we cannot, then we have a problem and return an error. */
@@ -7949,109 +6938,18 @@ int DoTaxasetParm (char *parmName, char *tkn)
             {
             tempSet[index] = 1;
             }
-        fromI = toJ = everyK = -1;
 
         expecting  = Expecting(ALPHA);
         expecting |= Expecting(NUMBER);
         expecting |= Expecting(SEMICOLON);
         }
-    else if (expecting == Expecting(NUMBER))
-        {
-        if (strlen(tkn) == 1 && !strcmp(tkn, "."))
-            {
-            tempInt = numTaxa;
-            }
-        else
-            {
-            sscanf (tkn, "%d", &tempInt);
-            if (tempInt <= 0 || tempInt > numTaxa)
-                {
-                MrBayesPrint ("%s   Taxon number %d is out of range (should be between %d and %d)\n", spacer, tempInt, 1, numTaxa);
-                return (ERROR);
-                }
-            }
-        tempInt--;
-        if (foundDash == YES)
-            {
-            if (fromI >= 0)
-                toJ = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted taxset\n", spacer);
-                return (ERROR);
-                }
-            foundDash = NO;
-            }
-        else if (foundSlash == YES)
-            {
-            tempInt++;
-            if (tempInt <= 1)
-                {
-                MrBayesPrint ("%s   Improperly formatted taxset\n", spacer);
-                return (ERROR);
-                }
-            if (fromI >= 0 && toJ >= 0 && fromI < toJ)
-                everyK = tempInt;
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted taxset\n", spacer);
-                return (ERROR);
-                }
-            foundSlash = NO;
-            }
-        else
-            {
-            if (fromI >= 0 && toJ < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                }
-            else if (fromI < 0 && toJ < 0)
-                {
-                fromI = tempInt;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK < 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else if (fromI >= 0 && toJ >= 0 && everyK >= 0)
-                {
-                if (AddToSet (fromI, toJ, everyK, 1) == ERROR)
-                    return (ERROR);
-                fromI = tempInt;
-                toJ = everyK = -1;
-                }
-            else
-                {
-                MrBayesPrint ("%s   Improperly formatted taxset\n", spacer);
-                    {
-                    return (ERROR);
-                    }
-                }
-            }
-        
-        expecting  = Expecting(ALPHA);
-        expecting |= Expecting(NUMBER);
-        expecting |= Expecting(SEMICOLON);
-        expecting |= Expecting(DASH);
-        expecting |= Expecting(BACKSLASH);
-        }
-    else if (expecting == Expecting(DASH))
-        {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else if (expecting == Expecting(BACKSLASH))
-        {
-        foundSlash = YES;
-        expecting = Expecting(NUMBER);
-        }
-    else
+    else if (ReadSetToken (tkn, tempSet, numTaxa, 1) == ERROR)
         return (ERROR);
+    else if (foundDash == NO && foundSlash == NO)
+        {
+        expecting |= Expecting(ALPHA);
+        expecting |= Expecting(SEMICOLON);
+        }
 
     return (NO_ERROR);
 }
