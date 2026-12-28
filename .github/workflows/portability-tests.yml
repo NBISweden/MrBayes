@@ -22,8 +22,6 @@ on:
       - 'testing/**'
       # Not used by the tests
       - '!src/mb.1'
-      - '!testing/compare-versions.sh'
-      - '!testing/compare/**'
   workflow_dispatch:
 
 permissions:

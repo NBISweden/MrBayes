@@ -1,4 +1,6 @@
-[Moves for fossils that are not used by default]
+[Move for fossils that is not used by default.  ParsSPRClockFossil is left out,
+ since it uses a value from outside its parameters in version 3.2.10, and its
+ results are therefore random]
 set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
 execute fossils.nex
 set userlevel=developer
@@ -6,7 +8,7 @@ calibrate Fos1=fixed(10) Fos2=uniform(20,25) Fos3=fixed(35) Fos4=fixed(5) Fos5=f
 prset brlenspr=clock:fossilization nodeagepr=calibrated clockratepr=lognormal(-4,0.5)
 prset treeagepr=offsetexponential(40,60) sampleprob=0.5
 prset clockvarpr=igr
-propset ExtSPRClockFossil(Tau,V)$prob=10 ParsSPRClockFossil(Tau,V)$prob=10
+propset ExtSPRClockFossil(Tau,V)$prob=10
 mcmcp runidseed=1
 mcmc nruns=2 nchains=2 ngen=10000 samplefreq=500 printfreq=1000 diagnfreq=5000
 sump

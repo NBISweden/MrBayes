@@ -1,40 +1,40 @@
 #!/bin/sh
 
-# Compares the results of two MrBayes programs, usually the latest
+# Compares the results of two versions of MrBayes, usually the latest
 # release and the current development version.
 #
 # Usage:
 #
-#	testing/compare-versions.sh path-to-old-mb path-to-new-mb [case ...]
+#	maintenance/compare-versions.sh old [new] [-- option ...]
 #
-# Without named cases, all files testing/compare/*.txt are used.
+# "old" and "new" are tags, branches or commits.  Without "new", the commit
+# currently checked out is used.  Both are built in temporary Git worktrees, so
+# your own build is not touched.  The options are given to "configure" for
+# both.  Examples:
 #
-# Each case is a file of commands, which is given to both programs on
-# their standard input.  The seeds for the random numbers are fixed,
-# so the files written by the two programs should be identical.  Any
-# change in the calculations, or in the use of random numbers, shows as
-# a difference.  Whether a difference is intended is for you to decide.
+#	maintenance/compare-versions.sh v3.2.10 develop
+#	maintenance/compare-versions.sh v3.2.10 -- --with-beagle
+#
+# To compare with changes that are not committed (new files are not included):
+#
+#	maintenance/compare-versions.sh HEAD "$(git stash create)"
+#
+# Each case is a file of commands, maintenance/compare/*.txt in the
+# working directory, which is given to both programs on their standard
+# input.  The seeds for the random numbers are fixed, so the files
+# written by the two programs should be identical.  Any change in the
+# calculations, or in the use of random numbers, shows as a difference.
+# Whether a difference is intended is for you to decide.
 #
 # There are two tests for each case:
 #
 #	results		all files written by the programs, and the exit status
 #	messages	the text on the screen, apart from version and times
 #
-# Build both programs on the same machine, with the same compiler and
-# the same options to "configure".  Another compiler, processor or
-# option may round numbers differently, and the analyses then drift
-# apart although nothing is wrong.  Example, starting in a clone of the
-# repository:
-#
-#	git worktree add ../release v3.2.10
-#	(cd ../release && ./configure --without-beagle && make)
-#	./configure --without-beagle && make
-#	testing/compare-versions.sh ../release/src/mb src/mb
-#
 # The likelihoods are calculated by different code depending on the
-# options.  To test all of it, repeat the comparison with both programs
-# configured using "--disable-fma", "--disable-fma --disable-avx", and
-# "--disable-fma --disable-avx --disable-sse".
+# options.  To test all of it, repeat the comparison with the options
+# "--disable-fma", "--disable-fma --disable-avx", and "--disable-fma
+# --disable-avx --disable-sse".
 #
 # Commands failing in the old program, or a crash, make a case useless,
 # and are reported as a failed test.  Cases that contain wrong commands
@@ -44,7 +44,12 @@
 #
 #	MPIRUN		command to start the programs, if they are built with
 #			MPI, for example "mpirun -np 2"
-#	KEEP		if set, the output of all cases is kept
+#	CASES		names of the cases to use, for example
+#			"dna-gtr clock-igr" (default all)
+#	JOBS		number of jobs that "make" may run at the same time
+#			(default 4)
+#	KEEP		if set, the two programs and the output of all cases
+#			are kept
 #	CPU_LIMIT	seconds of processor time allowed for one program and
 #			case, in case it never ends (default 60)
 #
@@ -56,44 +61,83 @@ error () {
 	exit 2
 }
 
-# Usage: absolute path-to-program
-absolute () {
-	[ -f "$1" ] && [ -x "$1" ] || return 1
-	dir=$(cd "$(dirname "$1")" && pwd) || return 1
-	printf '%s/%s\n' "$dir" "$(basename "$1")"
-}
-
-if [ "$#" -lt 2 ]; then
-	error "Usage: $0 path-to-old-mb path-to-new-mb [case ...]"
-fi
-
-old_mb=$(absolute "$1") || error "Not a program: $1"
-new_mb=$(absolute "$2") || error "Not a program: $2"
-shift 2
-
-testing=$(cd "$(dirname "$0")" && pwd) || exit 2
-
-if [ "$#" -eq 0 ]; then
-	set -- "$testing"/compare/*.txt
-fi
-
-for file do
-	[ -f "$file" ] || error "No such case: $file"
-done
-
 # Usage: cleanup
 # Stops the programs, if they are running, and removes the temporary
-# directory.  MrBayes catches INT and TERM during an analysis, and then asks
-# whether to stop, so HUP is used instead.
+# worktree and directory.  MrBayes catches INT and TERM during an
+# analysis, and then asks whether to stop, so HUP is used instead.
 cleanup () {
 	trap '' HUP INT TERM
 	if [ -n "$pids" ]; then
 		# pids is unquoted on purpose; there may be two
+		# shellcheck disable=SC2086
 		kill -HUP $pids
 		wait
 	fi 2>/dev/null
+	git worktree remove --force "$tmpdir/build" 2>/dev/null
 	[ -n "$KEEP" ] || rm -rf "$tmpdir"
 }
+
+# Usage: run command [argument ...]
+# Runs a command, saving its output.  Shows the end of it, and gives up,
+# if the command fails.
+run () {
+	printf 'Running %s\n' "$*" >&2
+	"$@" >"$tmpdir/log" 2>&1 </dev/null && return
+	tail -n 20 "$tmpdir/log" >&2
+	error 'The last command failed'
+}
+
+# Usage: build program commit [option ...]
+# Builds a commit in a temporary worktree, with the given options for
+# "configure", and saves the program in the temporary directory.
+build () {
+	printf 'Building %s\n' "$2" >&2
+	git worktree add -q --detach "$tmpdir/build" "$2" || exit 2
+	(
+		cd "$tmpdir/build" || exit 2
+		program=$1
+		shift 2
+		run ./configure --disable-doc "$@"
+		run make -C src -j "${JOBS:-4}"
+		mv src/mb "$tmpdir/$program"
+	) || exit 2
+	git worktree remove --force "$tmpdir/build" || exit 2
+}
+
+usage () {
+	error "Usage: $0 old [new] [-- option ...]"
+}
+
+if [ "$#" -eq 0 ] || [ "$1" = -- ]; then
+	usage
+fi
+old_commit=$1
+shift
+
+new_commit=HEAD
+if [ "$#" -gt 0 ] && [ "$1" != -- ]; then
+	new_commit=$1
+	shift
+fi
+
+# Leave only the options for "configure"
+if [ "$#" -gt 0 ]; then
+	[ "$1" = -- ] || usage
+	shift
+fi
+
+for commit in "$old_commit" "$new_commit"; do
+	git rev-parse -q --verify "$commit^{commit}" >/dev/null ||
+		error "Not a commit: $commit"
+done
+
+top=$(git rev-parse --show-toplevel) || exit 2
+
+# CASES is unquoted on purpose; it may contain several names
+for name in $CASES; do
+	[ -f "$top/maintenance/compare/$name.txt" ] ||
+		error "No such case: $name"
+done
 
 pids=	# process IDs of the programs running
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/compare.XXXXXXXX") || exit 2
@@ -101,14 +145,17 @@ trap cleanup EXIT
 trap 'exit 2' HUP INT TERM
 
 # Usage: start program directory case
-# Starts the program in the background, in a new directory.  The files are
-# left in "files" and the text on the screen in "screen".
+# Starts the program in the background, in a new directory.  The files
+# are left in "files" and the text on the screen in "screen".
 start () {
-	mkdir -p "$2/files" || return 1
-	cp "$testing"/../examples/*.nex "$testing"/compare/*.nex "$2/files" || return 1
+	mkdir -p "$2/files" || exit 2
+	cp "$top"/examples/*.nex "$top"/maintenance/compare/*.nex "$2/files" ||
+		exit 2
 	(
 		cd "$2/files" || exit 1
-		# Stop programs that never end, also if they fill the disk
+		# Stop programs that never end, also if they fill the disk.
+		# "ulimit -t" is in POSIX since 2024.
+		# shellcheck disable=SC3045
 		ulimit -t "${CPU_LIMIT:-60}"
 		ulimit -f 200000
 		# MPIRUN is unquoted on purpose; it may contain arguments
@@ -127,13 +174,13 @@ finish () {
 		-e 's/ -- [0-9]*:[0-9][0-9]:[0-9][0-9]$/ -- (time)/' \
 		-e 's/\(Analysis completed in\) .*/\1 (time)/' \
 		-e 's/\(Analysis used\) .* \(seconds of CPU time\)/\1 (time) \2/' \
-		"$2/screen" >"$2/messages"
+		"$2/screen" >"$2/messages" || exit 2
 }
 
 # Usage: shorten <differences
-# Prints the first lines of the output of "diff".  Replaces the start of long
-# lines with "...", if the old and the new line are the same there, so that the
-# difference is seen.
+# Prints the first lines of the output of "diff".  Replaces the start of
+# long lines with "...", if the old and the new line are the same there,
+# so that the difference is seen.
 shorten () {
 	awk '
 		{ line[NR] = $0 }
@@ -172,6 +219,15 @@ report () {
 	fi
 }
 
+build old-mb "$old_commit" "$@"
+build new-mb "$new_commit" "$@"
+
+set --
+for name in $CASES; do
+	set -- "$@" "$top/maintenance/compare/$name.txt"
+done
+[ "$#" -gt 0 ] || set -- "$top"/maintenance/compare/*.txt
+
 t=0		# current test number
 failed=0	# number of failed tests
 unusable=0	# number of cases not working in the old program
@@ -180,16 +236,18 @@ echo "1..$(( 2 * $# ))"
 
 for file do
 	name=$(basename "$file" .txt)
-	# Start with the number of the test, since names may not be unique
-	dir=$tmpdir/$(( t + 1 ))-$name
+	dir=$tmpdir/$name
 	old=$dir/old
 	new=$dir/new
 
-	start "$old_mb" "$old" "$file" && old_pid=$! && pids=$old_pid &&
-		start "$new_mb" "$new" "$file" && new_pid=$! &&
-		pids="$old_pid $new_pid" &&
-		finish "$old_pid" "$old" && finish "$new_pid" "$new" ||
-		error "Could not run case: $name"
+	start "$tmpdir/old-mb" "$old" "$file"
+	old_pid=$!
+	pids=$old_pid
+	start "$tmpdir/new-mb" "$new" "$file"
+	new_pid=$!
+	pids="$old_pid $new_pid"
+	finish "$old_pid" "$old"
+	finish "$new_pid" "$new"
 	pids=
 
 	# See to it that the old program did what the case is meant to test
