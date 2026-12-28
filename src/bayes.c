@@ -215,6 +215,7 @@ int main (int argc, char *argv[])
     i = CommandLine (argc, argv);
 
     FreeFileNames ();
+    FreeToken ();
     
 #   if defined (MPI_ENABLED)
     MPI_Finalize();
@@ -607,6 +608,9 @@ int InitializeMrBayes (void)
     readComment          = NO;                       /* should we read comments? (used by tree cmd)   */
     fileNameChanged      = NO;                       /* file name changed ? (used by a few commands)  */
     echoMB               = YES;                      /* flag used by Manual to control printing       */
+
+    if (AllocToken ("") == ERROR)                    /* token must be a string, also before parsing   */
+        return (ERROR);
 
 #   if defined (MPI_ENABLED)
     FormatString (&manFileName, "commref_mb%sp.txt", VERSION_NUMBER); /* name of command reference file    */

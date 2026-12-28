@@ -258,7 +258,8 @@ int             beagleAllFloatTips;    /* use floating-point representation for 
 #endif
 
 /* local (to this file) */
-char            *tokenP, token[CMD_STRING_LENGTH], *cmdStr=NULL;
+char            *tokenP, *token=NULL, *cmdStr=NULL;
+size_t          tokenSize=0;           /* allocated size of token                       */
 Calibration     defaultCalibration = {
                     "Unconstrained",      /* name */
                     unconstrained,        /* prior */
@@ -809,6 +810,29 @@ errorExit:
     MrBayesPrint ("%s   Problem allocating taxon set\n", spacer);
     FreeTaxa();
     return ERROR;
+}
+
+
+/* AllocToken: Make space in token for the longest token that can be read from s, which is all of s */
+int AllocToken (char *s)
+{
+    size_t  size;
+    char    *newToken;
+
+    size = strlen(s) + 1;
+    if (size > tokenSize)
+        {
+        newToken = (char *) SafeRealloc ((void *)token, size*sizeof(char));
+        if (!newToken)
+            {
+            MrBayesPrint ("%s   Problem allocating token (%lu)\n", spacer, (unsigned long)size);
+            return (ERROR);
+            }
+        token = newToken;
+        tokenSize = size;
+        }
+
+    return (NO_ERROR);
 }
 
 
@@ -3267,7 +3291,7 @@ int DoExecute (void)
     char        *s;
     FILE        *fp;
     CmdType     *oldCommandPtr;
-    char        *oldTokenP, oldToken[CMD_STRING_LENGTH], *oldCmdStr, *exeFileName=NULL;
+    char        *oldTokenP, *oldToken=NULL, *oldCmdStr, *exeFileName=NULL;
 #   if defined (MPI_ENABLED)
     int         sumErrors;
 #   endif
@@ -3287,7 +3311,7 @@ int DoExecute (void)
     oldCommandPtr = commandPtr;
     oldTokenP     = tokenP;
     oldCmdStr     = cmdStr;
-    strcpy(oldToken, token);
+    SafeStrcpy (&oldToken, token);
 
     /* open binary file */
     if ((fp = OpenBinaryFileR(inputFileName)) == NULL)
@@ -3474,6 +3498,7 @@ int DoExecute (void)
     tokenP     = oldTokenP;
     cmdStr     = oldCmdStr;
     strcpy(token, oldToken);
+    free (oldToken);
     free (exeFileName);
 
     return (NO_ERROR);
@@ -3495,6 +3520,7 @@ int DoExecute (void)
         tokenP     = oldTokenP;
         cmdStr     = oldCmdStr;
         strcpy(token, oldToken);
+        free (oldToken);
         free (exeFileName);
 
         return (NO_ERROR_QUIT);
@@ -3549,6 +3575,7 @@ int DoExecute (void)
         tokenP = oldTokenP;
         cmdStr = oldCmdStr;
         strcpy(token, oldToken);
+        free (oldToken);
         free (exeFileName);
 
         return (ERROR);
@@ -8416,6 +8443,14 @@ int FreeTaxa (void)
 }
 
 
+/* FreeToken: Free token; only call it at the end of execution */
+void FreeToken (void)
+{
+    SAFEFREE (token);
+    tokenSize = 0;
+}
+
+
 int GetNumPartDivisions (int n)
 {
     int         i, maxDiv, numDivs, *divFound;
@@ -8450,15 +8485,14 @@ int GetNumPartDivisions (int n)
 }
 
 
+/* GetToken: Get next token from *sourceH; token needs as much space as the string *sourceH, since it may get all of it */
 int GetToken (char *token, int *tokenType, char **sourceH)
 {
     int             allNumbers, foundExp, foundExpSign;
     register char   *temp;
-    char            *tempMax;
     
     (*tokenType) = 0;
     temp = token;
-    tempMax = temp + CMD_STRING_LENGTH - 10;
     
     while (IsWhite(**sourceH) == 1 || IsWhite(**sourceH) == 2)
         {
@@ -8481,17 +8515,7 @@ int GetToken (char *token, int *tokenType, char **sourceH)
         else
             {
             while (isgraph(**sourceH) && **sourceH!=';')
-                {
-                if (temp > tempMax)
-                    {
-                    *tokenType = NOTHING;
-                    token[20]='\0';
-                    MrBayesPrint ("%s   Error while parsing a string. Token \"%s...[followed by at least %d  more characters]\" is too long.\n", spacer,token,tempMax-token-20);
-                    MrBayesPrint ("%s   Maximum allowed length of a token is %d\n", spacer,tempMax-token);
-                    return (ERROR);
-                    }
                 *temp++ = *(*sourceH)++;
-                }
             *tokenType = ALPHA;
             }
         *temp = '\0';
@@ -8574,20 +8598,11 @@ int GetToken (char *token, int *tokenType, char **sourceH)
         {
         (*sourceH)++;
         while (**sourceH != '"' && **sourceH != '\0')
-            {
-            if (temp > tempMax)
-                {
-                *tokenType = NOTHING;
-                token[20]='\0';
-                MrBayesPrint ("%s   Error while parsing a string. Token \"%s...[followed by at least %d  more characters]\" is too long.\n", spacer,token,tempMax-token-20);
-                MrBayesPrint ("%s   Maximum allowed length of a token is %d\n", spacer,tempMax-token);
-                return (ERROR);
-                }
             *temp++ = *((*sourceH)++);
-            }
         *temp='\0';
         *tokenType = ALPHA;
-        (*sourceH)++;
+        if (**sourceH == '"')   /* the closing quotation mark may be missing */
+            (*sourceH)++;
         readWord = NO;
         }
     else if (IsIn(**sourceH,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789."))
@@ -8600,14 +8615,6 @@ int GetToken (char *token, int *tokenType, char **sourceH)
         *temp++ = *(*sourceH)++;
         while (IsIn(**sourceH,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789.-+"))
             {
-            if (temp > tempMax)
-                {
-                *tokenType = NOTHING;
-                token[20]='\0';
-                MrBayesPrint ("%s   Error while parsing a string. Token \"%s...[followed by at least %d  more characters]\" is too long.\n", spacer,token,tempMax-token-20);
-                MrBayesPrint ("%s   Maximum allowed length of a token is %d\n", spacer,tempMax-token);
-                return (ERROR);
-                }
             if (allNumbers == TRUE && !IsIn((*sourceH)[-1],"Ee") && **sourceH=='-')
                 break;
             else if (allNumbers == TRUE && IsIn(**sourceH,"Ee") && foundExp == NO)
@@ -12935,6 +12942,9 @@ int ParseCommand (char *s)
     numMatches = 0;     /* Avoid gcc warnings (actually set in call to FindValidCommand) */
     cmdStr = s;
     tokenP = &s[0];
+
+    if (AllocToken (s) == ERROR)
+        return (ERROR);
 
 #   if defined (ECHO_PROCESSED_COMMANDS)
         MrBayesPrint ("Currently processing command: %s\n", s);

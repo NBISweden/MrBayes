@@ -17,6 +17,7 @@ TESTS=	analyses.sh \
 	filenames.sh \
 	likelihoods.sh \
 	lists.sh \
+	longlines.sh \
 	priors.sh \
 	seeds.sh
 
