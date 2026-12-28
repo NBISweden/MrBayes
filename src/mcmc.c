@@ -18172,7 +18172,7 @@ int RunChain (RandLong *seed)
     if (chainParams.isSS == NO && (chainParams.numRuns > 1 && chainParams.mcmcDiagn == YES))
         {
         f = 0.0;
-        for (i=0; i<numTrees; i++)
+        for (i=0; i<numTopologies; i++)
             {
             if (chainParams.stat[i].avgStdDev > f)
                 f = chainParams.stat[i].avgStdDev;
