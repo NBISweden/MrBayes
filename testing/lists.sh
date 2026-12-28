@@ -302,13 +302,16 @@ check_sets 't10 3-7\2=3 5 7 10
 # Only the numbers in the first division are checked.  The commands fail if a
 # character or a taxon isn't in any division.
 
-check_sets 'five 1-3, last 4 6-7=1 2 3 5' ' 1 *$' \
+check_sets 'five 1-3, last 4 6-7=1 2 3 5
+1-3 five, 4 6-7 last=1 2 3 5' ' 1 *$' \
 	'partition x = 2:' 'set partition=x; charstat'
 check_sets '1-.\3, 2-.\3, 3-.\3=1 4 7 10' ' 1 *$' \
 	'partition x = 3:' 'set partition=x; charstat'
 
-mb_commands 'execute sets.nex' 'speciespartition x = A: t5 1-7\3, B: 2-3 6 8-.'
-report "$?" 'speciespartition x = A: t5 1-7\3, B: 2-3 6 8-. is accepted'
+for list in 't5 1-7\3, B: 2-3 6 8-.' '1-7\3 t5, B: 2-3 6 t8 9-.'; do
+	mb_commands 'execute sets.nex' "speciespartition x = A: $list"
+	report "$?" "speciespartition x = A: $list is accepted"
+done
 
 sed 's/standard/mixed(Restriction:1-7\\3 3,Standard:2 5-6 8-.)/' sets.nex \
 	>mixed.nex
@@ -330,5 +333,6 @@ refuse 'exclude 1-8\3\2' "Instead found '\'"
 refuse 'exclude 1-8\1' 'Number 1 is out of range'
 refuse 'delete 5-3' 'The range 5-3 is not in increasing order'
 refuse 'delete 1-8\3' "Instead found '\'"
+refuse 'partition x = 2: 1-3 5, 4-.' '5 defined more than once'
 
 echo "1..$t"
