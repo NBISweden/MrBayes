@@ -1,7 +1,8 @@
 #!/bin/sh
 
-# Tests of what is set by lists of numbers, such as (1-3,5,7-8), when choosing
-# partitions and constraints.  See issue 55.  No analyses are run.
+# Tests of what is set by lists of numbers.  There are two kinds.  Lists such as
+# (1-3,5,7-8) choose partitions and constraints, see issue 55.  Lists such as
+# "1-3 5 myset" choose characters and taxa.  No analyses are run.
 
 . "$(dirname "$0")/functions.sh"
 
@@ -185,5 +186,123 @@ refuse 'lset applyto=(4294967299) nst=6' 'Number 4294967299 is out of range'
 refuse 'prset topologypr=constraints(0)' 'Number 0 is out of range'
 refuse 'prset topologypr=constraints(9)' 'Number 9 is out of range'
 refuse 'prset topologypr=constraints(1-3-5)' "Instead found '-'"
+
+# The other kind of list, with numbers and names of characters or taxa.
+
+cat >sets.nex <<'END_DATA' || exit 1
+#NEXUS
+begin data;
+	dimensions ntax=10 nchar=10;
+	format datatype=standard;
+	matrix
+		t1  0000000001
+		t2  0000000011
+		t3  0000000111
+		t4  0000001111
+		t5  0000011111
+		t6  0000111111
+		t7  0001111110
+		t8  0011111100
+		t9  0111111000
+		t10 1111110000
+	;
+end;
+begin mrbayes;
+	charset five = 5;
+	charset last = 8 9 10;
+	taxset five = 5;
+	taxset last = 8 9 10;
+end;
+END_DATA
+
+# Usage: numbers text
+# Gets the numbers of the characters or taxa from the lines with the text in the
+# output of "charstat" or "taxastat".
+numbers () {
+	sed -n "/$1/s/^[ >-]* \([0-9][0-9]*\) .*--.*/\1/p" output
+}
+
+# Usage: check_sets cases text command show
+# Each line of "cases" has a list, "=", and the numbers that are wanted.  The
+# command is run with each list at its end.  The numbers with the text in the
+# output of the commands in "show" are then compared to the wanted ones.
+check_sets () {
+	cases=$1
+	text=$2
+	command=$3
+	show=$4
+
+	# Use all lists in one run, since it takes time to start MrBayes with MPI.
+	set --
+	while IFS== read -r list wanted; do
+		set -- "$@" 'execute sets.nex' "$command $list; $show"
+	done <<END_CASES
+$cases
+END_CASES
+	mb_commands "$@"
+	mv output all_output
+
+	n=0
+	while IFS== read -r list wanted; do
+		n=$(( n + 1 ))
+		awk -v n="$n" '
+		/Executing file "sets.nex"/ { i++ }
+		i == n' all_output >output
+		found=$(echo $(numbers "$text"))
+		printf '# Wanted: %s\n# Found:  %s\n' "$wanted" "$found"
+
+		[ "$found" = "$wanted" ]
+		report "$?" "$command $list"
+	done <<END_CASES
+$cases
+END_CASES
+}
+
+# All lists have the numbers 8, 9 and 10.  This makes it possible to use the
+# same lists for "include" and "restore", since some characters and at least
+# three taxa must be left before these are used.
+without_steps='1 3-5 8 9 .=1 3 4 5 8 9 10
+2 8-.=2 8 9 10
+five 1-3 8-.=1 2 3 5 8 9 10
+last five 1=1 5 8 9 10'
+
+with_steps="$without_steps
+1-7\3 8 9 .=1 4 7 8 9 10
+five 2-.\4 8-9=2 5 6 8 9 10"
+
+check_sets "$with_steps" ' Excluded ' 'exclude' 'charstat'
+check_sets "$with_steps" ' Included ' 'exclude 1-7; include' 'charstat'
+check_sets "$with_steps" ' Excluded ' 'charset x =' 'exclude x; charstat'
+check_sets "$with_steps" ' Ord ' 'ctype ordered:' 'charstat'
+
+check_sets "$without_steps" ' Deleted ' 'delete' 'taxastat'
+check_sets "$without_steps" ' Included ' 'delete 1-7; restore' 'taxastat'
+check_sets "$with_steps" ' Deleted ' 'taxset x =' 'delete x; taxastat'
+check_sets "$with_steps" ' \* *$' 'constraint x =' 'taxastat'
+check_sets 't5 1-2=1 2 5' ' \* *$' 'constraint x exp(-1.5) =' 'taxastat'
+check_sets 't5 1-3\2: last=1 3 5' ' + *$' 'constraint x partial =' 'taxastat'
+check_sets 't10 3-7\2=3 5 7 10' ' - *$' 'constraint x partial = 1 2:' 'taxastat'
+
+# Only the numbers in the first division are checked.  The commands fail if a
+# character or a taxon isn't in any division.
+
+check_sets 'five 1-3, last 4 6-7=1 2 3 5' ' 1 *$' \
+	'partition x = 2:' 'set partition=x; charstat'
+check_sets '1-.\3, 2-.\3, 3-.\3=1 4 7 10' ' 1 *$' \
+	'partition x = 3:' 'set partition=x; charstat'
+
+mb_commands 'execute sets.nex' 'speciespartition x = A: t5 1-7\3, B: 2-3 6 8-.'
+report "$?" 'speciespartition x = A: t5 1-7\3, B: 2-3 6 8-. is accepted'
+
+sed 's/standard/mixed(Restriction:1-7\\3 3,Standard:2 5-6 8-.)/' sets.nex \
+	>mixed.nex
+mb_commands 'execute mixed.nex' 'charstat'
+[ "$(echo $(numbers Rest))" = '1 3 4 7' ]
+report "$?" 'format datatype=mixed(Restriction:1-7\3 3,Standard:2 5-6 8-.)'
+
+# Mistakes.
+
+refuse 'exclude 1-3 2' '2 defined more than once'
+refuse 'delete 1-3 2' '2 defined more than once'
 
 echo "1..$t"
