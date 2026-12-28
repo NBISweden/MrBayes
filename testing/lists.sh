@@ -167,11 +167,21 @@ check 'prset topologypr=constraints(1-2,c4,6-8)' '1 2 4 6 7 8' constraints
 check 'prset topologypr=fixed(two)' 'two' user_tree
 check 'prset topologypr=fixed(2)' 'two' user_tree
 
+# A period is the last number.
+
+check 'lset applyto=(1,6-.) nst=6' '1 6 7 8' partitions 'Setting Nst'
+check 'lset applyto=(.,2) nst=6' '2 8' partitions 'Setting Nst'
+check 'prset topologypr=constraints(6-.)' '6 7 8' constraints
+
 # Other mistakes.
 
 refuse 'lset applyto=(0) nst=6' 'Number 0 is out of range'
 refuse 'lset applyto=(1,3-9) nst=6' 'Number 9 is out of range'
 refuse 'lset applyto=(1-3-5) nst=6' "Instead found '-'"
+refuse 'lset applyto=(1.5) nst=6' 'Number 1.5 is out of range'
+refuse 'lset applyto=(1-8\3) nst=6' "Instead found '\'"
+# This is 3 if only the lowest 32 bits are used.
+refuse 'lset applyto=(4294967299) nst=6' 'Number 4294967299 is out of range'
 refuse 'prset topologypr=constraints(0)' 'Number 0 is out of range'
 refuse 'prset topologypr=constraints(9)' 'Number 9 is out of range'
 refuse 'prset topologypr=constraints(1-3-5)' "Instead found '-'"

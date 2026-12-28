@@ -147,6 +147,7 @@ int      NucID (char nuc);
 void     PrintSettings (char *command);
 void     PrintYesNo (int yn, char s[4]);
 int      ProtID (char aa);
+int      ReadRangeToken (char *tkn, int length);
 int      SetPartition (int part);
 int      SetSpeciespartition (int part);
 int      SetTaxaFromTranslateTable (void);
@@ -465,18 +466,84 @@ int AddToSet (int i, int j, int k, int id)
 }
 
 
-/* ReadListToken: Read one token of a list of numbers, such as (1-3,5,7-8), or (all).
+/* ReadRangeToken: Read one token of a number or a range, such as 5, 2-7, or 1-.\3, where
+      a period is the last number (length). When a number has been read, fromI and toJ are
+      the first and last index, counted from 0, and everyK is the step. foundDash or
+      foundSlash is YES if another number is needed. Otherwise, the calling function has to
+      add what can follow the range to expecting, which only has what can continue it. */
+int ReadRangeToken (char *tkn, int length)
+{
+    int     lowest;
+    long    number;
+    char    *tempEnd;
+
+    if (expecting == Expecting(DASH))
+        {
+        foundDash = YES;
+        expecting = Expecting(NUMBER);
+        }
+    else if (expecting == Expecting(BACKSLASH))
+        {
+        foundSlash = YES;
+        expecting = Expecting(NUMBER);
+        }
+    else if (expecting == Expecting(NUMBER))
+        {
+        if (!strcmp (tkn, "."))
+            number = length;
+        else
+            {
+            lowest = (foundSlash == YES ? 2 : 1);
+            number = strtol (tkn, &tempEnd, 10);
+            if (*tempEnd != '\0' || number < lowest || number > length)
+                {
+                MrBayesPrint ("%s   Number %s is out of range (should be a whole number between %d and %d)\n", spacer, tkn, lowest, length);
+                return (ERROR);
+                }
+            }
+        if (foundDash == YES)
+            {
+            if (number <= fromI)
+                {
+                MrBayesPrint ("%s   The range %d-%ld is not in increasing order\n", spacer, fromI+1, number);
+                return (ERROR);
+                }
+            toJ = (int) number - 1;
+            foundDash = NO;
+            expecting = Expecting(BACKSLASH);
+            }
+        else if (foundSlash == YES)
+            {
+            everyK = (int) number;
+            foundSlash = NO;
+            expecting = 0;
+            }
+        else
+            {
+            fromI = toJ = (int) number - 1;
+            everyK = 1;
+            expecting = Expecting(DASH);
+            }
+        }
+    else
+        return (ERROR);
+
+    return (NO_ERROR);
+}
+
+
+/* ReadListToken: Read one token of a list of numbers, such as (1-3,5,7-.), or (all).
       The list ends with a right parenthesis, which the calling function handles.
       list[i] is set to YES if the number i+1 is in the list, and otherwise to NO. */
 int ReadListToken (char *tkn, int *list, int length)
 {
-    int     i, number;
+    int     i;
 
     if (expecting == Expecting(LEFTPAR))
         {
         for (i=0; i<length; i++)
             list[i] = NO;
-        foundDash = NO;
+        foundDash = foundSlash = NO;
         expecting = Expecting(NUMBER) | Expecting(ALPHA);
         }
     else if (expecting == Expecting(ALPHA))
@@ -490,40 +557,19 @@ int ReadListToken (char *tkn, int *list, int length)
             list[i] = YES;
         expecting = Expecting(RIGHTPAR);
         }
-    else if (expecting == Expecting(NUMBER))
-        {
-        sscanf (tkn, "%d", &number);
-        if (number < 1 || number > length)
-            {
-            MrBayesPrint ("%s   Number %d is out of range (should be between %d and %d)\n", spacer, number, 1, length);
-            return (ERROR);
-            }
-        expecting = Expecting(COMMA) | Expecting(RIGHTPAR);
-        if (foundDash == YES)
-            {
-            /* this is the end of a range starting with fromI, which is already in the list */
-            if (number < fromI)
-                {
-                MrBayesPrint ("%s   The range %d-%d is not in increasing order\n", spacer, fromI, number);
-                return (ERROR);
-                }
-            for (i=fromI; i<number; i++)
-                list[i] = YES;
-            foundDash = NO;
-            }
-        else
-            {
-            list[number-1] = YES;
-            fromI = number;
-            expecting |= Expecting(DASH);
-            }
-        }
     else if (expecting == Expecting(COMMA))
         expecting = Expecting(NUMBER);
-    else if (expecting == Expecting(DASH))
+    else if (expecting == Expecting(NUMBER) || expecting == Expecting(DASH))
         {
-        foundDash = YES;
-        expecting = Expecting(NUMBER);
+        if (ReadRangeToken (tkn, length) == ERROR)
+            return (ERROR);
+        if (foundDash == NO)
+            {
+            for (i=fromI; i<=toJ; i++)
+                list[i] = YES;
+            expecting &= ~Expecting(BACKSLASH);     /* these lists don't have steps */
+            expecting |= Expecting(COMMA) | Expecting(RIGHTPAR);
+            }
         }
     else
         return (ERROR);
