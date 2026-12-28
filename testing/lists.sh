@@ -270,10 +270,23 @@ with_steps="$without_steps
 1-7\3 8 9 .=1 4 7 8 9 10
 five 2-.\4 8-9=2 5 6 8 9 10"
 
-check_sets "$with_steps" ' Excluded ' 'exclude' 'charstat'
-check_sets "$with_steps" ' Included ' 'exclude 1-7; include' 'charstat'
-check_sets "$with_steps" ' Excluded ' 'charset x =' 'exclude x; charstat'
-check_sets "$with_steps" ' Ord ' 'ctype ordered:' 'charstat'
+# Numbers directly before a name.
+before_names='1-3 five last=1 2 3 5 8 9 10
+1 3 five 7 last=1 3 5 7 8 9 10
+1-7\3 last=1 4 7 8 9 10'
+
+with_all='1-3 all=1 2 3 4 5 6 7 8 9 10'
+
+check_sets "$with_steps
+$before_names" ' Excluded ' 'exclude' 'charstat'
+check_sets "$with_steps
+$before_names
+$with_all" ' Included ' 'exclude 1-7; include' 'charstat'
+check_sets "$with_steps
+$before_names" ' Excluded ' 'charset x =' 'exclude x; charstat'
+check_sets "$with_steps
+$before_names
+$with_all" ' Ord ' 'ctype ordered:' 'charstat'
 
 check_sets "$without_steps" ' Deleted ' 'delete' 'taxastat'
 check_sets "$without_steps" ' Included ' 'delete 1-7; restore' 'taxastat'
@@ -304,5 +317,13 @@ report "$?" 'format datatype=mixed(Restriction:1-7\3 3,Standard:2 5-6 8-.)'
 
 refuse 'exclude 1-3 2' '2 defined more than once'
 refuse 'delete 1-3 2' '2 defined more than once'
+
+refuse 'exclude 0' 'Number 0 is out of range'
+refuse 'exclude 1-9' 'Number 9 is out of range'
+refuse 'exclude 1.5' 'Number 1.5 is out of range'
+refuse 'exclude 5-3' 'The range 5-3 is not in increasing order'
+refuse 'exclude 1-3-5' "Instead found '-'"
+refuse 'exclude 1-8\3\2' "Instead found '\'"
+refuse 'exclude 1-8\1' 'Number 1 is out of range'
 
 echo "1..$t"
