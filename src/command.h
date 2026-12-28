@@ -2,12 +2,14 @@
 #define COMMAND_H_
 
 int         AddString (char ***list, int len, char *token);
+int         AllocToken (char *s);
 BitsLong    Expecting (int y);
 int         CheckString (char **list, int len, char *token, int *matchIndex);
 int         CheckStringValidity (char *s);
 int         DoExecute (void);
 int         ExecuteFile (char *name);
 int         FreeMatrix (void);
+void        FreeToken (void);
 int         GetToken (char *token, int *tokenType, char **sourceH);
 int         FindValidCommand (char *tk, int *numMatches);
 int         IsArgValid (char *s, char *validArg);

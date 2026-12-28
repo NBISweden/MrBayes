@@ -99,7 +99,9 @@ extern void CalcTopoConvDiagn2 (int *nTrees);
 extern void FreeChainMemory (void);
 
 /* local prototypes */
+char    *AllocSumToken (int longestLineLength);
 int      CompareModelProbs (const void *x, const void *y);
+void     FreeSumToken (char **sumToken);
 int      PrintModelStats (char *fileName, char **headerNames, int nHeaders, ParameterSample *parameterSamples, int nRuns, int nSamples);
 int      PrintOverlayPlot (MrBFlt **xVals, MrBFlt **yVals, int nRows, int startingFrom, int nSamples);
 int      PrintParamStats (char *fileName, char **headerNames, int nHeaders, ParameterSample *parameterSamples, int nRuns, int nSamples);
@@ -176,6 +178,19 @@ int AllocateParameterSamples (ParameterSample **parameterSamples, int numRuns, i
         }
 
     return NO_ERROR;
+}
+
+
+/* AllocSumToken: Allocate token for reading a file with lines of at most the given length */
+char *AllocSumToken (int longestLineLength)
+{
+    char    *sumToken;
+
+    sumToken = (char *) SafeMalloc (((size_t)longestLineLength + 10) * sizeof(char));
+    if (!sumToken)
+        MrBayesPrint ("%s   Problem allocating token for reading file\n", spacer);
+
+    return (sumToken);
 }
 
 
@@ -1613,7 +1628,7 @@ int DoSumSsParm (char *parmName, char *tkn)
 /* ExamineSumpFile: Collect info on the parameter samples in the file */
 int ExamineSumpFile (char *fileName, SumpFileInfo *fileInfo, char ***headerNames, int *nHeaders)
 {
-    char    *sumpTokenP, sumpToken[CMD_STRING_LENGTH], *s=NULL, *headerLine, *t;
+    char    *sumpTokenP, *sumpToken=NULL, *s=NULL, *headerLine, *t;
     int     i, lineTerm, inSumpComment, lineNum, lastNonDigitLine, numParamLines, allDigitLine,
             lastTokenWasDash, nNumbersOnThisLine, tokenType, burnin, nLines, firstNumCols;
     MrBFlt  tempD;
@@ -1657,6 +1672,9 @@ int ExamineSumpFile (char *fileName, SumpFileInfo *fileInfo, char ***headerNames
         goto errorExit;
         }
     headerLine = s + fileInfo->longestLineLength + 10;
+
+    if ((sumpToken = AllocSumToken (fileInfo->longestLineLength)) == NULL)
+        goto errorExit;
 
     /* close binary file */
     SafeFclose (&fp);
@@ -1879,12 +1897,14 @@ int ExamineSumpFile (char *fileName, SumpFileInfo *fileInfo, char ***headerNames
         }
 
     free (s);
+    FreeSumToken (&sumpToken);
     fclose(fp);
     return (NO_ERROR);
 
 errorExit:
 
     free(s);
+    FreeSumToken (&sumpToken);
     SafeFclose(&fp);
     return (ERROR);
 }
@@ -1927,6 +1947,13 @@ void FreeParameterSamples (ParameterSample *parameterSamples)
         free (parameterSamples[0].values);
         free (parameterSamples);
         }
+}
+
+
+/* FreeSumToken: Free token allocated by AllocSumToken */
+void FreeSumToken (char **sumToken)
+{
+    SAFEFREE (*sumToken);
 }
 
 
@@ -2827,7 +2854,7 @@ void PrintPlotHeader (void)
 /* ReadParamSamples: Read parameter samples from .p file */
 int ReadParamSamples (char *fileName, SumpFileInfo *fileInfo, ParameterSample *parameterSamples, int runNo)
 {
-    char    sumpToken[CMD_STRING_LENGTH], *s=NULL, *p;
+    char    *sumpToken=NULL, *s=NULL, *p;
     int     inSumpComment, lineNum, numLinesRead, numLinesToRead, column, lastTokenWasDash,
             tokenType;
     MrBFlt  tempD;
@@ -2839,6 +2866,8 @@ int ReadParamSamples (char *fileName, SumpFileInfo *fileInfo, ParameterSample *p
 
     /* allocate space for reading lines */
     s = (char *) SafeCalloc (fileInfo->longestLineLength + 10, sizeof(char));
+    if ((sumpToken = AllocSumToken (fileInfo->longestLineLength)) == NULL)
+        goto errorExit;
 
     /* fast forward to beginning of last unburned parameter line. */
     for (lineNum=0; lineNum<fileInfo->firstParamLine; lineNum++)
@@ -2911,6 +2940,7 @@ int ReadParamSamples (char *fileName, SumpFileInfo *fileInfo, ParameterSample *p
 
     fclose (fp);
     free (s);
+    FreeSumToken (&sumpToken);
 
     return (NO_ERROR);
 
@@ -2918,6 +2948,7 @@ errorExit:
 
     fclose (fp);
     free (s);
+    FreeSumToken (&sumpToken);
 
     return ERROR;
 }
@@ -6773,7 +6804,7 @@ int ExamineSumtFile (char *fileName, SumtFileInfo *sumtFileInfo, char **treeName
 {
     int     i, foundBegin, lineTerm, inTreeBlock, blockErrors, inSumtComment, lineNum, numTreesInBlock,
             tokenType;
-    char    sumtToken[100], *s, *sumtTokenP;
+    char    *sumtToken, *s, *sumtTokenP;
     FILE    *fp;
 
     /* open binary file */
@@ -6802,6 +6833,13 @@ int ExamineSumtFile (char *fileName, SumtFileInfo *sumtFileInfo, char **treeName
         return (ERROR);
         }
 
+    if ((sumtToken = AllocSumToken (sumtFileInfo->longestLineLength)) == NULL)
+        {
+        free (s);
+        SafeFclose (&fp);
+        return (ERROR);
+        }
+
     /* close binary file */
     SafeFclose (&fp);
     
@@ -6817,6 +6855,7 @@ int ExamineSumtFile (char *fileName, SumtFileInfo *sumtFileInfo, char **treeName
         {
         MrBayesPrint ("%s   Could not read file \"%s\" in text mode \n", spacer, fileName);
         free (s);
+        FreeSumToken (&sumtToken);
         return (ERROR);
         }
 
@@ -6954,11 +6993,13 @@ int ExamineSumtFile (char *fileName, SumtFileInfo *sumtFileInfo, char **treeName
         goto errorExit;
         }
     free (s);
+    FreeSumToken (&sumtToken);
     SafeFclose (&fp);
     return (NO_ERROR);
 
 errorExit:
     free (s);
+    FreeSumToken (&sumtToken);
     SafeFclose (&fp);
     return (ERROR);
 }

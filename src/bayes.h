@@ -360,7 +360,6 @@ typedef float CLFlt;        /* single-precision float used for cond likes (CLFlt
  * model: root frequencies are not used when in stationary model. */
 #define NOT_APPLICABLE          -9999.0
 
-#define CMD_STRING_LENGTH       100000
 
 #define pos(i,j,n)              ((i)*(n)+(j))
 
