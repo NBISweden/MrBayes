@@ -48,8 +48,10 @@ jobs:
           - name: macOS
             os: macos-latest
             target: check
-          - name: Linux on ARM
+          # There is no SSE on ARM, so this tests Beagle without it
+          - name: Linux on ARM, with Beagle
             os: ubuntu-26.04-arm
+            beagle: --with-beagle
             target: check
           - name: Release archive
             os: ubuntu-latest
@@ -59,15 +61,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Install Readline
+      - name: Install prerequisites
         if: ${{ runner.os == 'Linux' }}
         run: |
+          set -- libreadline-dev
+          if [ "${{ matrix.beagle }}" = --with-beagle ]; then
+            set -- "$@" libhmsbeagle-dev
+          fi
           sudo apt-get update
-          sudo apt-get install libreadline-dev
+          sudo apt-get install "$@"
 
       - name: Configure project
-        run: ./configure
+        run: ./configure ${{ matrix.beagle }}
 
       # This also builds the project
       - name: Run make ${{ matrix.target }}
         run: make ${{ matrix.target }}
+
+      # MrBayes does the calculations itself if Beagle finds no processor
+      - name: Check that Beagle can be used
+        if: ${{ matrix.beagle == '--with-beagle' }}
+        run: echo showbeagle | src/mb | grep PROCESSOR_CPU
