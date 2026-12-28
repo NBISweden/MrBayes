@@ -69,6 +69,7 @@ cleanup () {
 	trap '' HUP INT TERM
 	if [ -n "$pids" ]; then
 		# pids is unquoted on purpose; there may be two
+		# shellcheck disable=SC2086
 		kill -HUP $pids
 		wait
 	fi 2>/dev/null
@@ -107,7 +108,9 @@ usage () {
 	error "Usage: $0 old [new] [-- option ...]"
 }
 
-[ "$#" -gt 0 ] && [ "$1" != -- ] || usage
+if [ "$#" -eq 0 ] || [ "$1" = -- ]; then
+	usage
+fi
 old_commit=$1
 shift
 
@@ -145,12 +148,14 @@ trap 'exit 2' HUP INT TERM
 # Starts the program in the background, in a new directory.  The files
 # are left in "files" and the text on the screen in "screen".
 start () {
-	mkdir -p "$2/files" || return 1
+	mkdir -p "$2/files" || exit 2
 	cp "$top"/examples/*.nex "$top"/maintenance/compare/*.nex "$2/files" ||
-		return 1
+		exit 2
 	(
 		cd "$2/files" || exit 1
-		# Stop programs that never end, also if they fill the disk
+		# Stop programs that never end, also if they fill the disk.
+		# "ulimit -t" is in POSIX since 2024.
+		# shellcheck disable=SC3045
 		ulimit -t "${CPU_LIMIT:-60}"
 		ulimit -f 200000
 		# MPIRUN is unquoted on purpose; it may contain arguments
@@ -169,7 +174,7 @@ finish () {
 		-e 's/ -- [0-9]*:[0-9][0-9]:[0-9][0-9]$/ -- (time)/' \
 		-e 's/\(Analysis completed in\) .*/\1 (time)/' \
 		-e 's/\(Analysis used\) .* \(seconds of CPU time\)/\1 (time) \2/' \
-		"$2/screen" >"$2/messages"
+		"$2/screen" >"$2/messages" || exit 2
 }
 
 # Usage: shorten <differences
@@ -235,11 +240,14 @@ for file do
 	old=$dir/old
 	new=$dir/new
 
-	start "$tmpdir/old-mb" "$old" "$file" && old_pid=$! && pids=$old_pid &&
-		start "$tmpdir/new-mb" "$new" "$file" && new_pid=$! &&
-		pids="$old_pid $new_pid" &&
-		finish "$old_pid" "$old" && finish "$new_pid" "$new" ||
-		error "Could not run case: $name"
+	start "$tmpdir/old-mb" "$old" "$file"
+	old_pid=$!
+	pids=$old_pid
+	start "$tmpdir/new-mb" "$new" "$file"
+	new_pid=$!
+	pids="$old_pid $new_pid"
+	finish "$old_pid" "$old"
+	finish "$new_pid" "$new"
 	pids=
 
 	# See to it that the old program did what the case is meant to test
