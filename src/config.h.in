@@ -73,12 +73,6 @@
 /* Define to 1 to support Bit Manipulation Instruction Set 2 */
 #undef HAVE_BMI2
 
-/* Define to 1 if you have the <float.h> header file. */
-#undef HAVE_FLOAT_H
-
-/* Define to 1 if you have the 'floor' function. */
-#undef HAVE_FLOOR
-
 /* Define to 1 to support Fused Multiply-Add Extensions 3 */
 #undef HAVE_FMA3
 
@@ -97,23 +91,11 @@
 /* Define if you have a readline compatible library */
 #undef HAVE_LIBREADLINE
 
-/* Define to 1 if you have the <limits.h> header file. */
-#undef HAVE_LIMITS_H
-
-/* Define to 1 if you have the <memory.h> header file. */
-#undef HAVE_MEMORY_H
-
-/* Define to 1 if you have the 'memset' function. */
-#undef HAVE_MEMSET
-
 /* Define to 1 to support Multimedia Extensions */
 #undef HAVE_MMX
 
 /* Define to 1 to support Memory Protection Extensions */
 #undef HAVE_MPX
-
-/* Define to 1 if you have the 'pow' function. */
-#undef HAVE_POW
 
 /* Define to 1 to support Prefetch Vector Data Into Caches WT1 */
 #undef HAVE_PREFETCHWT1
@@ -135,9 +117,6 @@
 
 /* Define to 1 to support Secure Hash Algorithm Extension */
 #undef HAVE_SHA
-
-/* Define to 1 if you have the 'sqrt' function. */
-#undef HAVE_SQRT
 
 /* Define to 1 to support Streaming SIMD Extensions */
 #undef HAVE_SSE
@@ -169,9 +148,6 @@
 /* Define to 1 if you have the <stdlib.h> header file. */
 #undef HAVE_STDLIB_H
 
-/* Define to 1 if you have the 'strchr' function. */
-#undef HAVE_STRCHR
-
 /* Define to 1 if you have the <strings.h> header file. */
 #undef HAVE_STRINGS_H
 
@@ -192,9 +168,6 @@
 
 /* Define to 1 to support eXtended Operations Extensions */
 #undef HAVE_XOP
-
-/* Define to 1 if the system has the type '_Bool'. */
-#undef HAVE__BOOL
 
 /* Host CPU type */
 #undef HOST_CPU
@@ -233,6 +206,3 @@
 
 /* Version number of package */
 #undef VERSION
-
-/* Define as 'unsigned int' if <stddef.h> doesn't define. */
-#undef size_t

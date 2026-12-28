@@ -316,13 +316,9 @@ AS_IF([test "x$use_mpi" = "xno"],
     ]) dnl AS_IF
 ]) dnl AS_IF
 
-# Checks for header files.
-AC_CHECK_HEADERS([float.h limits.h memory.h stdlib.h string.h])
-
-# Checks for typedefs, structures, and compiler characteristics.
-AC_CHECK_TYPE([long long])
-AC_TYPE_SIZE_T
-AC_CHECK_HEADER_STDBOOL
+# Checks for header files.  The options on the command line are parsed with
+# getopt() only if unistd.h is found.
+AC_CHECK_HEADERS([unistd.h])
 
 # Get compiler's vendor and version
 AX_COMPILER_VENDOR
@@ -355,9 +351,6 @@ AS_IF([test "x$enable_avx" = "xno" || test "x$ax_cv_support_avx_ext" != "xyes"],
 AS_IF([test "x$enable_fma" = "xno" || test "x$ax_cv_support_fma3_ext" != "xyes"],
     [AC_DEFINE([DISABLE_FMA], [1], [FMA code path should not be compiled.])],
     [CFLAGS="$CFLAGS -mfma"])
-
-# Checks for library functions.
-AC_CHECK_FUNCS([floor memset pow sqrt strchr])
 
 AC_CONFIG_FILES([Makefile
                  doc/Makefile
