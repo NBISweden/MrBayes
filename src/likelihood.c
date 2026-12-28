@@ -8172,7 +8172,7 @@ int Likelihood_Cont (TreeNode *p, int division, int chain, MrBFlt *lnL, int whic
 |
 |       Tuffley, C., and M. Steel. 1997. Links between maximum likelihood
 |          and maximum parsimony under a simple model of site substitution.
-|          Bull. Math. Bio. 59:581-607.
+|          Bull. Math. Biol. 59:581-607.
 |
 |       The likelihood under the Tuffley and Steel (1997) model is:
 |       
