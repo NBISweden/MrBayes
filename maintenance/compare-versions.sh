@@ -5,9 +5,9 @@
 #
 # Usage:
 #
-#	testing/compare-versions.sh path-to-old-mb path-to-new-mb [case ...]
+#	maintenance/compare-versions.sh path-to-old-mb path-to-new-mb [case ...]
 #
-# Without named cases, all files testing/compare/*.txt are used.
+# Without named cases, all files maintenance/compare/*.txt are used.
 #
 # Each case is a file of commands, which is given to both programs on
 # their standard input.  The seeds for the random numbers are fixed,
@@ -29,7 +29,7 @@
 #	git worktree add ../release v3.2.10
 #	(cd ../release && ./configure --without-beagle && make)
 #	./configure --without-beagle && make
-#	testing/compare-versions.sh ../release/src/mb src/mb
+#	maintenance/compare-versions.sh ../release/src/mb src/mb
 #
 # The likelihoods are calculated by different code depending on the
 # options.  To test all of it, repeat the comparison with both programs
@@ -71,10 +71,10 @@ old_mb=$(absolute "$1") || error "Not a program: $1"
 new_mb=$(absolute "$2") || error "Not a program: $2"
 shift 2
 
-testing=$(cd "$(dirname "$0")" && pwd) || exit 2
+maintenance=$(cd "$(dirname "$0")" && pwd) || exit 2
 
 if [ "$#" -eq 0 ]; then
-	set -- "$testing"/compare/*.txt
+	set -- "$maintenance"/compare/*.txt
 fi
 
 for file do
@@ -105,7 +105,7 @@ trap 'exit 2' HUP INT TERM
 # left in "files" and the text on the screen in "screen".
 start () {
 	mkdir -p "$2/files" || return 1
-	cp "$testing"/../examples/*.nex "$testing"/compare/*.nex "$2/files" || return 1
+	cp "$maintenance"/../examples/*.nex "$maintenance"/compare/*.nex "$2/files" || return 1
 	(
 		cd "$2/files" || exit 1
 		# Stop programs that never end, also if they fill the disk

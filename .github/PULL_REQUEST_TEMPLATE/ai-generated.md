@@ -45,7 +45,7 @@ Fixes #
 ### Effect on the results of analyses
 <!-- Can the change affect likelihoods, sampled values or trees?  Compare the
      program with one built from "develop" without the change, using
-     "testing/compare-versions.sh", and explain any differences. -->
+     "maintenance/compare-versions.sh", and explain any differences. -->
 
 ### Effect on the manual
 <!-- Search "doc/manual/src/Manual_MrBayes_v3.2.tex" for what you change.

@@ -66,8 +66,7 @@ Current repository directory layout:
     ├── examples       : Example input data sets
     ├── maintenance    : Scripts for those who maintain MrBayes
     ├── src            : C source code, and the Unix manual for "mb"
-    ├── testing        : Tests run by "make check", and a script that
-    │                    compares the results of two versions of MrBayes
+    ├── testing        : Tests run by "make check"
     └── website        : Source of the web site
 
 Releases are tagged with "v3.2.0" (etc.) from release 3.2.0 onwards.

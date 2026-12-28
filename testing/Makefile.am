@@ -22,6 +22,4 @@ TESTS=	analyses.sh \
 
 EXTRA_DIST=	\
 	$(TESTS) \
-	functions.sh \
-	compare-versions.sh \
-	compare
+	functions.sh
