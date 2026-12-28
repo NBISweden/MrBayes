@@ -64,6 +64,7 @@ Current repository directory layout:
     │   ├── manual     : The manual
     │   └── SMME_paper : Book chapter about MrBayes from 2005
     ├── examples       : Example input data sets
+    ├── maintenance    : Scripts for those who maintain MrBayes
     ├── src            : C source code, and the Unix manual for "mb"
     ├── testing        : Tests run by "make check", and a script that
     │                    compares the results of two versions of MrBayes
