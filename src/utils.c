@@ -1472,6 +1472,38 @@ int SafeFclose(FILE **fp) {
 }
 
 
+/* ReadLine: Read a line of any length, including the newline character, into *line; assumes *line is NULL if not allocated */
+int ReadLine (char **line, FILE *fp)
+{
+    int     ch;
+    size_t  length, size;
+    char    *newLine;
+
+    length = size = 0;
+    do
+        {
+        /* there must be space for one more character and the null character */
+        if (size - length < 2)
+            {
+            size = 2 * size + 100;
+            newLine = (char *) SafeRealloc ((void *)(*line), size*sizeof(char));
+            if (!newLine)
+                return (ERROR);
+            *line = newLine;
+            }
+        ch = fgetc (fp);
+        if (ch != EOF)
+            (*line)[length++] = (char) ch;
+        } while (ch != EOF && ch != '\n');
+    (*line)[length] = '\0';
+
+    if (length == 0)
+        return (ERROR);
+
+    return (NO_ERROR);
+}
+
+
 /* SafeFree: Set pointer to freed space to NULL */
 /* Calls to be made like this:
  *

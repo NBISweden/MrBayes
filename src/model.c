@@ -165,7 +165,7 @@ int             *relevantParts = NULL;       /* partitions that are affected by 
 Param           **subParamPtrs;              /* pointer to subparams for topology params                */
 int             *stateSize;                  /* # states for each compressed char                       */
 // int          foundCurly;
-// char         *plotTokenP;                 /* plotToken[CMD_STRING_LENGTH];*/
+// char         *plotTokenP;
 
 
 /*-----------------------------------------------------------------------

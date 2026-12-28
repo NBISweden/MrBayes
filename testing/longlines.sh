@@ -87,4 +87,30 @@ mb_commands 'set seed=1 swapseed=1' 'execute "no file'
 grep -q "Instead found 'end' in command 'Execute'" output
 report "$?" 'File name without closing quotation mark'
 
+# Commands that are typed, or read from standard input.  There are many spaces in
+# the middle of a command, so the rest of it is lost if the line is cut.  The
+# last line has no newline character.  This is not tested with MPI, since mpirun
+# may crash at the end of input that is larger than a pipe can hold (seen with
+# Open MPI 4.1.6, and with other programs than MrBayes).
+
+input=commands.txt
+{
+	printf 'execute short.nex\n'
+	printf 'charset'
+	tr 'ACGT\n' '     ' <word
+	printf 'set1 = 1-3; taxset set2 = 1-2\n'
+	printf 'taxset set3 = 3-4'
+} >"$input"
+if [ "$TESTS_USE_MPI" = yes ]; then
+	t=$(( t + 1 ))
+	echo "ok $t # SKIP Long line of commands on standard input"
+else
+	mb
+	[ "$?" -eq 0 ] &&
+	grep -q 'Defining charset called .set1' output &&
+	grep -q 'Defining taxset called .set2' output &&
+	grep -q 'Defining taxset called .set3' output
+	report "$?" 'Long line of commands on standard input'
+fi
+
 echo "1..$t"

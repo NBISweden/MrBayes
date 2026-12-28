@@ -85,6 +85,7 @@ FILE    *OpenTextFileRQuait (char *name);
 FILE    *OpenTextFileW (char *name);
 MrBFlt   PotentialScaleReduction (MrBFlt **vals, int nRows, int *count);
 void     EstimatedSampleSize (MrBFlt **vals, int nRuns, int *count, MrBFlt *returnESS);
+int      ReadLine (char **line, FILE *fp);
 void    *SafeCalloc (size_t n, size_t s);
 int      SafeFclose (FILE **fp);
 void    *SafeFree (void *ptr);

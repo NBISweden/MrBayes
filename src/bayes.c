@@ -231,7 +231,7 @@ int main (int argc, char *argv[])
 int CommandLine (int argc, char **argv)
 {
     int     i, message, nProcessedArgs;
-    char    cmdStr[CMD_STRING_LENGTH];
+    char    *cmdStr=NULL;
     char    *fileName;
 #   ifdef HAVE_LIBREADLINE
 #       ifndef MPI_ENABLED
@@ -239,10 +239,8 @@ int CommandLine (int argc, char **argv)
 #       endif
 #   endif
 #   if defined (MPI_ENABLED)
-    int     ierror;
+    int     ierror, cmdStrLength;
 #   endif
-
-    for (i = 0; i < CMD_STRING_LENGTH; i++) cmdStr[i] = '\0';
 
 #ifdef UNIX_COMMAND_LINE_PARSING
 {
@@ -376,7 +374,7 @@ int CommandLine (int argc, char **argv)
 #endif
                 {
                 /* do not make the file name part of the command string, as it may contain any character */
-                strcpy (cmdStr, "Execute");
+                SafeStrcpy (&cmdStr, "Execute");
                 fileName = argv[nProcessedArgs];
                 }
             nProcessedArgs++;
@@ -390,6 +388,7 @@ int CommandLine (int argc, char **argv)
                 MrBayesPrint ("%s   To return control to the command line after completion of file processing, \n", spacer);
                 MrBayesPrint ("%s   set mode to interactive with 'mb -i <filename>' (i is for interactive)\n", spacer);
                 MrBayesPrint ("%s   or use 'set mode=interactive'\n\n", spacer);
+                free (cmdStr);
                 return (NO_ERROR);
                 }
             /* normally, we simply wait at the prompt for a
@@ -400,16 +399,23 @@ int CommandLine (int argc, char **argv)
                 /* do not use readline because OpenMPI does not handle it */
                 MrBayesPrint ("MrBayes > ");
                 fflush (stdin);
-                if (fgets (cmdStr, CMD_STRING_LENGTH - 2, stdin) == NULL)
+                if (ReadLine (&cmdStr, stdin) == ERROR)
                     {
                     if (feof(stdin))
                         MrBayesPrint ("%s   End of File encountered on stdin; quitting\n", spacer);
                     else
                         MrBayesPrint ("%s   Could not read command from stdin; quitting\n", spacer);
-                    strcpy (cmdStr,"quit;\n");
+                    SafeStrcpy (&cmdStr, "quit;\n");
                     }
+                cmdStrLength = (int) strlen (cmdStr) + 1;
                 }
-            ierror = MPI_Bcast (&cmdStr, CMD_STRING_LENGTH, MPI_CHAR, 0, MPI_COMM_WORLD);
+            ierror = MPI_Bcast (&cmdStrLength, 1, MPI_INT, 0, MPI_COMM_WORLD);
+            if (ierror == MPI_SUCCESS)
+                {
+                if (proc_id != 0)
+                    cmdStr = (char *) SafeRealloc ((void *)cmdStr, (size_t)cmdStrLength * sizeof(char));
+                ierror = MPI_Bcast (cmdStr, cmdStrLength, MPI_CHAR, 0, MPI_COMM_WORLD);
+                }
             if (ierror != MPI_SUCCESS)
                 {
                 MrBayesPrint ("%s   Problem broadcasting command string\n", spacer);
@@ -419,7 +425,7 @@ int CommandLine (int argc, char **argv)
             cmdStrP = readline("MrBayes > ");
             if (cmdStrP!=NULL) 
                     {
-                    strncpy (cmdStr, cmdStrP, CMD_STRING_LENGTH - 2);
+                    SafeStrcpy (&cmdStr, cmdStrP);
 #                   ifdef HAVE_READLINE_HISTORY
                     if (*cmdStrP) 
                         add_history (cmdStrP);
@@ -430,22 +436,22 @@ int CommandLine (int argc, char **argv)
 #       else
             MrBayesPrint ("MrBayes > ");
             fflush (stdin);
-            if (fgets (cmdStr, CMD_STRING_LENGTH - 2, stdin) == NULL)
+            if (ReadLine (&cmdStr, stdin) == ERROR)
 #       endif
                 {
                 if (feof(stdin))
                     MrBayesPrint ("%s   End of File encountered on stdin; quitting\n", spacer);
                 else
                     MrBayesPrint ("%s   Could not read command from stdin; quitting\n", spacer);
-                strcpy (cmdStr,"quit;\n");
+                SafeStrcpy (&cmdStr, "quit;\n");
                 }
 #   endif
             }
         i = 0;
         while (cmdStr[i] != '\0' && cmdStr[i] != '\n')
             i++;
-        cmdStr[i++] = ';';
         cmdStr[i] = '\0';
+        SafeStrcat (&cmdStr, ";");
         MrBayesPrint ("\n");
         if (cmdStr[0] != ';')
             {
@@ -463,13 +469,17 @@ int CommandLine (int argc, char **argv)
                     message = ParseCommand (cmdStr);
 
                 if (message == NO_ERROR_QUIT)
+                    {
+                    free (cmdStr);
                     return (NO_ERROR);
+                    }
 
                 if (message == ERROR && quitOnError == YES)
                     {
                     MrBayesPrint ("%s   Will exit with signal 1 (error) because quitonerror is set to yes\n", spacer);
                     MrBayesPrint ("%s   If you want control to be returned to the command line on error,\n", spacer);
                     MrBayesPrint ("%s   use 'mb -i <filename>' (i is for interactive) or use 'set quitonerror=no'\n\n", spacer);
+                    free (cmdStr);
                     return (ERROR);
                     }
 

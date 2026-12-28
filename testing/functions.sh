@@ -42,7 +42,8 @@ cd "$tmpdir" || exit 1
 
 # Usage: mb [argument ...]
 # Runs MrBayes, saving its output in the file "output" in the temporary
-# directory.
+# directory.  Commands are read from the file named by the variable "input", if
+# it is set.
 mb () {
 	if [ "$TESTS_USE_MPI" = yes ]; then
 		set -- mpirun -np 2 -H localhost:2 "$MB" "$@"
@@ -52,7 +53,7 @@ mb () {
 
 	# Run in the background, since signals are not handled until a command
 	# in the foreground has ended.
-	"$@" >"$tmpdir/output" 2>&1 </dev/null & pid=$!
+	"$@" >"$tmpdir/output" 2>&1 <"${input:-/dev/null}" & pid=$!
 	wait "$pid"
 	set -- "$?"
 	pid=
