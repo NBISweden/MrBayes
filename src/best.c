@@ -55,7 +55,7 @@ void AllocateBestChainVariables (void)
     numUpperTriang     = (numSpecies * (numSpecies-1)) / 2;
     nLongsNeeded       = ((numSpecies - 1) / nBitsInALong) + 1;
     speciesPairSets    = (BitsLong **) SafeCalloc (numUpperTriang, sizeof(BitsLong *));
-    speciesPairSets[0] = (BitsLong *)  SafeCalloc (numUpperTriang*nLongsNeeded, sizeof(BitsLong));
+    speciesPairSets[0] = (BitsLong *)  SafeCalloc ((size_t)numUpperTriang*nLongsNeeded, sizeof(BitsLong));
     for (i=1; i<numUpperTriang; i++)
         speciesPairSets[i] = speciesPairSets[0] + i*nLongsNeeded;
 

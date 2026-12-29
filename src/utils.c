@@ -2003,7 +2003,7 @@ int AllocatePolyTreePartitions (PolyTree *pt)
     nLongsNeeded = (numTaxa -1) / nBitsInALong + 1;
 
     /* allocate space */
-    pt->bitsets = (BitsLong *) SafeRealloc ((void *)pt->bitsets, pt->memNodes*nLongsNeeded*sizeof(BitsLong));
+    pt->bitsets = (BitsLong *) SafeRealloc ((void *)pt->bitsets, (size_t)pt->memNodes*nLongsNeeded*sizeof(BitsLong));
     if (pt->bitsets == NULL)
         return (ERROR);
     for (i=0; i<pt->memNodes*nLongsNeeded; i++)
@@ -4401,7 +4401,7 @@ int GetRandomEmbeddedSubtree (Tree *t, int nTerminals, RandLong *seed, int *nEmb
         }
     
     /* Allocate memory */
-    nSubTrees = (int *) SafeCalloc (nTerminals * t->nNodes, sizeof(int));
+    nSubTrees = (int *) SafeCalloc ((size_t)nTerminals * t->nNodes, sizeof(int));
     if (!nSubTrees)
         return (ERROR);
     leaf = (TreeNode **) SafeMalloc (nLeaves * sizeof (TreeNode *));

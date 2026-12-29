@@ -7977,7 +7977,7 @@ int Likelihood_Cont_Debug (TreeNode *p, int division, int chain, MrBFlt *lnL, in
     vP = (MrBFlt*) SafeCalloc(tree->nNodes, sizeof(MrBFlt));
 
     /* allocate memory for continuous characters */
-    mP = (MrBFlt*) SafeCalloc((tree->nNodes)*m->numChars, sizeof(MrBFlt));
+    mP = (MrBFlt*) SafeCalloc((size_t)(tree->nNodes)*m->numChars, sizeof(MrBFlt));
     /* allocate memory for a temporary array to store original data */
     mtmp = (MrBFlt*) SafeCalloc(m->numChars, sizeof(MrBFlt));
 
@@ -11085,7 +11085,7 @@ int UpDateCijk (int whichPart, int whichChain)
                 if (m->useBeagle == YES)
                     {
                     /* TODO: only allocate this space once at initialization */
-                    beagleEigvecs = (double*) SafeCalloc (2*n*n, sizeof(double));
+                    beagleEigvecs = (double*) SafeCalloc ((size_t)2*n*n, sizeof(double));
                     beagleInverseEigvecs = beagleEigvecs + n*n;
                     for (i=k=0; i<n; i++)
                         {
@@ -11173,7 +11173,7 @@ int UpDateCijk (int whichPart, int whichChain)
                 if (m->useBeagle == YES)
                     {
                     /* TODO: only allocate this space once at initialization */
-                    beagleEigvecs = (double*) SafeCalloc (2*n*n, sizeof(double));
+                    beagleEigvecs = (double*) SafeCalloc ((size_t)2*n*n, sizeof(double));
                     beagleInverseEigvecs = beagleEigvecs + n*n;
                     }
 #   endif

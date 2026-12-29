@@ -243,7 +243,7 @@ int AddDummyChars (void)
     numCompressedChars += numDummyChars;
 
     /* allocate space for new data */
-    tempMatrix = (BitsLong *) SafeCalloc (numLocalTaxa * newRowSize, sizeof(BitsLong));
+    tempMatrix = (BitsLong *) SafeCalloc ((size_t)numLocalTaxa * newRowSize, sizeof(BitsLong));
     tempSitesOfPat = (CLFlt *) SafeCalloc (numCompressedChars, sizeof(CLFlt));
     tempChar = (int *) SafeCalloc (compMatrixRowSize, sizeof(int));
     /* old to new compressed char and column positions; -1 if dropped */
@@ -484,15 +484,15 @@ void AllocateCppEvents (Param *p)
     int     i;
 
     p->nEvents = (int **) SafeCalloc (2*numGlobalChains, sizeof (int *));
-    p->nEvents[0] = (int *) SafeCalloc (2*numGlobalChains*(2*numLocalTaxa), sizeof (int));
+    p->nEvents[0] = (int *) SafeCalloc ((size_t)2*numGlobalChains*(2*numLocalTaxa), sizeof (int));
     for (i=1; i<2*numGlobalChains; i++)
         p->nEvents[i] = p->nEvents[i-1] + (2*numLocalTaxa);
     p->position = (MrBFlt ***) SafeCalloc (2*numGlobalChains, sizeof (MrBFlt **));
-    p->position[0] = (MrBFlt **) SafeCalloc (2*numGlobalChains*(2*numLocalTaxa), sizeof (MrBFlt *));
+    p->position[0] = (MrBFlt **) SafeCalloc ((size_t)2*numGlobalChains*(2*numLocalTaxa), sizeof (MrBFlt *));
     for (i=1; i<2*numGlobalChains; i++)
         p->position[i] = p->position[i-1] + (2*numLocalTaxa);
     p->rateMult = (MrBFlt ***) SafeCalloc (2*numGlobalChains, sizeof (MrBFlt **));
-    p->rateMult[0] = (MrBFlt **) SafeCalloc (2*numGlobalChains*(2*numLocalTaxa), sizeof (MrBFlt *));
+    p->rateMult[0] = (MrBFlt **) SafeCalloc ((size_t)2*numGlobalChains*(2*numLocalTaxa), sizeof (MrBFlt *));
     for (i=1; i<2*numGlobalChains; i++)
         p->rateMult[i] = p->rateMult[i-1] + (2*numLocalTaxa);
 
@@ -570,7 +570,7 @@ MCMCMove *AllocateMove (MoveType *moveType, Param *param)
         free (temp);
         return NULL;
         }
-    if (moveType->numTuningParams > 0 && (temp->tuningParam[0] = (MrBFlt *) SafeCalloc (moveType->numTuningParams*numGlobalChains, sizeof (MrBFlt))) == NULL)
+    if (moveType->numTuningParams > 0 && (temp->tuningParam[0] = (MrBFlt *) SafeCalloc ((size_t)moveType->numTuningParams*numGlobalChains, sizeof (MrBFlt))) == NULL)
         {
         free (temp->tuningParam);
         free (temp->relProposalProb);
@@ -791,7 +791,7 @@ int AllocateTreeParams (void)
         }
     if (numSubParamPtrs > 0)
         subParamPtrs = (Param **) SafeCalloc (numSubParamPtrs, sizeof (Param *));
-    mcmcTree = (Tree **) SafeCalloc (numTrees * 2 * numGlobalChains, sizeof (Tree *));
+    mcmcTree = (Tree **) SafeCalloc ((size_t)numTrees * 2 * numGlobalChains, sizeof (Tree *));
     if ((numSubParamPtrs>0 && !subParamPtrs) || !mcmcTree)
         {
         if (subParamPtrs) free (subParamPtrs);
@@ -1299,7 +1299,7 @@ int ChangeNumChains (int from, int to)
        relaxed clock parameters that need to be saved) */
 
     /* reallocate trees */
-    tempTrees = (Tree **) SafeCalloc (2*nRuns*from*numTrees, sizeof(Tree *));
+    tempTrees = (Tree **) SafeCalloc ((size_t)2*nRuns*from*numTrees, sizeof(Tree *));
     for (i=0; i<2*nRuns*from*numTrees; i++)
         tempTrees[i] = mcmcTree[i];
     oldMcmcTree = mcmcTree;
@@ -1530,7 +1530,7 @@ int ChangeNumRuns (int from, int to)
         FreeTree (mcmcTree[i]);
         }
     oldMcmcTree = mcmcTree;
-    mcmcTree = (Tree **) SafeRealloc ((void *) mcmcTree, numTrees * 2 * numGlobalChains * sizeof (Tree *));
+    mcmcTree = (Tree **) SafeRealloc ((void *) mcmcTree, (size_t)numTrees * 2 * numGlobalChains * sizeof (Tree *));
     if (mcmcTree == NULL)
         {
         memAllocs[ALLOC_MCMCTREES] = NO;
@@ -1549,7 +1549,7 @@ int ChangeNumRuns (int from, int to)
         if (p->paramType == P_CPPEVENTS)
             {
             p->nEvents = (int **) SafeRealloc ((void *)p->nEvents, 2*numGlobalChains*sizeof (int *));
-            p->nEvents[0] = (int *) SafeRealloc ((void *)p->nEvents[0], 2*numGlobalChains*(2*numLocalTaxa)*sizeof (int));
+            p->nEvents[0] = (int *) SafeRealloc ((void *)p->nEvents[0], (size_t)2*numGlobalChains*(2*numLocalTaxa)*sizeof (int));
             for (i=1; i<2*numGlobalChains; i++)
                 p->nEvents[i] = p->nEvents[i-1] + (2*numLocalTaxa);
             if (from > to)
@@ -1566,11 +1566,11 @@ int ChangeNumRuns (int from, int to)
                     }
                 }
             p->position = (MrBFlt ***) SafeRealloc ((void *)p->position, 2*numGlobalChains*sizeof (MrBFlt **));
-            p->position[0] = (MrBFlt **) SafeRealloc ((void *)p->position[0], 2*numGlobalChains*(2*numLocalTaxa)*sizeof (MrBFlt *));
+            p->position[0] = (MrBFlt **) SafeRealloc ((void *)p->position[0], (size_t)2*numGlobalChains*(2*numLocalTaxa)*sizeof (MrBFlt *));
             for (i=1; i<2*numGlobalChains; i++)
                 p->position[i] = p->position[i-1] + (2*numLocalTaxa);
             p->rateMult = (MrBFlt ***) SafeRealloc ((void *)p->rateMult, 2*numGlobalChains*sizeof (MrBFlt **));
-            p->rateMult[0] = (MrBFlt **) SafeRealloc ((void *)p->rateMult[0], 2*numGlobalChains*(2*numLocalTaxa)*sizeof (MrBFlt *));
+            p->rateMult[0] = (MrBFlt **) SafeRealloc ((void *)p->rateMult[0], (size_t)2*numGlobalChains*(2*numLocalTaxa)*sizeof (MrBFlt *));
             for (i=1; i<2*numGlobalChains; i++)
                 p->rateMult[i] = p->rateMult[i-1] + (2*numLocalTaxa);
             if (to > from)
@@ -1593,10 +1593,10 @@ int ChangeNumRuns (int from, int to)
     /* and finally the normal parameters */
     oldParamValues = paramValues;
     if (paramValues != NULL)
-        paramValues = (MrBFlt *) SafeRealloc ((void *) paramValues, (size_t)(paramValsRowSize * 2 * numGlobalChains * sizeof (MrBFlt)));
+        paramValues = (MrBFlt *) SafeRealloc ((void *) paramValues, (size_t)paramValsRowSize * 2 * numGlobalChains * sizeof (MrBFlt));
     oldintValues = intValues;
     if (intValues != NULL)
-        intValues = (int *) SafeRealloc ((void *) intValues, (size_t)(intValsRowSize * 2 * numGlobalChains * sizeof (int)));
+        intValues = (int *) SafeRealloc ((void *) intValues, (size_t)intValsRowSize * 2 * numGlobalChains * sizeof (int));
     if (paramValues == NULL)
         {
         MrBayesPrint ("%s   Problem reallocating paramValues\n", spacer);
@@ -1649,7 +1649,7 @@ int ChangeNumRuns (int from, int to)
         {
         assert (memAllocs[ALLOC_STDSTATEFREQS] == YES);
         stdStateFreqsOld=stdStateFreqs;
-        stdStateFreqs = (MrBFlt *) SafeRealloc ((void *) stdStateFreqs, stdStateFreqsRowSize * 2 * numGlobalChains * sizeof (MrBFlt));
+        stdStateFreqs = (MrBFlt *) SafeRealloc ((void *) stdStateFreqs, (size_t)stdStateFreqsRowSize * 2 * numGlobalChains * sizeof (MrBFlt));
         if (!stdStateFreqs)
             {
             MrBayesPrint ("%s   Problem reallocating stdStateFreqs\n", spacer);
@@ -2551,7 +2551,7 @@ int CompressData (void)
     /* allocate space for temporary matrix, tempSitesOfPat,             */
     /* vector keeping track of whether a character has been compressed, */
     /* and vector indexing first original char for each compressed char */
-    tempMatrix = (BitsLong *) SafeCalloc (numLocalTaxa * numLocalChar, sizeof(BitsLong));
+    tempMatrix = (BitsLong *) SafeCalloc ((size_t)numLocalTaxa * numLocalChar, sizeof(BitsLong));
     tempSitesOfPat = (int *) SafeCalloc (numLocalChar, sizeof(int));
     isTaken = (int *) SafeCalloc (numChar, sizeof(int));
     tempChar = (int *) SafeCalloc (numLocalChar, sizeof(int));
@@ -2739,7 +2739,7 @@ int CompressData (void)
         compMatrix = NULL;
         memAllocs[ALLOC_COMPMATRIX] = NO;
         }
-    compMatrix = (BitsLong *) SafeCalloc (compMatrixRowSize * numLocalTaxa, sizeof(BitsLong));
+    compMatrix = (BitsLong *) SafeCalloc ((size_t)compMatrixRowSize * numLocalTaxa, sizeof(BitsLong));
     if (!compMatrix)
         {
         MrBayesPrint ("%s   Problem allocating compMatrix (%zu)\n", spacer, (size_t)compMatrixRowSize * numLocalTaxa * sizeof(BitsLong));
@@ -15522,7 +15522,7 @@ int LargestMovableSubtree(Param *treeParam)
     nLongsNeeded = ((numLocalTaxa - 1) / nBitsInALong) + 1;
     subtreePartition = (BitsLong *) SafeCalloc(3*nLongsNeeded, sizeof(BitsLong));
     constraintPartition = (BitsLong **) SafeCalloc (numDefinedConstraints+1, sizeof(BitsLong *));
-    constraintPartition[0] = (BitsLong *) SafeCalloc ((numDefinedConstraints+1)*nLongsNeeded, sizeof(BitsLong));
+    constraintPartition[0] = (BitsLong *) SafeCalloc ((size_t)(numDefinedConstraints+1)*nLongsNeeded, sizeof(BitsLong));
     for (i=1; i<numDefinedConstraints+1; i++)
         constraintPartition[i] = constraintPartition[i-1] + nLongsNeeded;
     testPartition = subtreePartition + nLongsNeeded;
@@ -16328,7 +16328,7 @@ int ProcessStdChars (RandLong *seed)
         stdStateFreqs = NULL;
         memAllocs[ALLOC_STDSTATEFREQS] = NO;
         }
-    stdStateFreqs = (MrBFlt *) SafeCalloc (n * 2 * numGlobalChains, sizeof (MrBFlt));
+    stdStateFreqs = (MrBFlt *) SafeCalloc ((size_t)n * 2 * numGlobalChains, sizeof (MrBFlt));
     if (!stdStateFreqs)
         {
         MrBayesPrint ("%s   Problem allocating stdStateFreqs in ProcessStdChars\n", spacer);

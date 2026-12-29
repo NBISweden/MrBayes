@@ -77,18 +77,18 @@ int InitBeagleInstance (ModelInfo *m, int division)
         m->nCijkParts = 1;
 
     /* allocate memory used by beagle */
-    m->logLikelihoods          = (MrBFlt *) SafeCalloc ((numLocalChains)*m->numChars, sizeof(MrBFlt));
+    m->logLikelihoods          = (MrBFlt *) SafeCalloc ((size_t)(numLocalChains)*m->numChars, sizeof(MrBFlt));
     m->inRates                 = (MrBFlt *) SafeCalloc (m->numRateCats, sizeof(MrBFlt));
     m->branchLengths           = (MrBFlt *) SafeCalloc (2*numLocalTaxa, sizeof(MrBFlt));
     m->tiProbIndices           = (int *) SafeCalloc (2*numLocalTaxa, sizeof(int));
-    m->inWeights               = (MrBFlt *) SafeCalloc (m->numRateCats*m->nCijkParts, sizeof(MrBFlt));
+    m->inWeights               = (MrBFlt *) SafeCalloc ((size_t)m->numRateCats*m->nCijkParts, sizeof(MrBFlt));
     m->bufferIndices           = (int *) SafeCalloc (m->nCijkParts, sizeof(int));
     m->eigenIndices            = (int *) SafeCalloc (m->nCijkParts, sizeof(int));
     m->childBufferIndices      = (int *) SafeCalloc (m->nCijkParts, sizeof(int));
     m->childTiProbIndices      = (int *) SafeCalloc (m->nCijkParts, sizeof(int));
     m->cumulativeScaleIndices  = (int *) SafeCalloc (m->nCijkParts, sizeof(int));
-    m->operations              = (BeagleOperation *) SafeCalloc(m->numCondLikes*m->nCijkParts, sizeof(BeagleOperation));
-    m->scaleFactorsOps         = (int *) SafeCalloc (2*numLocalTaxa*m->nCijkParts, sizeof(int));
+    m->operations              = (BeagleOperation *) SafeCalloc((size_t)m->numCondLikes*m->nCijkParts, sizeof(BeagleOperation));
+    m->scaleFactorsOps         = (int *) SafeCalloc ((size_t)2*numLocalTaxa*m->nCijkParts, sizeof(int));
 
     numPartAmbigTips = 0;
     if (m->numStates != m->numModelStates)
@@ -117,7 +117,7 @@ int InitBeagleInstance (ModelInfo *m, int division)
     inStates = (int *) SafeMalloc (m->numChars * sizeof(int));
     if (!inStates)
         return ERROR;
-    inPartials = (double *) SafeMalloc (m->numChars * m->numModelStates * sizeof(double));
+    inPartials = (double *) SafeMalloc ((size_t)m->numChars * m->numModelStates * sizeof(double));
     if (!inPartials)
         return ERROR;
     for (i=0; i<numLocalTaxa; i++)
@@ -1552,7 +1552,7 @@ int InitBeagleMultiPartitionInstance (void)
             }
         }
     
-    anyDivPartAmbigTip = (int *) SafeCalloc (numLocalTaxa * numCurrentDivisions, sizeof(int));
+    anyDivPartAmbigTip = (int *) SafeCalloc ((size_t)numLocalTaxa * numCurrentDivisions, sizeof(int));
 
     m = &modelSettings[0];
 
@@ -1565,11 +1565,11 @@ int InitBeagleMultiPartitionInstance (void)
     numTiProbs = 0;
 
     sizePD = nCijkParts*numCurrentDivisions;
-    m->cijkIndicesAll         = (int *)    SafeCalloc (sizePD*2*numLocalTaxa, sizeof(int));
-    m->categoryRateIndicesAll = (int *)    SafeCalloc (sizePD*2*numLocalTaxa, sizeof(int));
-    m->operationsAll          = (BeagleOperationByPartition *) SafeCalloc(sizePD*m->numCondLikes, sizeof(BeagleOperationByPartition));
-    m->tiProbIndices          = (int *)    SafeCalloc (sizePD*2*numLocalTaxa, sizeof(int));
-    m->branchLengths          = (MrBFlt *) SafeCalloc (sizePD*2*numLocalTaxa, sizeof(MrBFlt));
+    m->cijkIndicesAll         = (int *)    SafeCalloc ((size_t)sizePD*2*numLocalTaxa, sizeof(int));
+    m->categoryRateIndicesAll = (int *)    SafeCalloc ((size_t)sizePD*2*numLocalTaxa, sizeof(int));
+    m->operationsAll          = (BeagleOperationByPartition *) SafeCalloc((size_t)sizePD*m->numCondLikes, sizeof(BeagleOperationByPartition));
+    m->tiProbIndices          = (int *)    SafeCalloc ((size_t)sizePD*2*numLocalTaxa, sizeof(int));
+    m->branchLengths          = (MrBFlt *) SafeCalloc ((size_t)sizePD*2*numLocalTaxa, sizeof(MrBFlt));
     m->bufferIndices          = (int *)    SafeCalloc (sizePD, sizeof(int));
     m->childBufferIndices     = (int *)    SafeCalloc (sizePD, sizeof(int));
     m->childTiProbIndices     = (int *)    SafeCalloc (sizePD, sizeof(int));
@@ -1586,9 +1586,9 @@ int InitBeagleMultiPartitionInstance (void)
 
         /* allocate memory used by beagle */
         m->inRates                 = (MrBFlt *) SafeCalloc (m->numRateCats, sizeof(MrBFlt));
-        m->inWeights               = (MrBFlt *) SafeCalloc (m->numRateCats*m->nCijkParts, sizeof(MrBFlt));
-        m->operationsByPartition   = (BeagleOperationByPartition *) SafeCalloc(m->numCondLikes*m->nCijkParts, sizeof(BeagleOperationByPartition));
-        m->scaleFactorsOps         = (int *) SafeCalloc (2*numLocalTaxa*m->nCijkParts, sizeof(int));
+        m->inWeights               = (MrBFlt *) SafeCalloc ((size_t)m->numRateCats*m->nCijkParts, sizeof(MrBFlt));
+        m->operationsByPartition   = (BeagleOperationByPartition *) SafeCalloc((size_t)m->numCondLikes*m->nCijkParts, sizeof(BeagleOperationByPartition));
+        m->scaleFactorsOps         = (int *) SafeCalloc ((size_t)2*numLocalTaxa*m->nCijkParts, sizeof(int));
 
         numChars     += m->numChars;
         numTiProbs   += m->numTiProbs;
@@ -1596,7 +1596,7 @@ int InitBeagleMultiPartitionInstance (void)
 
     m = &modelSettings[0];
     m->numCharsAll = numChars;
-    m->logLikelihoodsAll = (MrBFlt *) SafeCalloc ((numLocalChains)*m->numCharsAll, sizeof(MrBFlt));
+    m->logLikelihoodsAll = (MrBFlt *) SafeCalloc ((size_t)(numLocalChains)*m->numCharsAll, sizeof(MrBFlt));
 
     numPartAmbigTips = 0;
     if (m->numStates != m->numModelStates)
@@ -1639,7 +1639,7 @@ int InitBeagleMultiPartitionInstance (void)
     inStates = (int *) SafeMalloc (numChars * sizeof(int));
     if (!inStates)
         return ERROR;
-    inPartials = (double *) SafeMalloc (numChars * numModelStates * sizeof(double));
+    inPartials = (double *) SafeMalloc ((size_t)numChars * numModelStates * sizeof(double));
     if (!inPartials)
         return ERROR;
 

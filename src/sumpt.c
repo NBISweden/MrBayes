@@ -158,13 +158,13 @@ int AllocateParameterSamples (ParameterSample **parameterSamples, int numRuns, i
     (*parameterSamples) = (ParameterSample *) SafeCalloc (numColumns, sizeof(ParameterSample));
     if (!(*parameterSamples))
         return ERROR;
-    (*parameterSamples)[0].values = (MrBFlt **) SafeCalloc (numColumns * numRuns, sizeof (MrBFlt *));
+    (*parameterSamples)[0].values = (MrBFlt **) SafeCalloc ((size_t)numColumns * numRuns, sizeof (MrBFlt *));
     if (!((*parameterSamples)[0].values))
         {
         FreeParameterSamples(*parameterSamples);
         return ERROR;
         }
-    (*parameterSamples)[0].values[0] = (MrBFlt *) SafeCalloc (numColumns * numRuns * numRows, sizeof (MrBFlt));
+    (*parameterSamples)[0].values[0] = (MrBFlt *) SafeCalloc ((size_t)numColumns * numRuns * numRows, sizeof (MrBFlt));
     for (i=1; i<numColumns; i++)
         (*parameterSamples)[i].values = (*parameterSamples)[0].values + i*numRuns;
     for (i=1; i<numRuns; i++)
