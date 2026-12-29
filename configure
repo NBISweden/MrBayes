@@ -1423,7 +1423,9 @@ Optional Features:
   --enable-maintainer-mode
                           enable make rules and dependencies not useful (and
                           sometimes confusing) to the casual installer
-  --enable-debug          Enable debugging [default=no]
+  --enable-debug          Build for debugging, without optimization and with
+                          internal consistency checks, which makes MrBayes
+                          slower [default=no]
   --enable-sse            Enable use of code written using SSE (Streaming SIMD
                           Extensions) [default=yes] (if supported)
   --enable-avx            Enable use of code written using AVX (Advanced

@@ -36,7 +36,8 @@ default_cflags="-std=c99 -pedantic"
 
 AC_ARG_ENABLE([debug],
     [AS_HELP_STRING([--enable-debug],
-        [Enable debugging @<:@default=no@:>@])],
+        [Build for debugging, without optimization and with internal
+         consistency checks, which makes MrBayes slower @<:@default=no@:>@])],
     [enable_debug=$enableval],
     [enable_debug=no])
 
