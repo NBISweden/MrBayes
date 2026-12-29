@@ -1,4 +1,5 @@
-[Continuing an analysis from a checkpoint]
+[Continuing an analysis from a checkpoint.
+ Expected to fail with Beagle: can only run mcmc once]
 set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
 execute primates.nex
 lset nst=2 rates=gamma
