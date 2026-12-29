@@ -601,7 +601,7 @@ int AllocCharacters (void)
     matrix = (int *) SafeMalloc((size_t)numTaxa * (size_t)numChar * sizeof(int));
     if (!matrix)
         {
-        MrBayesPrint ("%s   Problem allocating matrix (%d)\n", spacer, numTaxa * numChar * sizeof(int));
+        MrBayesPrint ("%s   Problem allocating matrix (%zu)\n", spacer, (size_t)numTaxa * (size_t)numChar * sizeof(int));
         goto errorExit;
         }
     for (i=0; i<numTaxa * numChar; i++)
@@ -613,7 +613,7 @@ int AllocCharacters (void)
     charInfo = (CharInformation *) SafeMalloc ((size_t)numChar * sizeof(CharInformation));
     if (!charInfo)
         {
-        MrBayesPrint ("%s   Problem allocating charInfo (%d)\n", spacer, numChar * sizeof(CharInformation));
+        MrBayesPrint ("%s   Problem allocating charInfo (%zu)\n", spacer, numChar * sizeof(CharInformation));
         goto errorExit;
         }
     for (i=0; i<numChar; i++)
@@ -669,7 +669,7 @@ int AllocCharacters (void)
     tempSetNeg = (int *) SafeRealloc ((void *)tempSetNeg, (size_t)tempSetSize * sizeof(int));
     if (!tempSet || !tempSetNeg)
         {
-        MrBayesPrint ("%s   Problem reallocating tempSet (%d)\n", spacer, tempSetSize * sizeof(int));
+        MrBayesPrint ("%s   Problem reallocating tempSet (%zu)\n", spacer, tempSetSize * sizeof(int));
         goto errorExit;
         }
 
@@ -13073,7 +13073,7 @@ int ParseCommand (char *s)
                                     MrBayesPrint ("%s   Instead found '%s' in command '%s'\n",
                                         spacer, token, commandPtr->string);
                                 else
-                                    MrBayesPrint ("%s   Instead found '%s' in command '%s' at position %d\n",
+                                    MrBayesPrint ("%s   Instead found '%s' in command '%s' at position %zu\n",
                                         spacer, token, commandPtr->string, tokenP - cmdStr - strlen(token)+1);
                                 if (!strcmp (commandPtr->string, "Execute"))
                                     MrBayesPrint ("%s   A file name containing spaces must be enclosed in double quotes (\")\n", spacer);
@@ -13169,7 +13169,7 @@ void PrintSettings (char *command)
         {
         MrBayesPrint ("   Parameter       Options               Current Setting                         \n");
         MrBayesPrint ("   -----------------------------------------------------                         \n");
-        MrBayesPrint ("   Ngen            <number>              %d                                      \n", chainParams.numGen);
+        MrBayesPrint ("   Ngen            <number>              %lli                                    \n", chainParams.numGen);
         MrBayesPrint ("   Nruns           <number>              %d                                      \n", chainParams.numRuns);
         MrBayesPrint ("   Nchains         <number>              %d                                      \n", chainParams.numChains);
         MrBayesPrint ("   Temp            <number>              %lf                                     \n", chainParams.chainTemp);

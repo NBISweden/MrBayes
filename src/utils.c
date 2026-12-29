@@ -8643,7 +8643,7 @@ void WriteEventTreeToPrintString (TreeNode *p, int chain, Param *param, int prin
 
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
 
     if (p != NULL)
         {
@@ -8799,7 +8799,7 @@ void WriteNoEvtTreeToPrintString (TreeNode *p, int chain, Param *param, int show
 
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
 
     if (p != NULL)
         {

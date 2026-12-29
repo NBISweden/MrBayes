@@ -421,7 +421,7 @@ int AddToPrintString (char *tempStr)
         printString = (char*)SafeRealloc((void*)printString, printStringSize * sizeof(char));
         if (!printString)
             {
-            MrBayesPrint ("%s   Problem reallocating printString (%d)\n", spacer, printStringSize * sizeof(char));
+            MrBayesPrint ("%s   Problem reallocating printString (%zu)\n", spacer, printStringSize * sizeof(char));
             goto errorExit;
             }
         }
@@ -456,7 +456,7 @@ int AddTreeSamples (int from, int to, int saveToList)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -2357,8 +2357,8 @@ int DoMcmc (void)
        this should be safe. */
     GetStamp ();
     
-    MrBayesPrint ("%s   Seed = %d\n", spacer, seed);
-    MrBayesPrint ("%s   Swapseed = %d\n", spacer, swapSeed);
+    MrBayesPrint ("%s   Seed = %ld\n", spacer, seed);
+    MrBayesPrint ("%s   Swapseed = %ld\n", spacer, swapSeed);
 
     /* Show the model to make sure the user sees it before running the analysis */
     if (ShowModel() == ERROR)
@@ -2842,7 +2842,7 @@ int DoMcmcParm (char *parmName, char *tkn)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
     *tempStr='\0';
@@ -4080,7 +4080,7 @@ int DoSs (void)
 
     if (chainParams.numGen/chainParams.sampleFreq <= chainParams.burninSS)
         {/*Do not change print out to generations vs samples because of danger of overflow*/
-        MrBayesPrint ("%s      ERROR: Burnin %d samples is too large compared with requested total %d samples (%lli generations).\n", spacer ,chainParams.burninSS, chainParams.numGen/chainParams.sampleFreq, chainParams.numGen);
+        MrBayesPrint ("%s      ERROR: Burnin %d samples is too large compared with requested total %lli samples (%lli generations).\n", spacer ,chainParams.burninSS, chainParams.numGen/chainParams.sampleFreq, chainParams.numGen);
         return ERROR;
         }
 
@@ -4224,7 +4224,7 @@ int FillNumSitesOfPat (void)
     numSitesOfPat = (CLFlt *) SafeRealloc((void *) numSitesOfPat, numCompressedChars * chainParams.numChains * sizeof(MrBFlt));
     if (!numSitesOfPat)
         {
-        MrBayesPrint ("%s   Problem reallocating numSitesOfPat (%d)\n", spacer, numCompressedChars * chainParams.numChains * sizeof(MrBFlt));
+        MrBayesPrint ("%s   Problem reallocating numSitesOfPat (%zu)\n", spacer, (size_t)numCompressedChars * chainParams.numChains * sizeof(MrBFlt));
         goto errorExit;
         }
     memAllocs[ALLOC_NUMSITESOFPAT] = YES;
@@ -4270,7 +4270,7 @@ int FillNumSitesOfPat (void)
         increased = (int *)SafeMalloc(2 * (size_t)numCompressedChars * sizeof(int));
         if (!increased)
             {
-            MrBayesPrint ("%s   Problem reallocating increased (%d)\n", spacer, numCompressedChars * chainParams.numChains * sizeof(int));
+            MrBayesPrint ("%s   Problem reallocating increased (%zu)\n", spacer, (size_t)numCompressedChars * chainParams.numChains * sizeof(int));
             goto errorExit;
             }
         decreased = increased + numCompressedChars;
@@ -10877,7 +10877,7 @@ int PrintAncStates_Bin (TreeNode *p, int division, int chain)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -10964,7 +10964,7 @@ int PrintAncStates_Gen (TreeNode *p, int division, int chain)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -11152,7 +11152,7 @@ int PrintAncStates_NUC4 (TreeNode *p, int division, int chain)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -11323,7 +11323,7 @@ int PrintAncStates_Std (TreeNode *p, int division, int chain)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -11443,7 +11443,7 @@ int PrintAncStates_Cont (TreeNode *p, int division, int chain)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -11604,7 +11604,7 @@ int PrintCheckPoint (long long gen)
     
     /* write file header */
     MrBayesPrintf (fp, "#NEXUS\n[ID: %s]\n[generation: %lli]\n", stamp, gen);
-    MrBayesPrintf (fp, "[seed: %lli, swapseed: %lli]\n", globalSeed, swapSeed);
+    MrBayesPrintf (fp, "[seed: %ld, swapseed: %ld]\n", globalSeed, swapSeed);
     
     if (chainParams.isSS == YES)
         {
@@ -12581,7 +12581,7 @@ int PrintSiteRates_Gen (TreeNode *p, int division, int chain)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -12766,7 +12766,7 @@ int PrintSiteRates_Std (TreeNode *p, int division, int chain)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -12861,7 +12861,7 @@ int PrintSiteRates_Cont (TreeNode *p, int division, int chain)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -12914,12 +12914,12 @@ int PrintStates (long long curGen, int coldId)
 
     if (!printString)
         {
-        MrBayesPrint ("%s   Problem allocating printString (%d)\n", spacer, printStringSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating printString (%zu)\n", spacer, printStringSize * sizeof(char));
         goto errorExit;
         }
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, (size_t)(tempStrSize) * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, (size_t)(tempStrSize) * sizeof(char));
         goto errorExit;
         }
     
@@ -12937,7 +12937,7 @@ int PrintStates (long long curGen, int coldId)
         posSelProbs = (MrBFlt *)SafeMalloc((size_t)numCompressedChars * sizeof(MrBFlt));
         if (!posSelProbs)
             {
-            MrBayesPrint ("%s   Problem allocating posSelProbs (%d)\n", spacer, numCompressedChars * sizeof(MrBFlt));
+            MrBayesPrint ("%s   Problem allocating posSelProbs (%zu)\n", spacer, numCompressedChars * sizeof(MrBFlt));
             goto errorExit;
             }
         for (i=0; i<numCompressedChars; i++)
@@ -12949,7 +12949,7 @@ int PrintStates (long long curGen, int coldId)
         printedChar = (int *)SafeMalloc((size_t)numChar * sizeof(int));
         if (!printedChar)
             {
-            MrBayesPrint ("%s   Problem allocating printedChar (%d)\n", spacer, numChar * sizeof(int));
+            MrBayesPrint ("%s   Problem allocating printedChar (%zu)\n", spacer, numChar * sizeof(int));
             goto errorExit;
             }
         for (i=0; i<numChar; i++)
@@ -13843,7 +13843,7 @@ int PrintStatesToFiles (long long curGen)
                     printString = (char *)SafeMalloc((size_t)printStringSize * sizeof(char));
                     if (!printString)
                         {
-                        MrBayesPrint ("%s   Problem allocating printString (%d)\n", spacer, printStringSize * sizeof(char));
+                        MrBayesPrint ("%s   Problem allocating printString (%zu)\n", spacer, printStringSize * sizeof(char));
                         nErrors++;
                         }
                     strcpy (printString, "");
@@ -13962,7 +13962,7 @@ int PrintStatesToFiles (long long curGen)
                         printString = (char *)SafeMalloc((size_t)printStringSize * sizeof(char));
                         if (!printString)
                             {
-                            MrBayesPrint ("%s   Problem allocating printString (%d)\n", spacer, printStringSize * sizeof(char));
+                            MrBayesPrint ("%s   Problem allocating printString (%zu)\n", spacer, printStringSize * sizeof(char));
                             nErrors++;
                             }
                         strcpy (printString, "");
@@ -14089,7 +14089,7 @@ int PrintSwapInfo (void)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -14347,7 +14347,7 @@ int PrintTopConvInfo (void)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -14606,7 +14606,7 @@ int PrintTree (long long curGen, Param *treeParam, int chain, int showBrlens, Mr
     printString = (char *)SafeMalloc((size_t)printStringSize * sizeof(char));
     if (!printString)
         {
-        MrBayesPrint ("%s   Problem allocating printString (%d)\n", spacer, printStringSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating printString (%zu)\n", spacer, printStringSize * sizeof(char));
         return (ERROR);
         }
     *printString = '\0';
@@ -14615,7 +14615,7 @@ int PrintTree (long long curGen, Param *treeParam, int chain, int showBrlens, Mr
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -15772,7 +15772,7 @@ int RemoveTreeSamples (int from, int to)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -16563,7 +16563,7 @@ int RunChain (RandLong *seed)
         }
     else if ((curLnL = (MrBFlt *)SafeMalloc((size_t)numLocalChains * sizeof(MrBFlt))) == NULL)
         {
-        MrBayesPrint ("%s   Problem allocating curLnL (%d)\n", spacer, numLocalChains * sizeof(MrBFlt));
+        MrBayesPrint ("%s   Problem allocating curLnL (%zu)\n", spacer, numLocalChains * sizeof(MrBFlt));
         nErrors++;
         }
     else if ((maxLnL0 = (MrBFlt *) SafeCalloc ((size_t)(chainParams.numRuns) * (size_t)(chainParams.numChains), sizeof(MrBFlt))) == NULL)
@@ -16593,7 +16593,7 @@ int RunChain (RandLong *seed)
         }
     else if ((curLnPr = (MrBFlt *)SafeMalloc((size_t)numLocalChains * sizeof(MrBFlt))) == NULL)
         {
-        MrBayesPrint ("%s   Problem allocating curLnPr (%d)\n", spacer, numLocalChains * sizeof(MrBFlt));
+        MrBayesPrint ("%s   Problem allocating curLnPr (%zu)\n", spacer, numLocalChains * sizeof(MrBFlt));
         nErrors++;
         }
     else
@@ -16617,7 +16617,7 @@ int RunChain (RandLong *seed)
         }
     else if ((chainId = (int *)SafeMalloc((size_t)numLocalChains * sizeof(int))) == NULL)
         {
-        MrBayesPrint ("%s   Problem allocating chainId (%d)\n", spacer, numLocalChains * sizeof(int));
+        MrBayesPrint ("%s   Problem allocating chainId (%zu)\n", spacer, numLocalChains * sizeof(int));
         nErrors++;
         }
     else
@@ -18333,7 +18333,7 @@ int SetFilePositions (int samplePos)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
