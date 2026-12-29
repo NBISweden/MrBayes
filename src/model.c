@@ -2127,7 +2127,7 @@ int CheckExpandedModels (void)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -2525,7 +2525,7 @@ int CompressData (void)
     compColPos = (int *)SafeMalloc((size_t)numChar * sizeof(int));
     if (!compColPos)
         {
-        MrBayesPrint ("%s   Problem allocating compColPos (%d)\n", spacer, numChar * sizeof(int));
+        MrBayesPrint ("%s   Problem allocating compColPos (%zu)\n", spacer, numChar * sizeof(int));
         goto errorExit;
         }
     for (i=0; i<numChar; i++)
@@ -2541,7 +2541,7 @@ int CompressData (void)
     compCharPos = (int *)SafeMalloc((size_t)numChar * sizeof(int));
     if (!compCharPos)
         {
-        MrBayesPrint ("%s   Problem allocating compCharPos (%d)\n", spacer, numChar * sizeof(int));
+        MrBayesPrint ("%s   Problem allocating compCharPos (%zu)\n", spacer, numChar * sizeof(int));
         goto errorExit;
         }
     for (i=0; i<numChar; i++)
@@ -2742,7 +2742,7 @@ int CompressData (void)
     compMatrix = (BitsLong *) SafeCalloc (compMatrixRowSize * numLocalTaxa, sizeof(BitsLong));
     if (!compMatrix)
         {
-        MrBayesPrint ("%s   Problem allocating compMatrix (%d)\n", spacer, compMatrixRowSize * numLocalTaxa * sizeof(BitsLong));
+        MrBayesPrint ("%s   Problem allocating compMatrix (%zu)\n", spacer, (size_t)compMatrixRowSize * numLocalTaxa * sizeof(BitsLong));
         goto errorExit;
         }
     memAllocs[ALLOC_COMPMATRIX] = YES;
@@ -2756,7 +2756,7 @@ int CompressData (void)
     numSitesOfPat = (CLFlt *) SafeCalloc (numCompressedChars, sizeof(CLFlt));
     if (!numSitesOfPat)
         {
-        MrBayesPrint ("%s   Problem allocating numSitesOfPat (%d)\n", spacer, numCompressedChars * sizeof(MrBFlt));
+        MrBayesPrint ("%s   Problem allocating numSitesOfPat (%zu)\n", spacer, numCompressedChars * sizeof(MrBFlt));
         goto errorExit;
         }
     memAllocs[ALLOC_NUMSITESOFPAT] = YES;
@@ -2770,7 +2770,7 @@ int CompressData (void)
     origChar = (int *)SafeMalloc((size_t)compMatrixRowSize * sizeof(int));
     if (!origChar)
         {
-        MrBayesPrint ("%s   Problem allocating origChar (%d)\n", spacer, numCompressedChars * sizeof(int));
+        MrBayesPrint ("%s   Problem allocating origChar (%zu)\n", spacer, numCompressedChars * sizeof(int));
         goto errorExit;
         }
     memAllocs[ALLOC_ORIGCHAR] = YES;
@@ -11773,7 +11773,7 @@ int FillRelPartsString (Param *p, char **relPartString)
     tempStr = (char *) SafeMalloc((size_t)tempStrSize * sizeof(char));
     if (!tempStr)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d)\n", spacer, tempStrSize * sizeof(char));
+        MrBayesPrint ("%s   Problem allocating tempString (%zu)\n", spacer, tempStrSize * sizeof(char));
         return (ERROR);
         }
 
@@ -18119,7 +18119,7 @@ int SetModelDefaults (void)
     int         j;
 
     MrBayesPrint ("%s   Setting model defaults\n", spacer);
-    MrBayesPrint ("%s   Seed (for generating default start values) = %d\n", spacer, globalSeed);
+    MrBayesPrint ("%s   Seed (for generating default start values) = %ld\n", spacer, globalSeed);
 
     if (InitializeLinks () == ERROR)
         {
@@ -18621,7 +18621,7 @@ int SetModelParams (void)
     isPartTouched = (int *) SafeMalloc ((size_t)numCurrentDivisions * sizeof (int));
     if (!tempStr || !isPartTouched)
         {
-        MrBayesPrint ("%s   Problem allocating tempString (%d) or isPartTouched (%d)\n", spacer,
+        MrBayesPrint ("%s   Problem allocating tempString (%zu) or isPartTouched (%zu)\n", spacer,
             tempStrSize * sizeof(char), numCurrentDivisions * sizeof(int));
         return (ERROR);
         }
@@ -21008,7 +21008,7 @@ int SetUpLinkTable (void)
     check = (int *) SafeMalloc (2 * (size_t)numCurrentDivisions * sizeof (int));
     if (!check)
         {
-        MrBayesPrint ("%s   Problem allocating check (%d)\n", spacer, 2 * numCurrentDivisions * sizeof(int));
+        MrBayesPrint ("%s   Problem allocating check (%zu)\n", spacer, 2 * numCurrentDivisions * sizeof(int));
         return (ERROR);
         }
     modelId = check + numCurrentDivisions;
