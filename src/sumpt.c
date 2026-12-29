@@ -5097,7 +5097,7 @@ int DoSumt (void)
             /* make sure divString can hold string with relevant partitions/divisions */
             if (strlen(treeName) > strlen(divString))
                 {
-                divString=(char*)SafeRealloc(divString,strlen(treeName)*sizeof(char));
+                divString=(char*)SafeRealloc(divString,(strlen(treeName)+1)*sizeof(char));
                 if (!divString)
                     {
                     MrBayesPrint ("%s   Problem allocating divString\n", spacer);
