@@ -2453,7 +2453,7 @@ int DoMcmc (void)
             free (marginalLnLSS);
             goto errorExit;
             }
-        else if ((splitfreqSS = (MrBFlt *) SafeCalloc (chainParams.numStepsSS*numTopologies, sizeof(MrBFlt))) == NULL)
+        else if ((splitfreqSS = (MrBFlt *) SafeCalloc ((size_t)chainParams.numStepsSS*numTopologies, sizeof(MrBFlt))) == NULL)
             {
             MrBayesPrint ("%s   Problem allocating splitfreqSS\n", spacer);
             free (stepScalerSS);
@@ -4221,7 +4221,7 @@ int FillNumSitesOfPat (void)
         goto errorExit;
         }
     memAllocs[ALLOC_NUMSITESOFPAT] = NO;
-    numSitesOfPat = (CLFlt *) SafeRealloc((void *) numSitesOfPat, numCompressedChars * chainParams.numChains * sizeof(MrBFlt));
+    numSitesOfPat = (CLFlt *) SafeRealloc((void *) numSitesOfPat, (size_t)numCompressedChars * chainParams.numChains * sizeof(MrBFlt));
     if (!numSitesOfPat)
         {
         MrBayesPrint ("%s   Problem reallocating numSitesOfPat (%zu)\n", spacer, (size_t)numCompressedChars * chainParams.numChains * sizeof(MrBFlt));
@@ -5645,7 +5645,7 @@ int InitAdGamma (void)
         free (corrModel);
         return ERROR;
         }
-    rateProbSpace = (MrBFlt *) SafeMalloc (2 * numLocalChains * rateProbRowSize * sizeof(MrBFlt));
+    rateProbSpace = (MrBFlt *) SafeMalloc ((size_t)2 * numLocalChains * rateProbRowSize * sizeof(MrBFlt));
     rateProbs = (MrBFlt **) SafeMalloc (numLocalChains * sizeof(MrBFlt *));
     if (!rateProbSpace || !rateProbs)
         {
@@ -5701,7 +5701,7 @@ int InitAugmentedModels (void)
         m = &modelSettings[d];
         if (m->gibbsGamma == NO)
                 continue;
-        m->tiIndex = (int *) SafeMalloc (numLocalChains * m->numChars * sizeof (int));
+        m->tiIndex = (int *) SafeMalloc ((size_t)numLocalChains * m->numChars * sizeof (int));
         if (!m->tiIndex)
             return ERROR;
         m->catLike = (CLFlt ***) SafeMalloc (numLocalChains * sizeof (CLFlt **));
@@ -6077,9 +6077,9 @@ int InitChainCondLikes (void)
                     {
                     /* allocate space with padding */
                     if (m->useVec == VEC_SSE)
-                        m->scalers[i] = (CLFlt*) AlignedMalloc (m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt), 16);
+                        m->scalers[i] = (CLFlt*) AlignedMalloc ((size_t)m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt), 16);
                     else if (m->useVec == VEC_AVX || m->useVec == VEC_FMA)
-                        m->scalers[i] = (CLFlt*) AlignedMalloc (m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt), 32);
+                        m->scalers[i] = (CLFlt*) AlignedMalloc ((size_t)m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt), 32);
                     if (!m->scalers[i])
                         return (ERROR);
                     for (j=0; j<m->numVecChars*m->numFloatsPerVec; j++)
@@ -6116,8 +6116,8 @@ int InitChainCondLikes (void)
                     m->clP_SSE = (__m128 **) SafeMalloc(m->numTiCats * sizeof(__m128 *));
                     if (!m->clP_SSE)
                         return (ERROR);
-                    m->lnL_Vec  = AlignedMalloc (m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 16);
-                    m->lnLI_Vec = AlignedMalloc (m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 16);
+                    m->lnL_Vec  = AlignedMalloc ((size_t)m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 16);
+                    m->lnLI_Vec = AlignedMalloc ((size_t)m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 16);
                     if (!m->lnL_Vec || !m->lnLI_Vec)
                         return (ERROR);
                     }
@@ -6127,8 +6127,8 @@ int InitChainCondLikes (void)
                     m->clP_AVX = (__m256 **) SafeMalloc(m->numTiCats * sizeof(__m256 *));
                     if (!m->clP_AVX)
                         return (ERROR);
-                    m->lnL_Vec  = AlignedMalloc (m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 32);
-                    m->lnLI_Vec = AlignedMalloc (m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 32);
+                    m->lnL_Vec  = AlignedMalloc ((size_t)m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 32);
+                    m->lnLI_Vec = AlignedMalloc ((size_t)m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 32);
                     if (!m->lnL_Vec || !m->lnLI_Vec)
                         return (ERROR);
                     }
@@ -6139,8 +6139,8 @@ int InitChainCondLikes (void)
                     m->clP_AVX = (__m256 **) SafeMalloc(m->numTiCats * sizeof(__m256 *));
                     if (!m->clP_AVX)
                         return (ERROR);
-                    m->lnL_Vec  = AlignedMalloc (m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 32);
-                    m->lnLI_Vec = AlignedMalloc (m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 32);
+                    m->lnL_Vec  = AlignedMalloc ((size_t)m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 32);
+                    m->lnLI_Vec = AlignedMalloc ((size_t)m->numVecChars * m->numFloatsPerVec * sizeof(CLFlt*), 32);
                     if (!m->lnL_Vec || !m->lnLI_Vec)
                         return (ERROR);
                     }
@@ -6897,7 +6897,7 @@ int InitInvCondLikes (void)
         else
 #   endif
             {
-            m->invCondLikes = (CLFlt *) SafeMalloc (m->numChars * m->numModelStates * sizeof(CLFlt));
+            m->invCondLikes = (CLFlt *) SafeMalloc ((size_t)m->numChars * m->numModelStates * sizeof(CLFlt));
             }
 
         if (!m->invCondLikes)
@@ -7113,7 +7113,7 @@ int InitParsSets (void)
             return (ERROR);
         for (i=0; i<m->numParsSets; i++)
             {
-            m->parsSets[i] = (BitsLong *) SafeCalloc (m->numChars*m->nParsIntsPerSite, sizeof(BitsLong));
+            m->parsSets[i] = (BitsLong *) SafeCalloc ((size_t)m->numChars*m->nParsIntsPerSite, sizeof(BitsLong));
             if (!m->parsSets[i])
                 return (ERROR);
             }
@@ -10693,7 +10693,7 @@ int PreparePrintFiles (void)
         MrBayesPrint ("%s   Could not allocate fpTree in PreparePrintFiles\n", spacer);
         return ERROR;
         }
-    fpTree[0] = (FILE **) SafeCalloc (numTrees*chainParams.numRuns, sizeof (FILE *));
+    fpTree[0] = (FILE **) SafeCalloc ((size_t)numTrees*chainParams.numRuns, sizeof (FILE *));
     if (fpTree[0] == NULL)
         {
         MrBayesPrint ("%s   Could not allocate fpTree[0] in PreparePrintFiles\n", spacer);
@@ -16384,7 +16384,7 @@ int ReusePreviousResults (int *numSamples, int steps)
         MrBayesPrint ("%s   Could not allocate fpTree in ReusePreviousResults\n", spacer);
         return ERROR;
         }
-    fpTree[0] = (FILE **) SafeCalloc (numTrees*chainParams.numRuns, sizeof (FILE *));
+    fpTree[0] = (FILE **) SafeCalloc ((size_t)numTrees*chainParams.numRuns, sizeof (FILE *));
     if (fpTree[0] == NULL)
         {
         MrBayesPrint ("%s   Could not allocate fpTree[0] in ReusePreviousResults\n", spacer);
@@ -16697,7 +16697,7 @@ int RunChain (RandLong *seed)
                     nErrors++;
                 else 
                     {
-                    chainParams.treeList = (TreeList *) SafeCalloc (chainParams.numRuns*numTopologies, sizeof (TreeList));
+                    chainParams.treeList = (TreeList *) SafeCalloc ((size_t)chainParams.numRuns*numTopologies, sizeof (TreeList));
                     if (!chainParams.treeList)
                         nErrors++;
                     }
@@ -16710,7 +16710,7 @@ int RunChain (RandLong *seed)
                 }
             else /* if (chainParams.saveTrees == NO) */
                 {
-                chainParams.tFilePos = (fpos_t*) SafeRealloc ((void *)chainParams.tFilePos, chainParams.numRuns*numTopologies*sizeof (fpos_t));
+                chainParams.tFilePos = (fpos_t*) SafeRealloc ((void *)chainParams.tFilePos, (size_t)chainParams.numRuns*numTopologies*sizeof (fpos_t));
                 if (!chainParams.tFilePos)
                     nErrors++;
                 else
@@ -16855,7 +16855,7 @@ int RunChain (RandLong *seed)
         MrBayesPrint ("%s   Starting stepping-stone sampling to estimate marginal likelihood.         \n", spacer);
         MrBayesPrint ("%s   %d steps will be used with %lli generations (%d samples) within each step.  \n", spacer, chainParams.numStepsSS, numGenInStepSS, (int)(numGenInStepSS/chainParams.sampleFreq));
         MrBayesPrint ("%s   Total of %lli generations (%d samples) will be collected while first        \n", spacer, chainParams.numGen, (int)(chainParams.numGen/chainParams.sampleFreq));
-        MrBayesPrint ("%s   %d generations (%d samples) will be discarded as initial burnin.          \n", spacer, chainParams.burninSS*chainParams.sampleFreq, chainParams.burninSS);
+        MrBayesPrint ("%s   %lli generations (%d samples) will be discarded as initial burnin.          \n", spacer, (long long)(chainParams.burninSS)*chainParams.sampleFreq, chainParams.burninSS);
         MrBayesPrint ("%s   Additionally at the beginning of each step %lli generations (%d samples)     \n", spacer, numGenInStepBurninSS, (int)(numGenInStepBurninSS/chainParams.sampleFreq));
         MrBayesPrint ("%s   will be discarded as burnin.  \n", spacer);
         if (chainParams.startFromPriorSS==YES)
@@ -16879,7 +16879,7 @@ int RunChain (RandLong *seed)
             MrBayesPrint ("%s   number of step in order to allow at least one sample per step.          \n", spacer);
             return ERROR; /*All MPI run will return here since all of them have the same values*/
             }
-        if (numPreviousGen==0 || numPreviousGen < chainParams.burninSS * chainParams.sampleFreq)
+        if (numPreviousGen==0 || numPreviousGen < (long long)(chainParams.burninSS) * chainParams.sampleFreq)
             {
             lastStepEndSS = (long long)(chainParams.burninSS) * chainParams.sampleFreq;
             stepIndexSS = chainParams.numStepsSS-1;
@@ -17701,13 +17701,13 @@ int RunChain (RandLong *seed)
             }
 
         /* Do stepping sampling staf if needed */
-        if (chainParams.isSS == YES && n >= chainParams.burninSS*chainParams.sampleFreq)
+        if (chainParams.isSS == YES && n >= (long long)(chainParams.burninSS)*chainParams.sampleFreq)
             {
 #   ifndef SAMPLE_ALL_SS
             if ((n-lastStepEndSS) % chainParams.sampleFreq == 0)
 #   endif
                 {
-                if (n > chainParams.burninSS*chainParams.sampleFreq && (n-lastStepEndSS > numGenInStepBurninSS))
+                if (n > (long long)(chainParams.burninSS)*chainParams.sampleFreq && (n-lastStepEndSS > numGenInStepBurninSS))
                     { /* do sampling */
                     for (chn=0; chn<numLocalChains; chn++)
                         {
@@ -17751,7 +17751,7 @@ int RunChain (RandLong *seed)
                 assert (n-lastStepEndSS <= numGenInStepSS);
                 lastStepEndSS=n;
 
-                if (n > chainParams.burninSS*chainParams.sampleFreq)
+                if (n > (long long)(chainParams.burninSS)*chainParams.sampleFreq)
                     {
                     /* dump to file current step contribution */
                     MrBayesPrintf (fpSS, "%3d\t%.4f", chainParams.numStepsSS-stepIndexSS, powerSS);
@@ -19029,7 +19029,7 @@ int SetUpPartitionCounters (void)
         MrBayesPrint ("%s   Failed to allocate partition in SetUpPartitionCounters\n", spacer);
         return ERROR;
         }
-    partition[0] = (BitsLong *) SafeCalloc (2*numLocalTaxa * nLongsNeeded, sizeof(BitsLong));
+    partition[0] = (BitsLong *) SafeCalloc ((size_t)2*numLocalTaxa * nLongsNeeded, sizeof(BitsLong));
     if (partition[0] == NULL)
         {
         free (partition);
@@ -19098,7 +19098,7 @@ int SetUpTermState (void)
     numComprChars = numCompressedChars;
 #   endif
 
-    termState = (int *) SafeCalloc (numLocalTaxa * numComprChars, sizeof(int));
+    termState = (int *) SafeCalloc ((size_t)numLocalTaxa * numComprChars, sizeof(int));
     if (termState)
         memAllocs[ALLOC_TERMSTATE] = YES;
     else
@@ -19106,7 +19106,7 @@ int SetUpTermState (void)
         MrBayesPrint ("%s   Problem allocating termState\n", spacer);
         return (ERROR);
         }
-    isPartAmbig = (int *) SafeCalloc (numLocalTaxa*numCurrentDivisions, sizeof(int));
+    isPartAmbig = (int *) SafeCalloc ((size_t)numLocalTaxa*numCurrentDivisions, sizeof(int));
     if (isPartAmbig)
         memAllocs[ALLOC_ISPARTAMBIG] = YES;
     else
