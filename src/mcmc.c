@@ -2516,18 +2516,23 @@ int DoMcmc (void)
             }
         if (chainParams.isSS==YES && c!=EOF)
             {
-            do { c = fgetc(tempFile);
-                } while (c!=':' && c!=EOF);
-            strBuf = (char *) SafeCalloc (chainParams.numRuns*20,sizeof(char));
-            if (fgets(strBuf,chainParams.numRuns*20,tempFile)==NULL)
-                {
-                MrBayesPrint ("%s   Error: Reading SsAcumulators from .ckp file fails.\n", spacer);
-                free(strBuf);
-                SafeFclose (&tempFile);
-                goto errorExit;
-                }
+            /* room for the name and the brackets, and 20 characters for each run */
+            i = 20 + chainParams.numRuns*20;
+            strBuf = (char *) SafeCalloc (i,sizeof(char));
 
-            tmpcp=strtok(strBuf," "); 
+            /* find the comment by name, other comments may come before it */
+            do  {
+                if (fgets(strBuf,i,tempFile)==NULL)
+                    {
+                    MrBayesPrint ("%s   Error: Reading SsAcumulators from .ckp file fails.\n", spacer);
+                    free(strBuf);
+                    SafeFclose (&tempFile);
+                    goto errorExit;
+                    }
+                } while (strncmp(strBuf,"[SsAcumulators:",15)!=0);
+
+            strtok(strBuf," ");     /* skip the name */
+            tmpcp=strtok(NULL," ]");
             for (run=0; run<chainParams.numRuns; run++)
                 {
                 if (tmpcp == NULL)
