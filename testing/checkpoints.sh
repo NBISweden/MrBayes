@@ -51,7 +51,50 @@ check_continue () {
 	report "$?" "$description"
 }
 
+# Usage: same_steps
+# Compares the contributions of each step to the marginal likelihoods between
+# the first analysis and the continued one.
+same_steps () {
+	awk '
+	!/^ *[0-9]/ { next }
+	FNR == NR { run1[$1] = $3; run2[$1] = $4; next }
+	{
+		found++
+		diff1 = $3 - run1[$1]
+		diff2 = $4 - run2[$1]
+		if (diff1 < -1 || diff1 > 1 || diff2 < -1 || diff2 > 1) {
+			printf "# Step %d: Got %s and %s, but continued to %s and %s\n",
+				$1, run1[$1], run2[$1], $3, $4
+			bad = 1
+		}
+	}
+	END {
+		if (found != 4) {
+			print "# Did not find expected steps"
+			bad = 1
+		}
+		exit bad
+	}' first.ss data.nex.ss
+}
+
+# Usage: check_continue_ss description [command ...]
+# Like check_continue, but for stepping-stone sampling.  The last checkpoint is
+# at generation 9800, late in the last step (generations 8000 to 10000), so the
+# second analysis only repeats the end of that step.
+check_continue_ss () {
+	description=$1
+	shift
+
+	rm -f data.nex.* first.ss
+	mb_commands 'set seed=1 swapseed=1' 'execute data.nex' "$@" "$ss" &&
+	cp data.nex.ss first.ss &&
+	mb_commands 'execute data.nex' "$@" "$ss append=yes" &&
+	same_steps
+	report "$?" "$description"
+}
+
 mcmc='mcmc nruns=2 nchains=2 samplefreq=10 printfreq=100 diagnfreq=100 checkpoint=yes checkfreq=100'
+ss='ss ngen=10000 nsteps=4 nruns=2 nchains=2 samplefreq=10 printfreq=1000 diagnfreq=1000 checkpoint=yes checkfreq=1960'
 
 cat >data.nex <<'END_DATA'
 #NEXUS
@@ -89,5 +132,10 @@ check_continue 'Continue analysis with fixed topology for one of two partitions'
 	'set partition=halves' \
 	'unlink topology=(all) brlens=(all)' \
 	'prset applyto=(1) topologypr=fixed(unrooted)'
+
+check_continue_ss 'Continue stepping-stone sampling'
+
+check_continue_ss 'Continue stepping-stone sampling with fixed topology' \
+	'prset topologypr=fixed(unrooted)'
 
 echo "1..$t"
