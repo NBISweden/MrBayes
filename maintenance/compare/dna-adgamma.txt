@@ -1,4 +1,5 @@
-[Autocorrelated rates]
+[Autocorrelated rates.
+ Expected to fail with Beagle: adgamma crashes]
 set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
 execute primates.nex
 lset nst=6 rates=adgamma

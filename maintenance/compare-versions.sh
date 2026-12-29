@@ -40,6 +40,11 @@
 # and are reported as a failed test.  Cases that contain wrong commands
 # on purpose have the text "Errors are expected" in a comment.
 #
+# Cases that MrBayes can't run with Beagle have the text "Expected to
+# fail with Beagle: " and a reason in a comment.  If the programs are
+# built with Beagle, their failures are marked with "# TODO" and don't
+# count.
+#
 # Environment variables:
 #
 #	MPIRUN		command to start the programs, if they are built with
@@ -131,6 +136,14 @@ for commit in "$old_commit" "$new_commit"; do
 		error "Not a commit: $commit"
 done
 
+beagle=no	# are the programs built with Beagle?
+for option do
+	case $option in
+		--with-beagle=no|--without-beagle)	beagle=no ;;
+		--with-beagle|--with-beagle=*)		beagle=yes ;;
+	esac
+done
+
 top=$(git rev-parse --show-toplevel) || exit 2
 
 # CASES is unquoted on purpose; it may contain several names
@@ -167,7 +180,8 @@ start () {
 # Waits for a program to end.  Saves its exit status in "files/exit-status",
 # and the text on the screen, without version and times, in "messages".
 finish () {
-	wait "$1"
+	# Don't let the shell tell about crashes; the exit status shows them
+	wait "$1" 2>/dev/null
 	echo "$?" >"$2/files/exit-status"
 	sed	-e 's/^\( *MrBayes \)[0-9].*/\1(version)/' \
 		-e 's/commref_mb[0-9][[:alnum:]._-]*\.txt/commref_mb(version).txt/g' \
@@ -203,8 +217,9 @@ shorten () {
 		}'
 }
 
-# Usage: report description status
+# Usage: report description status [reason]
 # Prints the result of a test, with any details from the file "details".
+# With a reason, a failure is expected, and not counted.
 report () {
 	if [ "$2" -gt 1 ]; then
 		error "Could not compare $1: $(cat "$tmpdir/details")"
@@ -212,6 +227,8 @@ report () {
 	t=$(( t + 1 ))
 	if [ "$2" -eq 0 ]; then
 		printf 'ok %d - %s\n' "$t" "$1"
+	elif [ -n "$3" ]; then
+		printf 'not ok %d - %s # TODO %s\n' "$t" "$1" "$3"
 	else
 		printf 'not ok %d - %s\n' "$t" "$1"
 		shorten <"$tmpdir/details" | sed 's/^/# /'
@@ -250,6 +267,11 @@ for file do
 	finish "$new_pid" "$new"
 	pids=
 
+	reason=		# why the case is expected to fail, if it is
+	if [ "$beagle" = yes ]; then
+		reason=$(sed -n 's/.*Expected to fail with Beagle: \(.*\)]$/\1/p' "$file")
+	fi
+
 	# See to it that the old program did what the case is meant to test
 	: >"$tmpdir/details"
 	if ! grep -q 'Errors are expected' "$file"; then
@@ -263,12 +285,15 @@ for file do
 		printf 'Exit status %s\n' "$status" >>"$tmpdir/details"
 	fi
 	if [ -s "$tmpdir/details" ]; then
-		report "$name: works in the old program" 1
-		unusable=$(( unusable + 1 ))
+		report "$name: works in the old program" 1 "$reason"
+		[ -n "$reason" ] || unusable=$(( unusable + 1 ))
 		t=$(( t + 1 ))
 		printf 'ok %d - %s # SKIP nothing to compare with\n' "$t" "$name"
 		[ -n "$KEEP" ] || rm -rf "${dir:?}"
 		continue
+	fi
+	if [ -n "$reason" ]; then
+		printf '# %s was expected to fail with Beagle, but works\n' "$name"
 	fi
 
 	(cd "$dir" && diff -r old/files new/files) >"$tmpdir/details" 2>&1

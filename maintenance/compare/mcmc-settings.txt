@@ -1,4 +1,5 @@
-[Stopping rule, diagnostics and other settings of the MCMC]
+[Stopping rule, diagnostics and other settings of the MCMC.
+ Expected to fail with Beagle: can only run mcmc once]
 set autoclose=yes nowarnings=yes seed=1 swapseed=1 precision=15
 execute primates.nex
 mcmcp runidseed=1
